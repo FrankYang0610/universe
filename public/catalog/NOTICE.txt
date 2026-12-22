@@ -12,3 +12,7 @@ Earth: NASA/GSFC, Reto Stockli and the CPC cloud composite. Moon: NASA/GSFC/Ariz
 https://svs.gsfc.nasa.gov/3615/
 https://svs.gsfc.nasa.gov/4720/
 https://svs.gsfc.nasa.gov/4851/
+
+Distant galaxies: Huchra et al. (2012), The 2MASS Redshift Survey, ApJS 199, 26. This project uses the TWOMASSRSC table provided by NASA's HEASARC. Distances in this layer are low-redshift estimates, not individual measurements.
+https://heasarc.gsfc.nasa.gov/W3Browse/all/twomassrsc.html
+This project makes use of data products from the Two Micron All Sky Survey, a joint project of the University of Massachusetts and the Infrared Processing and Analysis Center/California Institute of Technology, funded by NASA and the National Science Foundation.
