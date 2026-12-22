@@ -59,7 +59,9 @@ export class Console {
   selected=0
   inertial=false
   lightTest=0
-  vent=0
+  get vent(){return this.f.rocket.relief}
+  lastLamp=-1
+  lampTime=0
   warn=false
   lastMessage=''
   messageTime=0
@@ -88,7 +90,7 @@ export class Console {
   }
   update(dt:number) {
     const f=this.f
-    this.vent=Math.max(0,this.vent-dt)
+    this.lampTime=Math.max(0,this.lampTime-dt)
     this.lightTest=Math.max(0,this.lightTest-dt)
     this.messageTime=Math.max(0,this.messageTime-dt)
     if(this.wasPowered!==this.powered) {
@@ -102,7 +104,7 @@ export class Console {
       }else this.notify('Avionics online')
     }
     if(this.prevPhase!==f.phase) {
-      if(f.phase==='hold'||f.phase==='complete'||f.phase==='lost')this.mode=1
+      if(f.phase==='hold'||f.phase==='complete'||f.phase==='lost')this.mode=f.waiting?2:1
       if(f.navigating)this.mode=2
       if(f.phase==='align'||f.phase==='pass')this.selected=f.leg
       this.prevPhase=f.phase
@@ -137,7 +139,6 @@ export class Console {
       if(value===this.mode)return
       if((value===2)!==(f.armed||f.navigating))f.drive()
       this.mode=value===2&&!f.armed&&!f.navigating?1:value
-      this.pages[0]=3
     } else {
       if(!this.powered)return
       const value=center?0:clamp(f.trim[id]+steps*.5,-9,9)
@@ -147,7 +148,7 @@ export class Console {
       this.pages[1]=0
     }
     this.clickTone('rotary')
-    this.notify(id.toUpperCase()+'  '+this.knobValue(id),false)
+    this.notify((id==='mode'?'FTL MODE':id.toUpperCase())+'  '+this.knobValue(id),false)
     this.update(0)
   }
   toggleDrive() {
@@ -160,6 +161,7 @@ export class Console {
     if(!this.powered){this.warn=true;return}
     if(f.phase==='lost'||f.phase==='complete'){this.action('restart');return}
     if(this.switches[0]){this.notify('Reset abort switch',false);return}
+    if(f.phase==='hold'&&f.altitude>=1500){this.toggleDrive();return}
     if(primary && !this.covers[1]){this.cover(1);return}
     this.covers[1]=true
     f.launch()
@@ -187,7 +189,25 @@ export class Console {
     this.notify('Battery '+(index+1)+(this.battery[index]?' on':' off'))
     this.update(0)
   }
-  relief(){this.vent=3;this.notify('Tank vent open');this.clickTone('down')}
+  relief(){
+    this.f.rocket.relief=3
+    this.pages[0]=1
+    this.notify('Tank vent open')
+    this.clickTone('down')
+  }
+  lamp(index:number){
+    this.lastLamp=index;this.lampTime=.18
+    this.clickTone('down')
+    if(index===2){this.apu=!this.apu;this.notify(this.apu?'Aux power on':'Aux power off');this.update(0);return}
+    if(!this.powered)return
+    switch(index){
+      case 0:this.pages[0]=2;break
+      case 1:this.pages[0]=4;break
+      case 3:this.pages[1]=4;this.warn=false;this.notify('Alert acknowledged',false);break
+      case 4:this.pages[1]=0;break
+      case 5:this.pages[0]=1;break
+    }
+  }
   couple(){if(this.powered)this.f.setAssist(!this.f.assisted)}
   pick(n:number) {
     this.selected=(n+route.length)%route.length

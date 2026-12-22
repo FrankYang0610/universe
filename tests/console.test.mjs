@@ -94,3 +94,30 @@ test('A full flight can be conducted using the physical ignition and mode switch
   assert.equal(f.phase,'complete');assert.equal(panel.mode,1)
   assert.equal(panel.switches[1],false)
 })
+
+test('Tank relief loses actual propellant, depressurizes the tank and closes even on the pad',()=>{
+  const {f,panel,advance}=rig(),b=f.rocket
+  const mass=b.mass,second=b.mainFuel
+  panel.relief();advance(1)
+  assert.ok(b.tankPressure<270&&b.tankPressure>240)
+  assert.ok(b.vented>0&&panel.lamps[5])
+  assert.equal(b.mainFuel,second)
+  assert.ok(Math.abs(b.mass+b.vented-mass)<1e-7)
+  advance(2.1)
+  assert.equal(panel.vent,0)
+  const low=b.tankPressure,vented=b.vented
+  advance(10)
+  assert.equal(b.vented,vented)
+  assert.ok(b.tankPressure>low&&b.tankPressure<315)
+})
+test('The six annunciators open the associated pages, supply auxiliary power and acknowledge warnings',()=>{
+  const {panel}=rig()
+  panel.lamp(0);assert.equal(panel.pages[0],2)
+  panel.lamp(1);assert.equal(panel.pages[0],4)
+  panel.lamp(2);assert.ok(panel.apu&&panel.lamps[2])
+  panel.warn=true;assert.ok(panel.lamps[3])
+  panel.lamp(3);assert.equal(panel.pages[1],4);assert.equal(panel.warn,false)
+  panel.lamp(4);assert.equal(panel.pages[1],0)
+  panel.lamp(5);assert.equal(panel.pages[0],1)
+  panel.lamp(2);assert.equal(panel.apu,false)
+})

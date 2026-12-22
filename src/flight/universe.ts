@@ -97,7 +97,7 @@ function flyby(target: Body, from: Vector3, distance: number, side: number, lift
 }
 
 const moonFix = flyby(moon, PAD, 6600, 1, .26)
-const saturnFix = flyby(saturn, moonFix, 293000, -1, .6)
+const saturnFix = flyby(saturn, moonFix, 348000, -1, -.84)
 const rossFix = flyby(ross, saturnFix, 650000, 1, -.15)
 const andromedaFix = flyby(m31, rossFix, 177000 * LY, -.7, .9)
 const outbound = beacon.position.clone().sub(andromedaFix).normalize()

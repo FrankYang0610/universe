@@ -61,9 +61,11 @@ export class Mission {
   get target(){return this.courseOverride ?? route[this.leg]}
   get altitude(){return Math.max(0,this.position.length()-EARTH_R-CABIN_KM)}
   get onPad(){return this.phase==='pad'||this.phase==='countdown'}
+  get ended(){return this.phase==='complete'||this.phase==='lost'}
   get inSpace(){return !this.onPad && this.phase!=='lost' && this.altitude>=clearance-.001}
-  get active(){return this.phase!=='pad'&&this.phase!=='lost'&&this.phase!=='complete'}
+  get active(){return this.phase!=='pad'&&!this.ended}
   get navigating(){return this.phase==='align'||this.phase==='cruise'||this.phase==='pass'}
+  get waiting(){return this.armed && !this.navigating && this.inSpace}
   get budget(){return this.rocket.propellant}
   get remaining(){return this.target.fix.distanceTo(this.position)}
   get q(){return this.phase==='ascent'?this.rocket.pressure:0}
@@ -75,14 +77,30 @@ export class Mission {
   get destination(){
     return bearing(this.aim)
   }
-  get error(){return forward(this.heading,this.pitch).angleTo(this.aim)/RAD}
+  get error(){const aim=this.aim;return aim.lengthSq()===0?0:forward(this.heading,this.pitch).angleTo(aim)/RAD}
   get powerLimit(){return this.rocket.lit&&!this.rocket.cutoff}
   get title(){
+    if(this.waiting&&this.phase==='hold')return 'Orbit wait'
     return {pad:'Prelaunch',countdown:'Countdown',ascent:'Ascent',hold:this.altitude<1000?'Coast':'Inertial',align:'Aligning',cruise:this.speed>C?'FTL cruise':'Transfer',pass:'Flyby',complete:'Group cleared',lost:'Terminated'}[this.phase]
   }
   get burnRate() {return this.autoTime && this.phase==='ascent' ? 1+6*smooth(.015,.42,this.altitude)+6*smooth(80,148,this.altitude) : 1}
-  get clockRate() {return this.phase==='pass'&&this.encounter?this.encounter.rate:this.burnRate}
+  get clockRate() {
+    if(this.phase==='pass'&&this.encounter)return this.encounter.rate
+    if(this.autoTime&&this.waiting&&this.phase==='hold')return 120
+    return this.burnRate
+  }
   get distanceFlown(){return this.travelled}
+  get approachRange(){
+    const t=this.target
+    return t.target.kind==='waypoint'?0:Math.max(t.arrival,t.fix.distanceTo(t.target.position)*2.6)
+  }
+  get timeToApproach(){
+    // Integrate the current field speed over the increasing and decreasing parts of the along-track law.
+    if(this.phase!=='cruise'||this.throttle===0)return Infinity
+    const a=this.travelled+this.target.depart,b=this.remaining+this.target.approach
+    const span=Math.max(0,this.remaining-this.approachRange),split=clamp((b-a)/2,0,span)
+    return (Math.log1p(split/a)+Math.log((b-split)/(b-span)))/(this.speedFactor*this.throttle)
+  }
   get masked() {
     const d=this.target.fix.clone().sub(this.position).normalize()
     const nearest=clamp(-this.position.dot(d),0,this.remaining)
@@ -121,13 +139,22 @@ export class Mission {
   }
   drive() {
     if(this.navigating){this.hold('FTL disengaged');return}
-    if(this.phase==='complete'||this.phase==='lost')return
-    if(!this.inSpace){
+    if(this.ended)return
+    if(!this.inSpace||this.armed){
       this.armed=!this.armed
       this.send('switch',this.armed?'FTL armed for 100 km':'FTL disarmed')
       return
     }
-    if(this.masked){this.armed=false;this.send('caution','Earth blocks path');return}
+    this.engage()
+  }
+  private engage() {
+    if(this.masked) {
+      // Continue the burn to a safe orbit. Moving along the orbit can expose a target below the local horizon.
+      const parkingOrbit=this.focus===earth&&this.altitude<1500&&orbit(this.position,this.rocket.v).perigee>100
+      this.armed=this.phase==='ascent'||parkingOrbit
+      this.send(this.armed?'ready':'caution',this.armed?'FTL armed · Waiting for clear track':'Earth blocks path')
+      return
+    }
     if(this.remaining<1){this.armed=false;this.send('caution','Select a new target');return}
     this.rocket.lit=false;this.rocket.thrustN=this.rocket.throttle=0;this.armed=true
     if(this.throttle<.01)this.throttle=1
@@ -158,6 +185,7 @@ export class Mission {
   }
 
   step(dt:number,input:Axes) {
+    this.rocket.regulate(dt*this.clockRate)
     if(this.phase!=='complete'&&this.phase!=='lost')this.throttle=clamp(this.throttle+input.throttle*dt*.44)
     if(this.phase==='pad'||this.phase==='lost')return
     this.time+=dt
@@ -178,15 +206,17 @@ export class Mission {
       for(let i=0;i<slices && this.phase==='ascent';i++)this.boost(delta/slices)
       return
     }
-    this.met+=dt*this.clockRate
+    const delta=dt*this.clockRate
+    this.met+=delta
     if(this.phase==='hold'||this.phase==='align') {
       const relative=this.position.clone().sub(this.focus.position)
-      coast(relative,this.rocket.v,dt,gravityOf(this.focus))
+      coast(relative,this.rocket.v,delta,gravityOf(this.focus))
       this.position.copy(this.focus.position).add(relative)
       if(relative.length()<=this.focus.radius){this.fail('Surface impact');return}
       this.speed=this.rocket.v.length()
       this.load=0
       if(this.altitude<=0){this.fail('Surface impact');return}
+      if(this.phase==='hold'&&this.armed&&!this.masked){this.engage();return}
       if(this.phase==='align') {
         if(this.altitude<99||this.masked){this.hold('Unsafe transfer path');return}
         this.charge=clamp(this.charge+dt*(this.error<5?.55:-.35))
@@ -247,11 +277,15 @@ export class Mission {
     if(r.altitude>=clearance && !this.announcedSpace){
       this.announcedSpace=true
       this.send('ready','100 km · FTL available')
-      if(this.armed){this.drive();return}
+      if(this.armed){this.engage();return}
+    }else if(this.armed&&r.altitude>=clearance&&!this.masked){
+      this.engage();return
     }
     if(!r.attached&&(r.mainFuel<=0||r.cutoff&&r.throttle<.001)){
       r.throttle=0
-      this.hold(orbit(r.r,r.v).perigee>100?'Orbit established':'Main engine cutoff')
+      const standby=this.armed,stable=orbit(r.r,r.v).perigee>100
+      this.hold(stable?'Orbit established':'Main engine cutoff')
+      if(standby&&stable)this.engage()
     }
     this.record()
   }
@@ -264,10 +298,14 @@ export class Mission {
   private sample() {
     this.trail.push(this.position.clone())
     this.trailTimes.push(this.met)
-    if(this.trail.length>1800){this.trail.splice(1,1);this.trailTimes.splice(1,1)}
+    if(this.trail.length>1800){
+      // Preserve the beginning and end of the flight and progressively thin older cruise samples.
+      this.trail=this.trail.filter((_,i)=>i>=1200||i%2===0)
+      this.trailTimes=this.trailTimes.filter((_,i)=>i>=1200||i%2===0)
+    }
   }
   private fail(reason:string) {
-    this.phase='lost';this.reason=reason;this.speed=this.rocket.throttle=0
+    this.phase='lost';this.reason=reason;this.speed=this.rocket.throttle=0;this.armed=false
     this.send('fail',reason)
   }
   private hold(message:string) {
@@ -302,7 +340,7 @@ export class Mission {
       return
     }
     if(!this.courseOverride && this.leg===route.length-1)return
-    if(this.remaining<=Math.max(this.target.arrival,fix.distanceTo(target.position)*2.6)) {
+    if(this.remaining<=this.approachRange) {
       this.phase='pass';this.passTime=0;this.passStart.copy(this.position);this.passLength=this.remaining;this.charge=0
       if(gravityOf(target)>0 && this.position.distanceTo(target.position)>target.radius) {
         this.focus=target
@@ -316,18 +354,21 @@ export class Mission {
 
   private flyby(dt:number) {
     const arc=this.encounter
+    const before=this.passTime
     if(arc) {
       this.passTime=Math.min(1,this.passTime+dt*arc.rate/arc.duration)
       const {offset,v}=arc.state(this.passTime*arc.duration)
       this.position.copy(arc.body.position).add(offset)
       this.rocket.v.copy(v)
       this.speed=v.length()
+      if(before*arc.duration<arc.closestTime&&this.passTime*arc.duration>=arc.closestTime)this.send('ready',arc.body.name+' periapsis')
     } else {
       // Galaxy-wide survey passes stay under the fictional field. No point-mass approximation is made for a whole galaxy.
       this.passTime=Math.min(1,this.passTime+dt/8.8)
       const previous=this.position.clone()
       this.position.lerpVectors(this.passStart,this.target.fix,1-(1-this.passTime)**1.65)
       this.speed=this.position.distanceTo(previous)/dt
+      if(before<.66&&this.passTime>=.66)this.send('ready',this.target.target.name+' survey')
     }
     if(this.passTime>=1){
       if(this.courseOverride){this.courseOverride=null;this.hold('Flyby complete');return}

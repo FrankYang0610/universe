@@ -71,6 +71,9 @@ export class Booster {
   lit=true
   cutoff=false
   pressure=0
+  tankPressure=315
+  relief=0
+  vented=0
   load=1
   acceleration=0
   thrustN=0
@@ -85,6 +88,18 @@ export class Booster {
   get propellant(){return (this.mainFuel+this.firstFuel)/(TANK+BOOST)}
   get pitch(){return Math.asin(clamp(this.thrustAxis.dot(this.normal),-1,1))*DEG}
   get apoapsis(){return orbit(this.r,this.v).apogee}
+
+  // The regulated tank and vent are a simplified engineering model. Pressure is kPa, flow is kg/s and the valve latches for three seconds.
+  regulate(dt:number) {
+    if(this.relief===0&&Math.abs(this.tankPressure-315)<.001)return
+    const open=Math.min(this.relief,dt),stage=this.attached?'firstFuel':'mainFuel'
+    this.relief=Math.max(0,this.relief-dt)
+    const initial=this.tankPressure
+    this.tankPressure=160+(initial-160)*Math.exp(-open*.49)
+    const loss=Math.min(this[stage],(initial-this.tankPressure)*.17)
+    this[stage]-=loss;this.vented+=loss
+    this.tankPressure=315+(this.tankPressure-315)*Math.exp(-(dt-open)*.18)
+  }
 
   separate() {
     if (!this.attached) return
