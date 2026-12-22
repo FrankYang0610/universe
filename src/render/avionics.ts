@@ -72,23 +72,26 @@ function propulsion(c:Ctx,a:Console) {
   const deep=f.navigating||f.phase==='complete'||f.phase==='hold'&&f.altitude>1500
   if(page===0&&deep){
     const arc=f.phase==='pass'?f.encounter:null
-    const complete=f.phase==='complete'
-    const speed=arc?f.speed:f.speed/C
-    const amount=f.phase==='align'?f.charge:arc?f.passTime:complete?1:clamp(f.distanceFlown/Math.max(f.legLength,1))
-    const level=arc?f.speed/Math.sqrt((arc.eccentricity+1)*gravityOf(arc.body)/arc.periapsis):Math.log10(1+speed)/14
-    header(c,320,arc?'INERTIAL FLIGHT':'TRANSFER DRIVE',complete?'SAFE':driveMode(f))
-    arcs(c,79,109,arc?'VELOCITY':'SPEED',clamp(level),arc?'km/s':'× c',magnitude(speed,2))
-    arcs(c,241,109,f.phase==='align'?'CHARGE':arc?'PASS':'LEG',amount,'%',(amount*100).toFixed(1))
+    const complete=f.phase==='complete',coasting=f.phase==='hold',passing=f.phase==='pass'
+    const inC=complete||f.speed>=.01*C
+    const speed=inC?f.speed/C:f.speed
+    const amount=f.phase==='align'?f.charge:passing?f.passTime:coasting?f.throttle:complete?1:clamp(f.distanceFlown/Math.max(f.legLength,1))
+    const level=arc?f.speed/Math.sqrt((arc.eccentricity+1)*gravityOf(arc.body)/arc.periapsis):Math.log10(1+f.speed)/19
+    header(c,320,arc||coasting?'INERTIAL FLIGHT':'TRANSFER DRIVE',complete?'SAFE':coasting?'COAST':driveMode(f))
+    arcs(c,79,109,arc||coasting?'VELOCITY':'SPEED',clamp(level),inC?'× c':'km/s',magnitude(speed,2))
+    arcs(c,241,109,f.phase==='align'?'CHARGE':passing?'PASS':coasting?'DEMAND':'LEG',amount,'%',(amount*100).toFixed(1))
     path(c,[11,174,309,174],border)
     if(complete){
       row(c,195,'PEAK SPEED',speedText(f.peakSpeed))
       row(c,236,'PEAK LOAD',f.peakLoad.toFixed(2)+' g')
     } else {
       strip(c,194,'THR',f.throttle,cyan)
-      txt(c,arc?'FRAME':'LOCK',12,222,15,muted,'left')
-      txt(c,arc?arc.body.name.toUpperCase():f.error.toFixed(2)+'°',308,222,16,green,'right',true)
-      txt(c,'NEXT',12,252,15,muted,'left')
-      txt(c,f.target.target.name.toUpperCase(),308,252,17,ivory,'right')
+      const frame=arc||coasting&&f.localOrbit
+      txt(c,frame?'FRAME':'LOCK',12,222,15,muted,'left')
+      txt(c,frame?f.focus.name.toUpperCase():f.error.toFixed(2)+'°',308,222,16,frame||f.error<5?green:amber,'right',true)
+      txt(c,passing?'NEXT':'TARGET',12,252,15,muted,'left')
+      const next=passing?(f.courseOverride?'INERTIAL COAST':route[f.leg+1].target.name):f.target.target.name
+      txt(c,next.toUpperCase(),308,252,17,ivory,'right')
     }
     foot(c,320,complete?['RESTART','AFT VIEW','EVENTS','MAP']:[f.navigating?'STOP':'DRIVE','THR −','THR +',f.navigating?'CUT FTL':'FTL ON'])
     return
@@ -204,9 +207,8 @@ function guidance(c:Ctx,a:Console) {
   if(page===0){
     attitudeBall(c,f)
     const local=f.phase==='ascent'||f.onPad
-    const speed=a.inertial?r.v.length():f.speed
-    const arc=f.phase==='pass'?f.encounter:null
-    const rows=[arc?['RANGE',range(f.position.distanceTo(arc.body.position))]:f.altitude>1e5?['EARTH',range(f.position.length())]:['ALTITUDE',range(f.altitude)], [a.inertial?(f.focus.name==='Earth'?'ECI VEL':'LOCAL VEL'):'SPEED',speedText(speed)],['THROTTLE',Math.round(f.throttle*100)+' %']]
+    const speed=a.inertial&&!f.ended?r.v.length():f.speed
+    const rows=[f.localOrbit&&origin!=='EARTH'?['RANGE',range(f.relativePosition.length())]:f.altitude>1e5?['EARTH',range(f.position.length())]:['ALTITUDE',range(f.altitude)], [a.inertial?(f.fieldTransit?'DRIFT':origin==='EARTH'?'ECI VEL':'LOCAL VEL'):'SPEED',speedText(speed)],['THROTTLE',Math.round(f.throttle*100)+' %']]
     for(let i=0;i<3;i++) {
       const y=62+69*i
       txt(c,rows[i][0],12,y,16,muted,'left')
@@ -249,7 +251,7 @@ function guidance(c:Ctx,a:Console) {
     if(!a.events.length)txt(c,'Awaiting ignition',200,136,20,muted)
     a.events.slice(0,7).forEach((entry,i)=>txt(c,entry.slice(0,39),12,54+32*i,15,i?ivory:green,'left',true))
   }
-  foot(c,400,[f.assisted?'MANUAL':'GUIDE','TRIM 0',a.inertial?'REL VEL':'ECI VEL','EVENTS'])
+  foot(c,400,[f.assisted?'MANUAL':'GUIDE','TRIM 0',a.inertial?'SPEED':f.fieldTransit?'DRIFT':origin==='EARTH'?'ECI VEL':'LOCAL VEL','EVENTS'])
 }
 
 function groundTrack(c:Ctx,a:Console,art:Art,prediction:ReturnType<typeof predict>) {
@@ -509,7 +511,7 @@ function orbitView(c:Ctx,f:Mission) {
     }
   }
   const [x,y]=project(r)
-  path(c,[x+9,y,x-6,y+5,x-4,y,x-6,y-5],green,1,true)
+  arrow(c,x,y,Math.atan2(-v.dot(axis),v.dot(tangent)))
   c.restore()
   const metres=(n:number)=>Math.abs(n)>1e5?range(n):n.toFixed(1)+' km'
   const rows=[['APOAPSIS',bound?metres(o.apoapsis):'ESCAPE'],['PERIAPSIS',metres(o.periapsis)],['INCLINATION',o.inclination.toFixed(2)+'°'],['ECCENTRICITY',o.eccentricity.toFixed(5)],['PERIOD',!bound?'UNBOUND':o.periapsis<0?'SUBORBITAL':elapsed(o.period)]]
