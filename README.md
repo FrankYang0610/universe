@@ -2,7 +2,7 @@
 
 Fly a two-stage rocket from Kennedy Space Center to intergalactic space. The simulator runs in a WebGL 2 browser. Each instrument is live, and the full flight can be flown with a mouse or touchscreen.
 
-**[Illustrated pilot's guide](GUIDES.md)** · [Quick start](GUIDES.md#quick-start) · [Full tutorial](GUIDES.md#full-tutorial) · [Feature list](GUIDES.md#feature-list) · [Troubleshooting](GUIDES.md#troubleshooting)
+**[Illustrated pilot's guide](GUIDES.md)** · [Quick start](GUIDES.md#quick-start) · [Full tutorial](GUIDES.md#full-tutorial) · [Feature list](GUIDES.md#feature-list) · [Troubleshooting](GUIDES.md#troubleshooting) · **[Flight mathematics](MATHS.md)**
 
 ![The pilot's view from LC-39A at dawn](docs/cockpit.jpg)
 

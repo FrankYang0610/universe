@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="title">The exit test runs once per field step</title><desc id="desc">Left, the outbound aim line and the 5 million light-year mission sphere in their common plane. Right, the last sampled position inside the boundary and the first one outside, on a scale of hundreds of light-years.</desc>
+<rect width="960" height="480" fill="#0a1522" rx="14"/>
+<text x="30" y="44" text-anchor="start" fill="#f1f6fb" font-size="26" font-weight="700">The exit test runs once per field step</text>
+<text x="930" y="42" text-anchor="end" fill="#79cfff" font-size="17" font-weight="700">FIG. 07</text>
+<path d="M30 66 L930 66" stroke="#2b4156" stroke-width="1.5" fill="none"/>
+<circle cx="221" cy="268" r="159" fill="#10263a" stroke="#79cfff" stroke-width="2"/>
+<path d="M62 268 L380 268" stroke="#2b4156" stroke-width="1.2" stroke-dasharray="5 5" fill="none"/>
+<path d="M221 268 L221 109" stroke="#79cfff" stroke-width="1.8" stroke-dasharray="6 4" fill="none"/>
+<text x="209" y="187" text-anchor="end" fill="#79cfff" font-size="20" font-weight="700">5 Mly</text>
+<circle cx="221" cy="268" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<text x="209" y="295" text-anchor="end" fill="#79cfff" font-size="18" font-weight="400">Midpoint</text>
+<path d="M260.5 257.2 L409.6 257.2" stroke="#72e6be" stroke-width="3" fill="none"/><path d="M398.7 252.3 L409.6 257.2 L398.7 262.1" stroke="#72e6be" stroke-width="3" fill="none"/>
+<circle cx="260.5" cy="257.2" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<circle cx="379.6" cy="257.2" r="6" fill="#ffc477" stroke="#0a1522" stroke-width="2"/>
+<path d="M260.5 246.2 L260.5 198" stroke="#72e6be" stroke-width="1.5" fill="none"/>
+<text x="244.5" y="186" text-anchor="start" fill="#72e6be" font-size="17" font-weight="700">Survey exit</text>
+<text x="409.6" y="221.2" text-anchor="middle" fill="#ffc477" font-size="17" font-weight="700">Crossing</text>
+<text x="221" y="456" text-anchor="middle" fill="#b2c7da" font-size="17" font-weight="400">Central slice of the mission sphere</text>
+<path d="M473 88 L473 450" stroke="#2b4156" stroke-width="1.5" fill="none"/>
+<text x="502" y="112" text-anchor="start" fill="#f1f6fb" font-size="20" font-weight="700">Final step at the boundary</text>
+<path d="M714 188 L714 341" stroke="#ffc477" stroke-width="2" stroke-dasharray="6 5" fill="none"/>
+<text x="714" y="170" text-anchor="middle" fill="#ffc477" font-size="19" font-weight="700">5,000,000 ly</text>
+<path d="M538.4 269 L872.6 269" stroke="#72e6be" stroke-width="3" fill="none"/>
+<circle cx="538.4" cy="269" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<circle cx="872.6" cy="269" r="6" fill="#ffc477" stroke="#0a1522" stroke-width="2"/>
+<text x="518.4" y="227" text-anchor="start" fill="#72e6be" font-size="19" font-weight="700">Inside</text>
+<text x="895.6" y="227" text-anchor="end" fill="#ffc477" font-size="19" font-weight="700">Cleared</text>
+<text x="518.4" y="310" text-anchor="start" fill="#72e6be" font-size="20" font-weight="700">−110.5 ly</text>
+<text x="895.6" y="310" text-anchor="end" fill="#ffc477" font-size="20" font-weight="700">+99.8 ly</text>
+<text x="714" y="384" text-anchor="middle" fill="#b2c7da" font-size="18" font-weight="400">Radius minus mission limit</text>
+<text x="714" y="421" text-anchor="middle" fill="#f1f6fb" font-size="17" font-weight="400">The ship stops at the first sample outside.</text>
+</svg>

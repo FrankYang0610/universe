@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="438" viewBox="0 0 960 438" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="title">The same points in two projections</title><desc id="desc">A and B are at the same height above an optical axis. A is half as far away along the axis. It projects twice as high in perspective. In the parallel projection their screen coordinates coincide.</desc>
+<rect width="960" height="438" fill="#0a1522" rx="14"/>
+<text x="30" y="44" text-anchor="start" fill="#f1f6fb" font-size="26" font-weight="700">The same points in two projections</text>
+<text x="930" y="42" text-anchor="end" fill="#79cfff" font-size="17" font-weight="700">FIG. 08</text>
+<path d="M30 66 L930 66" stroke="#2b4156" stroke-width="1.5" fill="none"/>
+<path d="M480 88 L480 405" stroke="#2b4156" stroke-width="1.5" fill="none"/>
+<text x="30" y="103" text-anchor="start" fill="#79cfff" font-size="19" font-weight="700">Window   /   perspective</text>
+<text x="510" y="103" text-anchor="start" fill="#79cfff" font-size="19" font-weight="700">Star map   /   orthographic</text>
+<path d="M32 314 L452 314" stroke="#2b4156" stroke-width="2" fill="none"/>
+<path d="M169 128 L169 334" stroke="#b2c7da" stroke-width="1.8" fill="none"/>
+<text x="169" y="363" text-anchor="middle" fill="#b2c7da" font-size="17" font-weight="400">Screen</text>
+<path d="M244 314 L244 161" stroke="#2b4156" stroke-width="1.8" stroke-dasharray="5 5" fill="none"/>
+<text x="244" y="143" text-anchor="middle" fill="#72e6be" font-size="20" font-weight="700">A</text>
+<text x="244" y="343" text-anchor="middle" fill="#b2c7da" font-size="17" font-weight="400">d</text>
+<path d="M52 314 L244 161" stroke="#72e6be" stroke-width="2.6" fill="none"/>
+<path d="M436 314 L436 161" stroke="#2b4156" stroke-width="1.8" stroke-dasharray="5 5" fill="none"/>
+<text x="436" y="143" text-anchor="middle" fill="#79cfff" font-size="20" font-weight="700">B</text>
+<text x="436" y="343" text-anchor="middle" fill="#b2c7da" font-size="17" font-weight="400">2d</text>
+<path d="M52 314 L436 161" stroke="#79cfff" stroke-width="2.6" fill="none"/>
+<circle cx="244" cy="161" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<circle cx="436" cy="161" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M512 314 L932 314" stroke="#2b4156" stroke-width="2" fill="none"/>
+<path d="M649 128 L649 334" stroke="#b2c7da" stroke-width="1.8" fill="none"/>
+<text x="649" y="363" text-anchor="middle" fill="#b2c7da" font-size="17" font-weight="400">Screen</text>
+<path d="M724 314 L724 161" stroke="#2b4156" stroke-width="1.8" stroke-dasharray="5 5" fill="none"/>
+<text x="724" y="143" text-anchor="middle" fill="#72e6be" font-size="20" font-weight="700">A</text>
+<text x="724" y="343" text-anchor="middle" fill="#b2c7da" font-size="17" font-weight="400">d</text>
+<path d="M649 161 L724 161" stroke="#72e6be" stroke-width="2.6" fill="none"/>
+<path d="M916 314 L916 161" stroke="#2b4156" stroke-width="1.8" stroke-dasharray="5 5" fill="none"/>
+<text x="916" y="143" text-anchor="middle" fill="#79cfff" font-size="20" font-weight="700">B</text>
+<text x="916" y="343" text-anchor="middle" fill="#b2c7da" font-size="17" font-weight="400">2d</text>
+<path d="M649 161 L916 161" stroke="#79cfff" stroke-width="2.6" fill="none"/>
+<circle cx="724" cy="161" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<circle cx="916" cy="161" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="52" cy="314" r="6" fill="#ffc477" stroke="#0a1522" stroke-width="2"/>
+<text x="52" y="343" text-anchor="middle" fill="#ffc477" font-size="17" font-weight="400">Eye</text>
+<circle cx="169" cy="220.8" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<circle cx="169" cy="267.4" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<text x="154" y="211.8" text-anchor="end" fill="#72e6be" font-size="18" font-weight="700">A′</text>
+<text x="183" y="287.4" text-anchor="start" fill="#79cfff" font-size="18" font-weight="700">B′</text>
+<circle cx="649" cy="161" r="8" fill="#72e6be" stroke="#79cfff" stroke-width="3"/>
+<text x="634" y="167" text-anchor="end" fill="#72e6be" font-size="18" font-weight="700">A′ = B′</text>
+<text x="240" y="407" text-anchor="middle" fill="#b2c7da" font-size="18" font-weight="400">Double the depth, halve the offset.</text>
+<text x="720" y="407" text-anchor="middle" fill="#b2c7da" font-size="18" font-weight="400">Depth changes leave the offset fixed.</text>
+</svg>
