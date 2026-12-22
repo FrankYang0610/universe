@@ -15,7 +15,9 @@ for (const line of lines) {
   const [name, ra, dec, parsecs] = row.slice(6, 10)
   // HYG assigns 100,000 parsecs to sources without a usable distance. Sol is the coordinate origin.
   if (+parsecs <= 0 || +parsecs >= 100000) continue
-  const values = [+row[17], +row[18], +row[19], +row[14], row[16] === '' ? 0.65 : +row[16]]
+  // Derive both outputs from the same angular fields. Some precomputed HYG Cartesian triples differ from the listed distances.
+  const alpha = +ra * Math.PI / 12, delta = +dec * Math.PI / 180, plane = +parsecs * Math.cos(delta)
+  const values = [plane * Math.cos(alpha), plane * Math.sin(alpha), +parsecs * Math.sin(delta), +row[14], row[16] === '' ? 0.65 : +row[16]]
   assert(values.every(Number.isFinite))
   for (let column = 0; column < stride; column++) positions.writeFloatLE(values[column], (count * stride + column) * 4)
   if (name) namedStars.push({ name, ra: +ra, dec: +dec, pc: +parsecs, mag: +row[13], bv: values[4], id: +row[0] })

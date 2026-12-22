@@ -2,7 +2,7 @@ HYG v4.1 by David Nash, Astronexus
 https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT
 This project's hyg.bin and src/data/stars.json adapt the HYG Database under Creative Commons Attribution-ShareAlike 4.0 International.
 https://creativecommons.org/licenses/by-sa/4.0/
-Changes: filtered rows without usable distances, selected astrometric and photometric fields, encoded a binary vertex buffer, and exported a named subset. The adapted data is licensed under the same CC BY-SA 4.0 license.
+Changes include filtering rows without usable distances, recomputing Cartesian coordinates from right ascension, declination and distance, encoding a binary vertex buffer and exporting a named subset. The adapted data is licensed under the same CC BY-SA 4.0 license.
 
 Galaxy positions and distance moduli from A. W. McConnachie (2012), The Astronomical Journal 144, 4, January 2021 catalog update.
 https://doi.org/10.1088/0004-6256/144/1/4
@@ -16,3 +16,12 @@ https://svs.gsfc.nasa.gov/4851/
 Distant galaxies: Huchra et al. (2012), The 2MASS Redshift Survey, ApJS 199, 26. This project uses the TWOMASSRSC table provided by NASA's HEASARC. Distances in this layer are low-redshift estimates, not individual measurements.
 https://heasarc.gsfc.nasa.gov/W3Browse/all/twomassrsc.html
 This project makes use of data products from the Two Micron All Sky Survey, a joint project of the University of Massachusetts and the Infrared Processing and Analysis Center/California Institute of Technology, funded by NASA and the National Science Foundation.
+
+Additional Solar System Scope textures by INOVE, licensed CC BY 4.0. Original 2k JPEGs for the Sun, Mercury, Venus atmosphere, Mars, Jupiter, Saturn, Uranus, Neptune, Earth lights and clouds are sampled with custom lighting and projection shaders.
+https://www.solarsystemscope.com/textures/
+https://creativecommons.org/licenses/by/4.0/
+Pluto color map PIA11707 from NASA, Johns Hopkins University Applied Physics Laboratory and Southwest Research Institute.
+https://science.nasa.gov/photojournal/pluto-color-map/
+WISE maps of M31 (PIA12832) and M33 (PIA13452) by NASA/JPL-Caltech/UCLA. The Milky Way illustration (PIA10748) is by NASA/JPL-Caltech/R. Hurt (SSC).
+https://science.nasa.gov/photojournal/our-neighbor-andromeda/
+https://science.nasa.gov/photojournal/wise-spies-a-galactic-neighbor/
