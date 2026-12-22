@@ -1,0 +1,14 @@
+HYG v4.1 by David Nash, Astronexus
+https://github.com/astronexus/HYG-Database/tree/main/hyg/CURRENT
+This project's hyg.bin and src/data/stars.json adapt the HYG Database under Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/
+Changes: filtered rows without usable distances, selected astrometric and photometric fields, encoded a binary vertex buffer, and exported a named subset. The adapted data is licensed under the same CC BY-SA 4.0 license.
+
+Galaxy positions and distance moduli from A. W. McConnachie (2012), The Astronomical Journal 144, 4, January 2021 catalog update.
+https://doi.org/10.1088/0004-6256/144/1/4
+
+Solar System vectors from NASA/JPL Horizons. Earth, Moon and sky textures from NASA's Scientific Visualization Studio.
+Earth: NASA/GSFC, Reto Stockli and the CPC cloud composite. Moon: NASA/GSFC/Arizona State University. Sky: NASA/GSFC Scientific Visualization Studio, Ernie Wright, including Gaia DR2, ESA/Gaia/DPAC.
+https://svs.gsfc.nasa.gov/3615/
+https://svs.gsfc.nasa.gov/4720/
+https://svs.gsfc.nasa.gov/4851/
