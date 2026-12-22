@@ -1,0 +1,37 @@
+#chart{width:min(96vw,1560px);height:min(91dvh,1060px);max-width:none;padding:0;overflow:hidden;background:#0a1018}
+#chart[open]{display:grid;grid-template-columns:minmax(0,1fr) 298px;grid-template-rows:auto minmax(0,1fr)}
+#chart header{display:flex;align-items:center;grid-column:1 / -1;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line);background:#101a26}
+#chart h1{font-size:19px;white-space:nowrap}
+#chart header span{color:var(--sub);font:500 11px var(--mono);white-space:nowrap}
+#scales{overflow-x:auto;gap:4px;margin-left:auto}
+#scales button{font-size:12px;padding:7px 11px;white-space:nowrap;border:1px solid transparent;border-radius:4px}
+#scales button[aria-pressed=true]{background:#29425577;border-color:#6b9dbe6e;color:var(--cyan)}
+#chart .close{flex:none}
+.chart-space{position:relative;min-height:0;background:radial-gradient(ellipse at 50% 46%,#122435,#080f18 65%,#050a11)}
+#stars{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#stars:active{cursor:grabbing}
+#chart-source{position:absolute;top:17px;left:18px;pointer-events:none;font:500 12px var(--mono);color:var(--sub)}
+.chart-tools{position:absolute;right:14px;bottom:15px;display:flex;gap:5px}
+.chart-tools button{background:#111c28ee;padding:6px 12px;font-size:12px}
+#chart aside{position:relative;border-left:1px solid var(--line);padding:18px;background:#0e1822;overflow:auto}
+#chart aside section{padding:20px 0 0}
+#lookup{width:100%;border:1px solid #94c9e643;padding:10px 12px;background:#030b14a1;font-size:14px;border-radius:5px;user-select:text}
+#results{position:absolute;top:62px;left:18px;right:18px;max-height:72%;overflow-y:auto;background:#162534;box-shadow:0 12px 25px #000b;border:1px solid #86adca5e;border-radius:6px;padding:6px;font-size:13px;z-index:2}
+#results button,#stops button{width:100%;display:flex;align-items:center;gap:10px;padding:9px 6px;border:none;text-align:left}
+#results small,#stops small{margin-left:auto;color:var(--sub)}
+#chart aside h2{font-size:14px;letter-spacing:.09em}
+#selection h3{font:530 23px var(--text);margin:6px 0 8px}
+#selection dl{margin:0 0 14px}
+#selection dl div{display:flex;justify-content:space-between;gap:5px;margin:6px 0}
+#selection dt{font-size:12px;color:var(--sub)}
+#selection dd{font:500 12px var(--mono);margin:0;text-align:right}
+#set-course{width:100%}
+#stops{margin-top:5px}
+#stops button{font-size:13px;padding:9px 5px;border-radius:3px}
+#stops strong{font-weight:500;white-space:nowrap}
+#stops button[aria-pressed=true]{background:#344d634d;color:var(--cyan)}
+#stops span,#stops small{font:500 11px var(--mono);color:var(--sub);white-space:nowrap}
+#chart-note{border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--sub)}
+@media(max-width:1130px){#chart header span{display:none}}
+@media(max-width:900px){#chart{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}#chart header{gap:4px;padding:7px}#scales button{padding:5px 8px}#chart h1{display:none}#chart-source{font-size:10px;left:10px;top:10px}#chart[open]{grid-template-columns:minmax(0,1fr) 256px}#chart aside{padding:10px}#results{top:52px;left:10px;right:10px}}
+@media(max-width:660px){#chart[open]{display:grid;grid-template-columns:100%;grid-template-rows:auto 46dvh minmax(0,1fr)}#chart aside{border-left:0;border-top:1px solid var(--line)}#chart aside section{padding-top:10px}#selection h3{margin:2px 0;font-size:17px}#selection dl{margin-bottom:7px}#selection dl div{margin:3px 0}#chart .chart-tools button{padding:6px}#chart .chart-tools{right:7px;bottom:9px}}
