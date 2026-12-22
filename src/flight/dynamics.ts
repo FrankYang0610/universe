@@ -1,6 +1,6 @@
-import { earthGM } from './encounter.ts'
+import { earthGM, gravityOf } from './encounter.ts'
 import { Vector3 } from 'three'
-import { CABIN_KM, clamp, DEG, EARTH_R, forward, LAUNCH_HDG, NORTH_POLE, PAD, RAD, smooth } from './universe.ts'
+import { CABIN_KM, clamp, DEG, earth, EARTH_R, forward, LAUNCH_HDG, NORTH_POLE, PAD, RAD, smooth } from './universe.ts'
 
 // Geocentric inertial state in km and km/s. Aerodynamics and engines use SI units at the force boundary.
 export const MU = earthGM, OMEGA = 7.292115e-5, G0 = 9.80665
@@ -19,19 +19,21 @@ export function density(altitude:number) {
   return 0
 }
 
-export function orbit(position:Vector3, velocity:Vector3) {
+// Both vectors must be relative to the same central body. Inclination is referred to the ICRF equator, and both apsides are heights above the body's reference radius.
+export function orbit(position:Vector3, velocity:Vector3, body=earth) {
+  const mu=gravityOf(body)
   const r=position.length(), h=new Vector3().crossVectors(position,velocity)
-  const energy=.5*velocity.lengthSq()-MU/r
-  const eVector=new Vector3().crossVectors(velocity,h).divideScalar(MU).addScaledVector(position,-1/r)
-  const eccentricity=eVector.length(), p=h.lengthSq()/MU
-  const perigee=p/(1+eccentricity)-EARTH_R, apogee=energy>=0?Infinity:p/(1-eccentricity)-EARTH_R
+  const energy=.5*velocity.lengthSq()-mu/r
+  const eVector=new Vector3().crossVectors(velocity,h).divideScalar(mu).addScaledVector(position,-1/r)
+  const eccentricity=eVector.length(), p=h.lengthSq()/mu
+  const periapsis=p/(1+eccentricity)-body.radius, apoapsis=energy>=0?Infinity:p/(1-eccentricity)-body.radius
   const inclination=Math.acos(clamp(h.z/Math.max(1.e-16,h.length()),-1,1))*DEG
-  const period=energy<0?Math.PI*2*Math.sqrt((-MU/(2*energy))**3/MU):Infinity
-  return { perigee, apogee, inclination, eccentricity, energy, h, eVector, period, p }
+  const period=energy<0?Math.PI*2*Math.sqrt((-mu/(2*energy))**3/mu):Infinity
+  return { periapsis, apoapsis, inclination, eccentricity, energy, h, eVector, period, p }
 }
 
-export function ballisticPath(position:Vector3, velocity:Vector3, count=144) {
-  const {h,eVector,p,eccentricity}=orbit(position,velocity)
+export function ballisticPath(position:Vector3, velocity:Vector3, count=144, body=earth) {
+  const {h,eVector,p,eccentricity}=orbit(position,velocity,body)
   if(h.lengthSq()<1e-12)return []
   const i=eccentricity<1.e-8?position.clone().normalize():eVector.normalize()
   const j=new Vector3().crossVectors(h.normalize(),i)
@@ -39,7 +41,7 @@ export function ballisticPath(position:Vector3, velocity:Vector3, count=144) {
   const points:Vector3[]=[]
   for(let n=0;n<=count;n++) {
     const a=start+Math.PI*2*n/count, r=p/(1+eccentricity*Math.cos(a))
-    if(r<=EARTH_R||r>position.length()*20)break
+    if(r<=body.radius||r>position.length()*20)break
     points.push(i.clone().multiplyScalar(r*Math.cos(a)).addScaledVector(j,r*Math.sin(a)))
   }
   return points
@@ -87,7 +89,7 @@ export class Booster {
   get altitude(){return this.r.length()-EARTH_R-CABIN_KM}
   get propellant(){return (this.mainFuel+this.firstFuel)/(TANK+BOOST)}
   get pitch(){return Math.asin(clamp(this.thrustAxis.dot(this.normal),-1,1))*DEG}
-  get apoapsis(){return orbit(this.r,this.v).apogee}
+  get apoapsis(){return orbit(this.r,this.v).apoapsis}
 
   // The regulated tank and vent are a simplified engineering model. Pressure is kPa, flow is kg/s and the valve latches for three seconds.
   regulate(dt:number) {

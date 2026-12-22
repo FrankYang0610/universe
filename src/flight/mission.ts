@@ -12,6 +12,12 @@ export const STEP = 1 / 120, COUNTDOWN = 5
 export type Leg = typeof route[number]
 const clearance=100
 
+export function earthObstructs(observer:Vector3,fix:Vector3) {
+  const line=fix.clone().sub(observer)
+  const t=clamp(-observer.dot(line)/Math.max(1.e-20,line.lengthSq()))
+  return line.multiplyScalar(t).add(observer).lengthSq() < (EARTH_R+60)**2
+}
+
 export class Mission {
   phase: Phase='pad'
   rocket=new Booster()
@@ -66,6 +72,14 @@ export class Mission {
   get active(){return this.phase!=='pad'&&!this.ended}
   get navigating(){return this.phase==='align'||this.phase==='cruise'||this.phase==='pass'}
   get waiting(){return this.armed && !this.navigating && this.inSpace}
+  get fieldTransit(){return this.phase==='cruise'||this.phase==='pass'&&!this.encounter}
+  get localOrbit(){return !this.fieldTransit&&!this.ended&&(this.focus!==earth||this.altitude<=1e6)}
+  get relativePosition(){return this.position.clone().sub(this.focus.position)}
+  get flightVelocity(){
+    if(this.phase==='pass'&&!this.encounter)return this.target.fix.clone().sub(this.passStart).setLength(this.speed)
+    if(this.phase==='cruise')return (this.assisted?this.aim:forward(this.heading,this.pitch)).setLength(this.speed)
+    return this.ended?new Vector3():this.rocket.v.clone()
+  }
   get budget(){return this.rocket.propellant}
   get remaining(){return this.target.fix.distanceTo(this.position)}
   get q(){return this.phase==='ascent'?this.rocket.pressure:0}
@@ -101,11 +115,7 @@ export class Mission {
     const span=Math.max(0,this.remaining-this.approachRange),split=clamp((b-a)/2,0,span)
     return (Math.log1p(split/a)+Math.log((b-split)/(b-span)))/(this.speedFactor*this.throttle)
   }
-  get masked() {
-    const d=this.target.fix.clone().sub(this.position).normalize()
-    const nearest=clamp(-this.position.dot(d),0,this.remaining)
-    return this.position.clone().addScaledVector(d,nearest).length()<EARTH_R+60
-  }
+  get masked(){return earthObstructs(this.position,this.target.fix)}
   reset(){Object.assign(this,new Mission(this.send));this.send('switch','Pad ready')}
   setAssist(enabled:boolean) {
     this.assisted=enabled;this.alignOnly=false
@@ -150,7 +160,7 @@ export class Mission {
   private engage() {
     if(this.masked) {
       // Continue the burn to a safe orbit. Moving along the orbit can expose a target below the local horizon.
-      const parkingOrbit=this.focus===earth&&this.altitude<1500&&orbit(this.position,this.rocket.v).perigee>100
+      const parkingOrbit=this.focus===earth&&this.altitude<1500&&orbit(this.position,this.rocket.v).periapsis>100
       this.armed=this.phase==='ascent'||parkingOrbit
       this.send(this.armed?'ready':'caution',this.armed?'FTL armed · Waiting for clear track':'Earth blocks path')
       return
@@ -209,7 +219,7 @@ export class Mission {
     const delta=dt*this.clockRate
     this.met+=delta
     if(this.phase==='hold'||this.phase==='align') {
-      const relative=this.position.clone().sub(this.focus.position)
+      const relative=this.relativePosition
       coast(relative,this.rocket.v,delta,gravityOf(this.focus))
       this.position.copy(this.focus.position).add(relative)
       if(relative.length()<=this.focus.radius){this.fail('Surface impact');return}
@@ -283,7 +293,7 @@ export class Mission {
     }
     if(!r.attached&&(r.mainFuel<=0||r.cutoff&&r.throttle<.001)){
       r.throttle=0
-      const standby=this.armed,stable=orbit(r.r,r.v).perigee>100
+      const standby=this.armed,stable=orbit(r.r,r.v).periapsis>100
       this.hold(stable?'Orbit established':'Main engine cutoff')
       if(standby&&stable)this.engage()
     }
