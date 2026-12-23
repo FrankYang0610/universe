@@ -232,7 +232,7 @@ export class Hardware {
       const pressed=panel.held.has(key.id)||this.heldTime[i]>0
       this.heldTime[i]=Math.max(0,this.heldTime[i]-dt)
       const a=this.positions[i]=damp(this.positions[i],pressed?1:0,pressed?45:20,motion)
-      const selected=key.page===panel.pages[key.display]||key.label==='GDE'&&panel.f.assisted||key.label==='FTL'&&panel.f.armed||key.label==='APU'&&panel.apu
+      const selected=(key.label==='LOG'?5:key.page)===panel.pages[key.display]||key.label==='GDE'&&panel.f.assisted||key.label==='ARM'&&panel.f.armed||key.label==='APU'&&panel.apu
       state.setXYZ(i,a,selected&&panel.powered?1:0,this.hover===key.id?1:0)
       this.m.makeScale(1-a*.075,1-a*.075,1).setPosition(key.x,941-key.y-2.36*a,4-3.3*a)
       mesh.setMatrixAt(i,this.m)

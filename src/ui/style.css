@@ -68,9 +68,13 @@ button.close{font:300 26px/1 var(--text);height:36px;width:36px;padding:0;border
 #boot strong{font-size:20px}
 #boot progress{width:240px;height:4px;margin-top:28px}
 #boot p{font:500 12px var(--mono);color:var(--sub);max-width:80vw;text-align:center}
-@media(max-width:1200px){#toolbar nav button span{display:none}#toolbar nav{gap:0}#toolbar .divider{margin:0 4px}.mission{gap:12px}#clock{padding-left:13px}}
-@media(max-width:915px){.brand span{display:none}.brand strong{font-size:14px}.brand img{width:28px}#toolbar{padding-inline:10px;gap:5px}.mission{position:static;transform:none}#toolbar nav button{padding:0 6px;min-width:32px}#phase{font-size:14px;gap:5px}#clock{font-size:12px}#toolbar .divider{display:none}}
-@media(max-width:735px){.brand strong{display:none}.mission{gap:8px}#toolbar #rate{padding:0 6px}#clock{padding-left:8px}#toolbar nav button{min-width:31px;padding-inline:5px}#toolbar nav svg{width:17px}}
-@media(max-width:520px){.brand,#toolbar #full{display:none}#phase{font-size:12px;letter-spacing:.04em}#phase:before,#toolbar #rate svg{display:none}#clock{font-size:11px}#toolbar{padding-inline:6px}#status{font-size:11px;letter-spacing:.04em}dialog{padding:16px}.instructions{display:block;padding:12px 0}.instructions section{margin-bottom:14px}dialog button{font-size:13px;padding:8px 11px}}
-@media(max-width:370px){#phase{display:none}#clock{border:0;padding:0}}
+#toolbar #clocks{padding:0 3px}
+#clocks[aria-pressed=true] #clock{color:var(--green)}
+@media(max-width:1340px){#toolbar nav button span{display:none}#toolbar nav{gap:0}#toolbar .divider{margin:0 4px}.mission{gap:12px}#clock{padding-left:13px}}
+@media(max-width:960px){.brand span{display:none}.brand strong{font-size:14px}.brand img{width:28px}#toolbar{padding-inline:10px;gap:5px}.mission{position:static;transform:none;gap:5px}#toolbar nav button{padding:0 6px;min-width:32px}#phase{font-size:14px;gap:5px}#clock{font-size:12px}#toolbar .divider{display:none}}
+@media(max-width:780px){.brand strong{display:none}#toolbar .mission{min-width:0}#clock{padding-left:8px;white-space:normal;line-height:1.2;display:block;max-width:15ch}#toolbar #clocks{white-space:normal}#toolbar #rate{padding-inline:5px}#toolbar nav button{min-width:31px;padding-inline:5px}#toolbar nav svg{width:17px}}
+@media(max-width:590px){#toolbar #rate svg{display:none}.mission{gap:3px}#toolbar #rate{font-size:10px}#clock{padding-left:5px}}
+@media(max-width:550px){.brand,#toolbar #full,#phase:before{display:none}#toolbar nav button{min-width:29px;padding:4px}#toolbar{gap:2px;padding:0 4px}#clock{font-size:10px}#phase{font-size:12px;letter-spacing:.04em}#status{font-size:11px;letter-spacing:.04em}dialog{padding:16px}.instructions{display:block;padding:12px 0}.instructions section{margin-bottom:14px}dialog button{font-size:13px;padding:8px 11px}}
+@media(max-width:420px){#clock{border:0;padding:0;min-width:9ch;max-width:12ch}#toolbar #rate{font-size:9px;padding:2px}.mission{gap:2px}}
+@media(max-width:370px){#phase{display:none}}
 @media(max-height:570px){:root{--bar:36px}#status{font-size:10px;line-height:1.28;letter-spacing:.02em}#stations button{height:24px;font-size:12px}.brand img{width:25px}#toolbar button{height:30px}}

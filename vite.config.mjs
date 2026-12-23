@@ -6,7 +6,10 @@ export default defineConfig({
   base: './',
   server: { host: '127.0.0.1' },
   preview: { host: '127.0.0.1' },
-  build: { target: 'es2022', chunkSizeWarningLimit: 750, copyPublicDir: false },
+  build: {
+    target: 'es2022', chunkSizeWarningLimit: 750, copyPublicDir: false,
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'three', test: /node_modules[\\/]three[\\/]/ }] } } }
+  },
   plugins: [{
     name: 'flight-assets',
     apply: 'build',

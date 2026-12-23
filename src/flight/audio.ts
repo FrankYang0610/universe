@@ -61,7 +61,7 @@ export class Sound {
     const set=(a:AudioParam,v:number,t=.12)=>a.setTargetAtTime(v,now,t)
     set(this.bus.gain,this.muted||paused ? 0 : this.volume,.034)
     const engine = f.thrust, power=f.navigating ? f.charge : 0
-    const warp=smooth(.18,6,f.speed/C), flow=clamp(f.q/32), bass = engine*(1-.32*smooth(.2,16,f.altitude))
+    const warp=smooth(.18,6,(f.warp?.speed??0)/C), flow=clamp(f.q/32), bass = engine*(1-.32*smooth(.2,16,f.altitude))
     set(this.rumble.gain.gain,.025+bass*2.65+.55*warp)
     set(this.rumble.filter.frequency,84+engine*142+flow*95)
     set(this.airflow.gain.gain,.012+.24*flow+.084*engine+.075*warp)

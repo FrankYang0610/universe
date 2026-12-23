@@ -1,5 +1,5 @@
 import { detailTank, facility, GroundContact, handrail } from './padDetails.ts'
-import { OMEGA } from '../flight/dynamics.ts'
+import { OMEGA } from '../flight/spacetime.ts'
 import * as T from 'three'
 import { CABIN_KM, LAUNCH_FORWARD, LAUNCH_RIGHT, NORTH_POLE, PAD, smooth, UP } from '../flight/universe.ts'
 import type { Mission } from '../flight/mission.ts'

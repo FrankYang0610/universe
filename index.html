@@ -15,7 +15,7 @@
     <div class="brand"><img src="./orbit.svg" alt=""><strong>Universe</strong><span>by Frank</span></div>
     <div class="mission">
       <span id="phase">Prelaunch</span>
-      <time id="clock">T−00:00:05</time>
+      <button type="button" id="clocks" aria-label="Switch between mission and ship time" aria-pressed="false"><time id="clock">T−00:00:05</time></button>
       <button type="button" data-action="rate" id="rate" aria-label="Change simulation rate" title="Change simulation rate"><svg viewBox="0 0 24 24"><path d="m4 6 7 6-7 6m9-12 7 6-7 6"/></svg><span>1×</span></button>
     </div>
     <nav>
@@ -37,17 +37,18 @@
     <div class="heading"><h1>Flight controls</h1><button type="button" class="close" aria-label="Close controls" data-close>×</button></div>
     <div class="instructions">
       <section><h2>01 &nbsp; Ignition</h2><p>Lift the red <b>IGNITION</b> guard on the right. Flip the exposed switch to start the five-second countdown. Flip again to cancel. The left display also accepts two taps on <b>IGNITION</b>.</p></section>
-      <section><h2>02 &nbsp; Ascent</h2><p>Leave <b>GDE</b> on for automatic steering and staging. Drag the left <b>THR</b> bar to adjust thrust. Select <b>FTL</b> on the left bezel or turn the <b>MODE</b> dial clockwise. The field engages above 100 km when the course is clear and aligned.</p></section>
-      <section><h2>03 &nbsp; Interstellar navigation</h2><p>Follow five plotted legs to leave the Local Group. Use <b>RTE</b> on the right, select a leg and tap <b>LOAD</b> to change course. Use <b>Star map</b> to choose a catalogued object. Select <b>GO</b> to start or stop a transfer.</p></section>
+      <section><h2>02 &nbsp; Ascent</h2><p>Leave <b>GDE</b> on for automatic steering and staging. Drag the left <b>THR</b> bar to adjust thrust. Select <b>ARM</b> on the left bezel or turn the <b>MODE</b> dial clockwise. The drive engages above 100 km when the course is clear and aligned.</p></section>
+      <section><h2>03 &nbsp; Interstellar navigation</h2><p>Follow six plotted legs to leave the Local Group. Use <b>RTE</b> on the right, select a leg and tap <b>LOAD</b> to change course. Use <b>Star map</b> to choose a catalogued object. Select <b>GO</b> to start or stop a transfer.</p></section>
       <section><h2>04 &nbsp; Manual flight</h2><p>Drag the attitude sphere or hold the pitch, yaw and roll keys on its bezel. Turn the trim dials by dragging, scrolling or tapping either side. Use <b>ZRO</b> to clear trim and <b>GDE</b> to restore guidance. Drag the window to look around.</p></section>
     </div>
     <div class="settings">
       <label>Volume <input id="volume" type="range" min="0" max="100" value="62"></label>
       <label><input id="motion" type="checkbox"> Reduce motion</label>
-      <label><input id="automatic-time" type="checkbox" checked> Accelerate ascent</label>
+      <label><input id="automatic-time" type="checkbox" checked> Automatic time scaling</label>
     </div>
-    <details><summary>Optional keyboard shortcuts</summary><p>Space Ignition &nbsp; F FTL &nbsp; G Guidance &nbsp; W/S Throttle &nbsp; Arrows Pitch / yaw &nbsp; Q/E Roll &nbsp; N Star map &nbsp; V Camera &nbsp; X Time rate &nbsp; P Pause &nbsp; M Audio &nbsp; R Restart &nbsp; H Controls</p></details>
-    <p class="fine">Launch site &nbsp;·&nbsp; Kennedy Space Center, LC-39A. Celestial positions use a fixed reference epoch. Orbital flight uses a two-stage gravity and drag model. The FTL drive and the 5 Mly exit sphere are gameplay assumptions.</p>
+    <details><summary>Warp, sublight flight and ship time</summary><p>On the left display, <b>DRV</b> selects <b>PLAN</b>, <b>1 G</b> or <b>WARP</b>. An override applies to the next leg. The plan uses a 1 g flight to Ross 248 and warp elsewhere. Select <b>REL</b> on the center display for the two clocks or tap <b>LIGHT</b> to compare Doppler shifts. Tap the toolbar clock to switch its reference. Leave automatic time scaling on to compress long sublight flights and flybys. A warp bubble carries the ship at rest in its center.</p></details>
+    <details><summary>Optional keyboard shortcuts</summary><p>Space Ignition &nbsp; F Drive &nbsp; G Guidance &nbsp; W/S Throttle &nbsp; Arrows Pitch / yaw &nbsp; Q/E Roll &nbsp; N Star map &nbsp; V Camera &nbsp; X Time rate &nbsp; P Pause &nbsp; M Audio &nbsp; R Restart &nbsp; H Controls</p></details>
+    <p class="fine">Launch site &nbsp;·&nbsp; Kennedy Space Center, LC-39A. Celestial positions use a fixed reference epoch. Local gravity uses non-spinning Schwarzschild geometry. The ideal drives, matching impulses and 5 Mly exit sphere are gameplay assumptions.</p>
     <footer><button type="button" data-action="restart">Restart flight</button><button type="button" class="primary" data-close>Back to cockpit</button></footer>
   </dialog>
   <dialog id="reset">

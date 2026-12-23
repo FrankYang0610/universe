@@ -1,25 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="464" viewBox="0 0 960 464" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
-<title id="title">Saturn at the focus of the hyperbola</title><desc id="desc">The body and trajectory use one scale in the encounter plane. Blue points mark equal intervals of mission time. The periapsis is 348,000 km from the center and 287,732 km above the model surface.</desc>
+<title id="title">The Saturn flyby in its orbital plane</title><desc id="desc">The body and trajectory use one scale in the encounter plane. Blue points mark equal intervals of mission time. The periapsis is 348,000 km from the center and 287,732 km above the model surface.</desc>
 <rect width="960" height="464" fill="#0a1522" rx="14"/>
-<text x="30" y="44" text-anchor="start" fill="#f1f6fb" font-size="26" font-weight="700">Saturn at the focus of the hyperbola</text>
-<text x="930" y="42" text-anchor="end" fill="#79cfff" font-size="17" font-weight="700">FIG. 06</text>
+<text x="30" y="44" text-anchor="start" fill="#f1f6fb" font-size="26" font-weight="700">The Saturn flyby in its orbital plane</text>
+<text x="930" y="42" text-anchor="end" fill="#79cfff" font-size="17" font-weight="700">FIG. 04</text>
 <path d="M30 66 L930 66" stroke="#2b4156" stroke-width="1.5" fill="none"/>
 <path d="M38 349 L922 349" stroke="#2b4156" stroke-width="1.2" stroke-dasharray="6 7" fill="none"/>
 <path d="M621 349 L621 150.6" stroke="#ffc477" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
 <circle cx="621" cy="349" r="34.4" fill="#6b543a" stroke="#ffc477" stroke-width="2"/>
 <circle cx="621" cy="349" r="6" fill="#ffc477" stroke="#0a1522" stroke-width="2"/>
 <text x="673" y="356" text-anchor="start" fill="#f1f6fb" font-size="20" font-weight="700">Saturn</text>
-<path d="M81.9 243 L87.2 241.7 L92.5 240.4 L97.8 239.1 L103.1 237.8 L108.4 236.5 L113.8 235.2 L119.1 233.9 L124.4 232.7 L129.8 231.4 L135.1 230.1 L140.5 228.8 L145.8 227.5 L151.2 226.2 L156.6 224.9 L162 223.7 L167.4 222.4 L172.8 221.1 L178.2 219.8 L183.6 218.6 L189 217.3 L194.4 216 L199.9 214.8 L205.3 213.5 L210.8 212.2 L216.3 211 L221.7 209.7 L227.2 208.5 L232.7 207.2 L238.2 206 L243.7 204.7 L249.2 203.5 L254.7 202.3 L260.3 201 L265.8 199.8 L271.4 198.6 L277 197.4 L282.5 196.2 L288.1 195 L293.7 193.8 L299.3 192.6 L305 191.4 L310.6 190.2 L316.3 189 L321.9 187.8 L327.6 186.7 L333.3 185.5 L339 184.4 L344.7 183.2 L350.4 182.1 L356.2 181 L361.9 179.9 L367.7 178.8 L373.5 177.7 L379.3 176.6 L385.1 175.5 L390.9 174.4 L396.8 173.4 L402.7 172.3 L408.5 171.3 L414.4 170.3 L420.4 169.3 L426.3 168.3 L432.2 167.4 L438.2 166.4 L444.2 165.5 L450.2 164.6 L456.2 163.7 L462.3 162.8 L468.3 162 L474.4 161.1 L480.5 160.3 L486.6 159.6 L492.7 158.8 L498.9 158.1 L505 157.4 L511.2 156.7 L517.4 156.1 L523.6 155.5 L529.9 154.9 L536.1 154.3 L542.4 153.8 L548.7 153.3 L555 152.9 L561.3 152.5 L567.6 152.1 L573.9 151.8 L580.2 151.5 L586.6 151.3 L592.9 151.1 L599.3 150.9 L605.6 150.8 L612 150.7 L618.4 150.6 L624.7 150.6 L631.1 150.7 L637.5 150.8 L643.8 150.9 L650.2 151.1 L656.5 151.3 L662.9 151.6 L669.2 151.8 L675.5 152.2 L681.8 152.6 L688.1 153 L694.4 153.4 L700.7 153.9 L707 154.4 L713.2 155 L719.4 155.6 L725.6 156.2 L731.8 156.8 L738 157.5 L744.2 158.2 L750.3 158.9 L756.5 159.7 L762.6 160.5 L768.7 161.3 L774.7 162.1 L780.8 163 L786.8 163.8 L792.8 164.7 L798.8 165.7 L804.8 166.6 L810.8 167.5 L816.7 168.5 L822.7 169.5 L828.6 170.5 L834.5 171.5 L840.3 172.5 L846.2 173.6 L852.1 174.6 L857.9 175.7 L863.7 176.8 L869.5 177.8 L875.3 178.9 L881.1 180.1 L886.8 181.2 L892.6 182.3 L898.3 183.4 L904 184.6" stroke="#79cfff" stroke-width="3.5" fill="none"/>
-<circle cx="81.9" cy="243" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
-<circle cx="156.6" cy="224.9" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
-<circle cx="232.7" cy="207.2" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
-<circle cx="310.6" cy="190.2" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
-<circle cx="390.9" cy="174.4" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
-<circle cx="474.4" cy="161.1" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
-<circle cx="561.3" cy="152.5" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
-<circle cx="650.2" cy="151.1" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
-<circle cx="738" cy="157.5" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
-<circle cx="822.7" cy="169.5" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M78.6 243.8 L83.9 242.5 L89.2 241.2 L94.5 239.9 L99.9 238.6 L105.2 237.3 L110.6 236 L115.9 234.7 L121.3 233.4 L126.6 232.1 L132 230.8 L137.4 229.5 L142.8 228.2 L148.2 226.9 L153.6 225.7 L159 224.4 L164.4 223.1 L169.8 221.8 L175.2 220.5 L180.7 219.2 L186.1 218 L191.6 216.7 L197 215.4 L202.5 214.2 L208 212.9 L213.4 211.6 L218.9 210.4 L224.4 209.1 L230 207.8 L235.5 206.6 L241 205.3 L246.5 204.1 L252.1 202.9 L257.6 201.6 L263.2 200.4 L268.8 199.2 L274.4 197.9 L280 196.7 L285.6 195.5 L291.2 194.3 L296.8 193.1 L302.5 191.9 L308.1 190.7 L313.8 189.5 L319.5 188.3 L325.2 187.2 L330.9 186 L336.6 184.8 L342.4 183.7 L348.1 182.6 L353.9 181.4 L359.6 180.3 L365.4 179.2 L371.2 178.1 L377.1 177 L382.9 175.9 L388.8 174.8 L394.6 173.8 L400.5 172.7 L406.4 171.7 L412.3 170.7 L418.3 169.7 L424.2 168.7 L430.2 167.7 L436.2 166.7 L442.2 165.8 L448.2 164.9 L454.3 164 L460.3 163.1 L466.4 162.2 L472.5 161.4 L478.6 160.6 L484.7 159.8 L490.9 159 L497.1 158.3 L503.3 157.6 L509.5 156.9 L515.7 156.2 L521.9 155.6 L528.2 155 L534.4 154.5 L540.7 153.9 L547 153.5 L553.4 153 L559.7 152.6 L566 152.2 L572.4 151.9 L578.7 151.6 L585.1 151.3 L591.5 151.1 L597.9 150.9 L604.2 150.8 L610.6 150.7 L617 150.6 L623.4 150.6 L629.8 150.7 L636.2 150.8 L642.6 150.9 L649 151 L655.4 151.3 L661.7 151.5 L668.1 151.8 L674.4 152.1 L680.8 152.5 L687.1 152.9 L693.4 153.3 L699.7 153.8 L706 154.3 L712.3 154.9 L718.6 155.5 L724.8 156.1 L731 156.7 L737.2 157.4 L743.4 158.1 L749.6 158.9 L755.8 159.6 L761.9 160.4 L768 161.2 L774.1 162 L780.2 162.9 L786.3 163.8 L792.3 164.7 L798.4 165.6 L804.4 166.5 L810.4 167.5 L816.3 168.4 L822.3 169.4 L828.2 170.4 L834.2 171.4 L840.1 172.5 L846 173.5 L851.8 174.6 L857.7 175.6 L863.5 176.7 L869.3 177.8 L875.2 178.9 L881 180 L886.7 181.2 L892.5 182.3 L898.3 183.4 L904 184.6" stroke="#79cfff" stroke-width="3.5" fill="none"/>
+<circle cx="78.6" cy="243.8" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="153.6" cy="225.7" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="230" cy="207.8" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="308.1" cy="190.7" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="388.8" cy="174.8" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="472.5" cy="161.4" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="559.7" cy="152.6" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="649" cy="151" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="737.2" cy="157.4" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="822.3" cy="169.4" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
 <circle cx="904" cy="184.6" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
 <circle cx="621" cy="150.6" r="6" fill="#ffc477" stroke="#0a1522" stroke-width="2"/>
 <text x="621" y="125.6" text-anchor="middle" fill="#ffc477" font-size="19" font-weight="700">Closest approach</text>
@@ -33,6 +33,6 @@
 <path d="M51 349 L165 349" stroke="#f1f6fb" stroke-width="2" fill="none"/>
 <path d="M165 343 L165 355" stroke="#f1f6fb" stroke-width="2" fill="none"/>
 <text x="51" y="379" text-anchor="start" fill="#b2c7da" font-size="17" font-weight="400">200,000 km</text>
-<text x="30" y="434" text-anchor="start" fill="#79cfff" font-size="18" font-weight="400">Blue dots every 1.90 mission hours</text>
-<text x="930" y="434" text-anchor="end" fill="#b2c7da" font-size="18" font-weight="400">Closest approach at 66.7% of pass time</text>
+<text x="30" y="434" text-anchor="start" fill="#79cfff" font-size="18" font-weight="400">Blue dots every 1.91 mission hours</text>
+<text x="930" y="434" text-anchor="end" fill="#b2c7da" font-size="18" font-weight="400">Closest approach at 66.9% of pass time</text>
 </svg>

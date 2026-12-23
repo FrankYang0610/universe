@@ -1,58 +1,12 @@
 import * as T from 'three'
-import { attitude, C, clamp, damp, forward, smooth } from '../flight/universe.ts'
+import { attitude, C, clamp, damp, forward, sgrA, smooth } from '../flight/universe.ts'
 import type { Mission } from '../flight/mission.ts'
-import { randomStream, type Art } from './assets.ts'
+import { type Art } from './assets.ts'
 import { Cockpit, deckLayout } from './cockpit.ts'
 import { Space } from './space.ts'
 import { LaunchSite } from './pad.ts'
 
 export type ViewMode = 'cockpit' | 'forward' | 'aft'
-
-class DriveField {
-  scene = new T.Scene()
-  streaks: T.LineSegments<T.BufferGeometry, T.ShaderMaterial>
-  age = 0
-  constructor() {
-    const random = randomStream(23452)
-    const seeds: number[] = [], endpoints: number[] = []
-    // These are optics of the fictional drive. The actual catalogue stays in the inertial frame.
-    for (let i=0;i<1860;i++) {
-      const theta = random() * 2 * Math.PI, r = .6 + 18 * random() ** .73
-      const start = [Math.cos(theta) * r, Math.sin(theta) * r, random()]
-      seeds.push(...start, ...start)
-      endpoints.push(0, 1)
-    }
-    const g = new T.BufferGeometry()
-    g.setAttribute('position', new T.Float32BufferAttribute(seeds, 3))
-    g.setAttribute('end', new T.Float32BufferAttribute(endpoints, 1))
-    const m = new T.ShaderMaterial({
-      uniforms: { age: {value:0}, power:{value:0} }, transparent: true, depthTest:false, depthWrite:false, blending:T.AdditiveBlending,
-      vertexShader:`
-        uniform float age, power;
-        attribute float end;
-        varying vec4 tint;
-        void main() {
-          float s = fract(position.z - age * (.44 + .36 * fract(position.x)));
-          float z = .32 + 61. * s + end * power * (1.1 + 4.7 * fract(position.y));
-          float brightness = (1. - smoothstep(.44, 1., s)) * smoothstep(.0,.09,s);
-          tint = vec4(mix(vec3(.42,.64,1.), vec3(1.,.93,.79), pow(fract(position.x * 156.), 5.)), brightness * power * (1.-end) * .86);
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy, -z, 1.);
-        }`,
-      fragmentShader:'varying vec4 tint;void main(){gl_FragColor=tint;}'
-    })
-    this.streaks = new T.LineSegments(g,m)
-    this.streaks.frustumCulled = false
-    this.scene.add(this.streaks)
-  }
-  render(renderer:T.WebGLRenderer, cam:T.PerspectiveCamera, f:Mission, power:number, dt:number) {
-    if (power < .001) return
-    this.age += dt * (.18 + power * .73)
-    this.streaks.material.uniforms.age.value = this.age
-    this.streaks.material.uniforms.power.value = power
-    this.streaks.quaternion.copy(attitude(f.heading, f.pitch, 0))
-    renderer.render(this.scene, cam)
-  }
-}
 
 export class World {
   renderer: T.WebGLRenderer
@@ -60,7 +14,6 @@ export class World {
   cockpit: Cockpit
   space: Space
   pad: LaunchSite
-  field = new DriveField()
   view: ViewMode = 'cockpit'
   width = 1
   height = 1
@@ -100,7 +53,7 @@ export class World {
     const { camera, renderer, time:t } = this
     const aspect = this.width / this.height, cockpit = this.view === 'cockpit'
     const kick = this.reduceMotion ? 0 : f.thrust * (1 - .67 * smooth(.08, 8, f.altitude)) + .15 * smooth(8, 30, f.q)
-    const warp = f.phase === 'cruise' ? smooth(.72, 5, f.speed / C) * (.49 + .51 * smooth(0, 9, Math.log10(f.speed/C + 1))) : 0
+    const warp = f.warp ? smooth(.72, 5, f.speed / C) * (.49 + .51 * smooth(0, 9, Math.log10(f.speed/C + 1))) : 0
     this.power = damp(this.power, warp, 2.4, dt)
     if (!this.looking) {
       this.yaw = damp(this.yaw, 0, 7.8, dt)
@@ -111,7 +64,9 @@ export class World {
     camera.quaternion.copy(attitude(f.heading + this.yaw + (aft ? 180 : 0) + jitter, (aft ? -f.pitch : f.pitch) + this.pitch + .13*kick*Math.sin(t*89.4), aft ? -f.bank : f.bank))
     // Keep the pad horizon low, then move the optical axis to the centre of the clear canopy for close passes.
     this.center = cockpit ? deckLayout(aspect).top * (.616 - .079*smooth(110,2200,f.altitude)) : .5
-    const tan = clamp(1.008 / aspect, .41, .879) * (1 + (this.reduceMotion ? 0 : .054) * this.power)
+    const distance=f.focus===sgrA?f.motion.x.length():f.position.distanceTo(sgrA.position)
+    const wide=1-smooth(8,40,distance/sgrA.radius)
+    const tan = (1+.65*wide) * clamp(1.008 / aspect, .41, .879) * (1 + (this.reduceMotion ? 0 : .054) * this.power)
     this.focal = this.height / (2 * tan)
     camera.aspect = aspect
     camera.fov = 2 * Math.atan(tan) * 180 / Math.PI
@@ -123,7 +78,6 @@ export class World {
     this.space.update(f,camera,t,this.density,this.focal)
     renderer.render(this.space.scene,camera)
     this.pad.render(renderer,camera,f,t,this.density*this.focal)
-    this.field.render(renderer,camera,f,this.power * (this.reduceMotion ? .12 : 1),dt)
     if (cockpit) this.cockpit.render(renderer,f,t,kick,this.power)
   }
 

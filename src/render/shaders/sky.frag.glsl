@@ -15,7 +15,10 @@ float fbm(vec2 p) {
 
 vec3 starlight(vec3 d) {
   vec2 uv = vec2(.5 - atan(d.y, d.x) / (2. * PI), .5 + asin(clamp(d.z, -1., 1.)) / PI);
-  vec3 c = texture2D(deepSky, uv).rgb;
+  vec2 dx=dFdx(uv),dy=dFdy(uv);
+  dx.x-=round(dx.x);
+  dy.x-=round(dy.x);
+  vec3 c=textureGrad(deepSky,uv,dx,dy).rgb;
   vec3 glow = pow(max(c * vec3(.78, .9, 1.12), vec3(0.)), vec3(.81)) * .94;
   return vec3(.005, .009, .022) + glow * galacticLight + field * vec3(.001, .009, .019);
 }
@@ -101,8 +104,10 @@ vec3 daylight(vec3 d, float y, float sunAngle, vec3 haze) {
   return mix(sky, mix(vec3(.012,.099,.244), vec3(.33,.653,.99), upper), smoothstep(.4, 12., altitude)) * skyLum;
 }
 
+// SCHWARZSCHILD
 void main() {
-  vec3 d = normalize(ray);
+  float receiver;
+  vec3 d=normalize(traceSource(normalize(ray),receiver));
   float ca = dot(d, earthDir);
   float sa = length(cross(d, earthDir));
   float y = dot(d, siteUp);
@@ -140,6 +145,20 @@ void main() {
     edge += hotspot * vec3(1.11,.425,.053) * exp(-height / 8.);
     float visibility = smoothstep(.0, .093, ca);
     color += edge * airColumn * smoothstep(1.4, 40., altitude) * visibility * (hit ? .44 : .87);
+  }
+  if(warpRatio>.001){
+    // Smoothly compress the high dynamic range of the incoming sky. The aft shadow carries no signal.
+    float boost=log2(max(1.,receiver));
+    color+=vec3(.012,.021,.037)*min(3.,boost*.084)*smoothstep(.02,1.,warpRatio);
+    color*=smoothstep(.000001,.035,receiver);
+  }
+  color*=spectral(receiver);
+  if(holeBlend>0.){
+    // During a geodesic pass the received ratio already includes the observer's local boost and lapse.
+    // Compress extreme frequencies only in the approximate transition from a warp chart.
+    float ratio=receiver;
+    if(warpRatio>.001)ratio=pow(receiver,1./(1.+.3*max(0.,log2(receiver))))/sqrt(1.-2./holeRadius);
+    color=mix(color,blackHole(d,ratio),holeBlend);
   }
   gl_FragColor = vec4(color, 1.);
 }

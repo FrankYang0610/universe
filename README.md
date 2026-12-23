@@ -21,11 +21,11 @@ Open [the local flight deck](http://127.0.0.1:5173/) or the URL printed by Vite 
 
 1. Look to the lower right of the cockpit. On narrow screens, tap **Drive** to move across the console.
 2. Lift the red **IGNITION** guard, then flip the exposed switch. Flipping it again cancels the five-second countdown. The **IGNITION** area of the left display also accepts this two-tap sequence.
-3. Turn the **MODE** knob clockwise from **STBY** to **ON** by dragging up, scrolling up or tapping its right side. The **FTL** key on the left bezel and **GO** on the right operate the same drive.
+3. Turn the **MODE** knob clockwise from **STBY** to **ON** by dragging up, scrolling up or tapping its right side. The **ARM** key on the left bezel and **GO** on the right operate the same drive.
 4. Keep guidance in **AUTO** and throttle at 100%. The two stages burn under automatic control until departure. The drive needs 100 km of altitude, an unobstructed course and a pointing lock. If Earth obscures the destination, guidance continues the burn and can wait in a parking orbit.
-5. Watch the right display for the Moon, Saturn, Ross 248 and Andromeda encounters. The last leg heads toward KKH98 and ends on crossing the Local Group mission boundary. The default trip takes about four minutes at the initial settings.
+5. Watch the right display for the Moon, Saturn, Ross 248, Sagittarius A* and Andromeda encounters. The last leg heads toward KKH98 and ends on crossing the Local Group mission boundary. The default trip takes about four minutes and 37 seconds at the initial settings.
 
-Use the rate control beside the mission clock to cycle the pilot multiplier through 1×, 2×, 5× and 10×. The displayed multiplier includes temporary ascent, orbital waiting and flyby acceleration. **Controls** provides volume, motion reduction, automatic ascent timing and restart. The star map and settings pause the simulation while open. The pause button can also freeze the flight between operations.
+Tap **T+** to switch the toolbar to **τ+**, the elapsed time aboard. Use the rate control beside that clock to cycle the pilot multiplier through 1×, 2×, 5× and 10×. The displayed multiplier includes automatic acceleration during ascent, parking waits, sublight flight and flybys. **Controls** provides volume, motion reduction, automatic time scaling and restart. The star map and settings pause the simulation while open. The pause button can also freeze the flight between operations.
 
 ![The pilot's view near Saturn's periapsis with Ross 248 selected as the next destination](docs/saturn.jpg)
 
@@ -34,8 +34,8 @@ Use the rate control beside the mission clock to cycle the pilot multiplier thro
 | Station | Operation |
 | --- | --- |
 | Power | Toggle the two battery switches, set the power bus or press **APU** to provide auxiliary power. Lift the **ABORT** guard before operating the abort lever. **PRESS REL** vents the active tank for three simulation seconds. |
-| Engines | On **ENG**, drag the **THR** strip or hold **T+** or **T−**. **MAX** and **MIN** select the stops. **TKN**, **PWR**, **DRV** and **SYS** show tank, bus, field and engineering data. **SEP** releases the booster above 1 km. |
-| GNC | Drag the attitude sphere to steer after liftoff. Hold **P±**, **Y±** or **R±** to turn. The cyan diamond marks the aim direction, the green marker indicates velocity and amber shows the launch thrust axis. **ORB**, **ASC**, **VEC** and **LOG** show orbital elements, ascent history, state vectors and mission events. |
+| Engines | On **ENG**, drag the **THR** strip or hold **T+** or **T−**. **MAX** and **MIN** select the stops. **DRV** selects **PLAN**, **1 G** or **WARP** before engagement. **TKN**, **PWR** and **SYS** show tank, bus and engineering data. **SEP** releases the booster above 1 km. |
+| GNC | Drag the attitude sphere to steer after liftoff. Hold **P±**, **Y±** or **R±** to turn. The cyan diamond marks the aim direction, the green marker indicates velocity and amber shows the launch thrust axis. **REL** compares clocks and optical shifts. **ORB**, **ASC** and **VEC** show orbital elements, ascent history and state vectors. The right **LOG** key opens mission events. |
 | Navigation | Use **RTE**, select a destination and tap **LOAD**. **DIR** couples alignment, **GO** engages or cuts the drive, and **NAV** returns to the trajectory. **SKY** opens the star tracker. The dashed track is the forecast and green is the flown path. |
 | Drive | Drag, scroll or tap either side of the roll, pitch and yaw dials to set trim in degrees per second. Manual inputs disengage guidance. Press **ZRO** to clear trim and **GDE** to recouple. |
 | Window | Drag the exterior view to look around. Release to face forward. **CAM** and **AFT** switch to unobstructed views. The camera icon returns to the cockpit. |
@@ -46,11 +46,18 @@ Keyboard shortcuts are optional. Space controls ignition, F operates the drive, 
 
 ## Flight and sky model
 
-The flight loop runs at 120 fixed steps per second with additional integration slices during time-compressed ascent. The rocket starts with Earth's rotational velocity. Thrust, propellant mass flow, inverse-square gravity, atmospheric density, Mach-dependent drag and dynamic pressure determine the burn. A forecast integrates a copy of the current vehicle state. Coasting uses velocity Verlet integration. With the drive disarmed, the default burn targets low Earth orbit.
+The simulator runs at 120 fixed pilot steps per second. It starts with Earth's rotation and integrates thrust, propellant consumption, a rotating atmosphere and Mach-dependent drag. Without an armed departure, automatic guidance takes the rocket into parking orbit. The ground-track forecast flies an independent copy of the current vehicle.
 
-During a flyby, **ORB** shows the osculating conic in the active body's gravity field. **VEC** lists position and velocity relative to that body in ICRF-aligned axes. During a field transfer, **ORB** switches to course and approach data, and **VEC** reports the Earth-centred position and the transfer velocity. On **ATT**, **DRIFT** displays the inertial velocity retained when the field disengages.
+| Model | What you can verify in the cockpit |
+| --- | --- |
+| [Special relativity](MATHS.md#special-relativity) | A 1 g burn and braking maneuver cover 10.33 ly to Ross 248. **REL → CLOCKS** shows about 12.118 years in the transfer frame and 4.907 years aboard for this leg. **LIGHT** explains the crowding and color shifts of the forward sky. |
+| [General relativity](MATHS.md#general-relativity) | Timelike geodesics determine coasts, flybys and both clock rates in a single Schwarzschild exterior. **ORB** fits the current orbit. **VEC** shows the active frame. At the Galactic center the window traces null geodesics and repeated images of the disk. |
+| [Alcubierre warp](MATHS.md#alcubierre-warp) | A prescribed bubble carries the ship. **DRV** separates coordinate shift from local speed and marks the forward null point. **REL → LIGHT** shows the wall expansion and required negative energy density. |
+| [Mission record](GUIDES.md#mission-completion) | Open **DRV** at the exit to compare the highest local speed with the highest coordinate shift and check the cumulative clock difference. |
 
-The interstellar drive is fictional. It follows a throttle-controlled acceleration and deceleration law along a selected track. The drive provides the velocity change at encounter entry. Flybys of Solar System bodies and Ross 248 solve a two-body Kepler hyperbola using a fixed body centre. Ross 248 uses an assumed mass of 0.13 solar masses. Other stars and galaxies use field-driven survey passes. The simulator does not model relativistic travel, continuous many-body ephemerides or a physically sharp galaxy group boundary.
+![Sagittarius A* seen from the cockpit, with live clock rates and a computed flyby trajectory](docs/guide/sagittarius.jpg)
+
+**Scope.** The game joins static one-body fields and flat transfer regions with idealized drive impulses. It assumes an unlimited 1 g engine, prescribed warp geometry and a frozen bubble for optical calculations. It does not solve for matter that could create a warp drive. The black hole is nonrotating and its disk is illustrative. Other unmodeled stellar and galactic masses use stationary surveys. The [maths guide](MATHS.md) derives the equations and identifies the approximations.
 
 The sky and chart use a common ICRF-aligned frame with a fixed Solar System snapshot at 2026-04-12 11:10 UTC. The catalogues include 109,400 HYG stars, 146 nearby galaxy references and 43,332 distant 2MRS redshift estimates. The mission limit is a 5 million light-year sphere centred halfway between the Milky Way and Andromeda. See [data, units and approximations](docs/DATA.md) and [art, imagery and licensing](docs/ART.md).
 
@@ -58,6 +65,8 @@ The sky and chart use a common ICRF-aligned frame with a fixed Solar System snap
 
 ```sh
 npm test
+node scripts/maths.mjs --check
+node scripts/warp.mjs --check
 npm run build
 npm run test:browser
 npm run preview

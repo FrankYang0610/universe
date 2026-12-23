@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="514" viewBox="0 0 960 514" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="title">Why stars crowd the forward sky</title><desc id="desc">Sixteen equally spaced source directions in a plane, before and after an observer boost to 0.8 c toward the right. The two transverse sources move to 36.87 degrees from forward.</desc>
+<rect width="960" height="514" fill="#0a1522" rx="14"/>
+<text x="30" y="44" text-anchor="start" fill="#f1f6fb" font-size="26" font-weight="700">Why stars crowd the forward sky</text>
+<text x="930" y="42" text-anchor="end" fill="#79cfff" font-size="17" font-weight="700">FIG. 03</text>
+<path d="M30 66 L930 66" stroke="#2b4156" stroke-width="1.5" fill="none"/>
+<path d="M480 87 L480 477" stroke="#2b4156" stroke-width="1.5" fill="none"/>
+<text x="245" y="105" text-anchor="middle" fill="#f1f6fb" font-size="19" font-weight="700">Stationary observer</text>
+<text x="712" y="105" text-anchor="middle" fill="#f1f6fb" font-size="19" font-weight="700">Observer moving right at 0.8 c</text>
+<circle cx="245" cy="291" r="137" fill="#102537" stroke="#2b4156" stroke-width="2"/>
+<path d="M72 291 L418 291" stroke="#2b4156" stroke-width="1.5" fill="none"/>
+<path d="M245 291 L382 291" stroke="#ffc477" stroke-width="1.45" fill="none"/>
+<circle cx="382" cy="291" r="6" fill="#ffc477" stroke="#0a1522" stroke-width="2"/>
+<path d="M245 291 L371.6 238.6" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="371.6" cy="238.6" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M245 291 L341.9 194.1" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="341.9" cy="194.1" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M245 291 L297.4 164.4" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="297.4" cy="164.4" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M245 291 L245 154" stroke="#72e6be" stroke-width="1.45" fill="none"/>
+<circle cx="245" cy="154" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<path d="M245 291 L192.6 164.4" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="192.6" cy="164.4" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M245 291 L148.1 194.1" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="148.1" cy="194.1" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M245 291 L118.4 238.6" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="118.4" cy="238.6" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M245 291 L108 291" stroke="#b2c7da" stroke-width="1.45" fill="none"/>
+<circle cx="108" cy="291" r="6" fill="#b2c7da" stroke="#0a1522" stroke-width="2"/>
+<path d="M245 291 L118.4 343.4" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="118.4" cy="343.4" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M245 291 L148.1 387.9" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="148.1" cy="387.9" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M245 291 L192.6 417.6" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="192.6" cy="417.6" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M245 291 L245 428" stroke="#72e6be" stroke-width="1.45" fill="none"/>
+<circle cx="245" cy="428" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<path d="M245 291 L297.4 417.6" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="297.4" cy="417.6" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M245 291 L341.9 387.9" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="341.9" cy="387.9" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M245 291 L371.6 343.4" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="371.6" cy="343.4" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="245" cy="291" r="6" fill="#f1f6fb" stroke="#0a1522" stroke-width="2"/>
+<path d="M220 291 L275 291" stroke="#ffc477" stroke-width="3.5" fill="none"/><path d="M264 286.1 L275 291 L264 295.9" stroke="#ffc477" stroke-width="3.5" fill="none"/>
+<circle cx="712" cy="291" r="137" fill="#102537" stroke="#2b4156" stroke-width="2"/>
+<path d="M539 291 L885 291" stroke="#2b4156" stroke-width="1.5" fill="none"/>
+<path d="M712 291 L849 291" stroke="#ffc477" stroke-width="1.45" fill="none"/>
+<circle cx="849" cy="291" r="6" fill="#ffc477" stroke="#0a1522" stroke-width="2"/>
+<path d="M712 291 L847.8 272.9" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="847.8" cy="272.9" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M712 291 L843.9 253.9" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="843.9" cy="253.9" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M712 291 L836.1 232.9" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="836.1" cy="232.9" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M712 291 L821.6 208.8" stroke="#72e6be" stroke-width="1.45" fill="none"/>
+<circle cx="821.6" cy="208.8" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<path d="M712 291 L794.4 181.5" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="794.4" cy="181.5" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M712 291 L741.3 157.2" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="741.3" cy="157.2" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M712 291 L646.9 170.4" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="646.9" cy="170.4" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M712 291 L575 291" stroke="#b2c7da" stroke-width="1.45" fill="none"/>
+<circle cx="575" cy="291" r="6" fill="#b2c7da" stroke="#0a1522" stroke-width="2"/>
+<path d="M712 291 L646.9 411.6" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="646.9" cy="411.6" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M712 291 L741.3 424.8" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="741.3" cy="424.8" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M712 291 L794.4 400.5" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="794.4" cy="400.5" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M712 291 L821.6 373.2" stroke="#72e6be" stroke-width="1.45" fill="none"/>
+<circle cx="821.6" cy="373.2" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<path d="M712 291 L836.1 349.1" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="836.1" cy="349.1" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M712 291 L843.9 328.1" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="843.9" cy="328.1" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<path d="M712 291 L847.8 309.1" stroke="#79cfff" stroke-width="1.45" fill="none"/>
+<circle cx="847.8" cy="309.1" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="712" cy="291" r="6" fill="#f1f6fb" stroke="#0a1522" stroke-width="2"/>
+<path d="M687 291 L742 291" stroke="#ffc477" stroke-width="3.5" fill="none"/><path d="M731 286.1 L742 291 L731 295.9" stroke="#ffc477" stroke-width="3.5" fill="none"/>
+<text x="245" y="137" text-anchor="middle" fill="#72e6be" font-size="18" font-weight="700">90°</text>
+<text x="414" y="297" text-anchor="start" fill="#ffc477" font-size="18" font-weight="700">0°</text>
+<text x="80" y="297" text-anchor="end" fill="#b2c7da" font-size="18" font-weight="700">180°</text>
+<text x="845" y="192" text-anchor="start" fill="#72e6be" font-size="18" font-weight="700">36.87°</text>
+<text x="882" y="297" text-anchor="start" fill="#ffc477" font-size="18" font-weight="700">3×</text>
+<text x="545" y="297" text-anchor="end" fill="#b2c7da" font-size="18" font-weight="700">⅓×</text>
+<text x="245" y="476" text-anchor="middle" fill="#b2c7da" font-size="18" font-weight="400">Equal spacing in the source frame</text>
+<text x="712" y="476" text-anchor="middle" fill="#b2c7da" font-size="18" font-weight="400">Received frequency relative to the source</text>
+</svg>

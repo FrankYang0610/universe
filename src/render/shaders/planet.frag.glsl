@@ -1,3 +1,4 @@
+varying vec3 shiftColor;
 uniform vec3 lightDir, polarAxis, baseColor;
 uniform sampler2D albedo, noiseMap;
 uniform float time, opacity;
@@ -50,5 +51,5 @@ void main() {
     #endif
     c = surface * (.087 + 1.06 * light) + baseColor * fresnel * .22 * light;
   #endif
-  gl_FragColor = vec4(c, opacity);
+  gl_FragColor = vec4(c*shiftColor, opacity);
 }

@@ -2,7 +2,7 @@
 <title id="title">How far is the geometric horizon?</title><desc id="desc">The radius at the tangent point is perpendicular to the line of sight. The distance to the horizon grows from 32.91 km at cabin height to 1,133.23 km at 100 km above the surface.</desc>
 <rect width="960" height="456" fill="#0a1522" rx="14"/>
 <text x="30" y="44" text-anchor="start" fill="#f1f6fb" font-size="26" font-weight="700">How far is the geometric horizon?</text>
-<text x="930" y="42" text-anchor="end" fill="#79cfff" font-size="17" font-weight="700">FIG. 09</text>
+<text x="930" y="42" text-anchor="end" fill="#79cfff" font-size="17" font-weight="700">FIG. 15</text>
 <path d="M30 66 L930 66" stroke="#2b4156" stroke-width="1.5" fill="none"/>
 <path d="M480 88 L480 421" stroke="#2b4156" stroke-width="1.5" fill="none"/>
 <circle cx="184" cy="269" r="131" fill="#102e46" stroke="#79cfff" stroke-width="2"/>

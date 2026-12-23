@@ -5,6 +5,7 @@ import galaxies from '../data/galaxies.json' with { type: 'json' }
 
 // Positions are double precision geocentric kilometres in ICRF axes. GPU passes subtract the observer before scaling.
 export const RAD = Math.PI / 180, DEG = 180 / Math.PI, C = 299792.458, AU = 149597870.7, LY = C * 31557600, PC = AU * 648000 / Math.PI
+export const SOLAR_GM = 132712440041.27942, YEAR = LY / C, SGR_GM = SOLAR_GM * 4.152e6
 export const EARTH_R = 6371, SITE_LAT = 28.6084, SITE_LON = -80.6042, CABIN_KM = 0.085
 export const EPOCH = ephemeris.epoch
 export const GMST = ((280.46061837 + 360.98564736629 * (ephemeris.jd - 2451545)) % 360) * RAD
@@ -52,7 +53,7 @@ export function attitude(heading: number, pitch: number, bank: number) {
   return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(right, top, front.negate()))
 }
 
-export type Kind = 'planet' | 'moon' | 'star' | 'galaxy' | 'waypoint'
+export type Kind = 'planet' | 'moon' | 'star' | 'galaxy' | 'black hole' | 'waypoint'
 export interface Body {
   name: string
   position: Vector3
@@ -79,13 +80,24 @@ function position(ra: number, dec: number, pc: number) { return direction(ra, de
 
 export const namedStars = stars.map(s => body(s.name, position(s.ra, s.dec, s.pc), 'star', s.name === 'Ross 248' ? 111300 : 0, 'HYG 4.1 · ' + s.id, s.bv > 1.3 ? '#ffc09b' : s.bv > .5 ? '#fff0d2' : '#c3dfff', s.mag))
 export const ross = namedStars.find(s => s.name === 'Ross 248')!
-export const milkyWay = body('Milky Way', position(17.761122, -29.00781, 8178), 'galaxy', 53000 * LY, 'GRAVITY · Sgr A*', '#bbd5ff')
+// Xu et al. (2022), J2000 equatorial axes at epoch 2020.0. Distance and mass share the GRAVITY 2019 noise-model fit.
+export const sgrA = body('Sagittarius A*', position(17 + 45/60 + 40.032863/3600, -29 - 28.24260/3600, 8178), 'black hole', 2 * SGR_GM / C ** 2, 'GRAVITY · Sgr A*', '#ffbf86')
+export const milkyWay = body('Milky Way', sgrA.position.clone(), 'galaxy', 53000 * LY, 'GRAVITY · Sgr A*', '#bbd5ff')
 export const m31 = body('Andromeda', position(42 / 60 + 44.3 / 3600, 41 + 16 / 60 + 9 / 3600, 779000), 'galaxy', 100000 * LY, 'M31 · Watkins et al. 2013', '#e5dbff')
 export const nearby = [milkyWay, m31, ...galaxies.map(g => body(g.name, position(g.ra, g.dec, g.pc), 'galaxy', g.name === 'Triangulum' ? 30000 * LY : 0, 'McConnachie · 2021', '#b2c4ec'))]
 export const m33 = nearby.find(b => b.name === 'Triangulum')!
 export const beacon = nearby.find(b => b.name === 'KKH98')!
 export const GROUP_CENTER = milkyWay.position.clone().lerp(m31.position, .5)
 export const GROUP_RADIUS = 5e6 * LY
+
+// Forward ray from inside the mission sphere. The conjugate root avoids cancellation near an outbound crossing.
+export function boundaryDistance(origin:Vector3, direction:Vector3) {
+  const offset=origin.clone().sub(GROUP_CENTER),radius=offset.length()
+  if(radius>=GROUP_RADIUS)return 0
+  const b=offset.dot(direction),gap=(GROUP_RADIUS-radius)*(GROUP_RADIUS+radius)
+  const root=Math.sqrt(b*b+gap)
+  return b>0?gap/(root+b):root-b
+}
 
 // Place flyby fixes in space beside the observed centres. This keeps the trajectory clear of the body and the rings.
 function flyby(target: Body, from: Vector3, distance: number, side: number, lift: number) {
@@ -99,19 +111,40 @@ function flyby(target: Body, from: Vector3, distance: number, side: number, lift
 const moonFix = flyby(moon, PAD, 6600, 1, .26)
 const saturnFix = flyby(saturn, moonFix, 348000, -1, -.84)
 const rossFix = flyby(ross, saturnFix, 650000, 1, -.15)
-const andromedaFix = flyby(m31, rossFix, 177000 * LY, -.7, .9)
+const centerFix = flyby(sgrA, rossFix, 8 * sgrA.radius, .9, .36)
+const andromedaFix = flyby(m31, centerFix, 177000 * LY, -.7, .9)
 const outbound = beacon.position.clone().sub(andromedaFix).normalize()
-const relative = andromedaFix.clone().sub(GROUP_CENTER), dot = relative.dot(outbound)
-const farIntersection = -dot + Math.sqrt(dot * dot + GROUP_RADIUS ** 2 - relative.lengthSq())
-const exitFix = andromedaFix.clone().addScaledVector(outbound, farIntersection + 100 * LY)
+const exitFix = andromedaFix.clone().addScaledVector(outbound, boundaryDistance(andromedaFix, outbound))
 export const exit = body('Local Group exit', exitFix, 'waypoint', 0, 'Mission limit · toward KKH98', '#9dfbcc')
-export const route = [
-  { target: moon, fix: moonFix, arrival: 950, time: 16, depart: 8000, approach: 13000 },
-  { target: saturn, fix: saturnFix, arrival: 35000, time: 22, depart: 12500, approach: 520000 },
-  { target: ross, fix: rossFix, arrival: 75000, time: 29, depart: 480000, approach: 1250000 },
-  { target: m31, fix: andromedaFix, arrival: 12000 * LY, time: 34, depart: 1800000, approach: 280000 * LY },
-  { target: exit, fix: exitFix, arrival: 0, time: 18, depart: 240000 * LY, approach: 420000 * LY }
+// The clock budget is pilot time at 1×. Only warp has a prescribed coordinate duration.
+export type Drive = 'warp' | 'torch'
+export interface Leg {
+  target: Body
+  fix: Vector3
+  seconds: number
+  drive: Drive
+  departureScale: number
+  arrivalScale: number
+}
+export const route: Leg[] = [
+  { target: moon, fix: moonFix, seconds: 16, drive: 'warp', departureScale: 8000, arrivalScale: 13000 },
+  { target: saturn, fix: saturnFix, seconds: 22, drive: 'warp', departureScale: 12500, arrivalScale: 520000 },
+  { target: ross, fix: rossFix, seconds: 30, drive: 'torch', departureScale: 480000, arrivalScale: 1250000 },
+  { target: sgrA, fix: centerFix, seconds: 25, drive: 'warp', departureScale: 1800000, arrivalScale: 6 * sgrA.radius },
+  { target: m31, fix: andromedaFix, seconds: 34, drive: 'warp', departureScale: 7 * sgrA.radius, arrivalScale: 280000 * LY },
+  { target: exit, fix: exitFix, seconds: 18, drive: 'warp', departureScale: 240000 * LY, arrivalScale: 420000 * LY }
 ]
+
+// Use elapsed Julian years and remaining days, so the clock still ticks between long transfers.
+export function clockStamp(seconds:number){
+  if(seconds<100*3600)return elapsed(seconds)
+  const years=Math.floor(seconds/YEAR),rest=seconds-years*YEAR
+  return (years?years+'y ':'')+String(Math.floor(rest/86400)).padStart(3,'0')+'d '+elapsed(rest%86400)
+}
+
+export function clockText(seconds: number) {
+  return seconds < 100 * 3600 ? elapsed(seconds) : seconds < YEAR ? (seconds/86400).toFixed(3)+' d' : (seconds/YEAR).toFixed(seconds < 1000*YEAR ? 5 : 2)+' yr'
+}
 
 export function coordinates(v: Vector3) {
   const { ra, dec } = equatorial(v)

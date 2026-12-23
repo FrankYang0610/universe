@@ -69,8 +69,16 @@ try {
   await click('ctl-vent');await announced('Tank vent open');assert.equal(await value('ctl-0b1'),'true')
   await click('ctl-lamp-HEAT');assert.equal(await value('ctl-0b4'),'true')
   await click('ctl-lamp-PRESS');assert.equal(await value('ctl-0b1'),'true')
-  await click('ctl-lamp-ALERT');await announced('Alert acknowledged');assert.equal(await value('ctl-1b4'),'true')
+  await click('ctl-lamp-ALERT');await announced('Alert acknowledged');assert.equal(await value('ctl-1r3'),'true')
   await click('ctl-lamp-HYD');assert.equal(await value('ctl-1b0'),'true')
+  await click('ctl-0b3')
+  await click('ctl-profile-torch');assert.equal(await value('ctl-profile-torch'),'true')
+  await click('ctl-profile-warp');assert.equal(await value('ctl-profile-warp'),'true')
+  await click('ctl-profile-auto');assert.equal(await value('ctl-profile-auto'),'true')
+  await click('ctl-1b4');await click('ctl-optics');assert.equal(await value('ctl-optics'),'true')
+  await click('ctl-clocks');assert.equal(await value('ctl-clocks'),'true')
+  await shot('relativity-pad')
+  await click('ctl-attitude');assert.equal(await value('ctl-1b0'),'true')
   await click('ctl-0b0')
   await drag('ctl-throttle',-22,0)
   assert.ok(+await value('ctl-throttle','aria-valuenow')<45)
@@ -91,6 +99,10 @@ try {
   await button('Local Group').click();await shot('local-group')
   await button('2MRS').click();await shot('2mrs')
   await button('Nearby stars').click();await shot('stars')
+  await page.getByRole('searchbox').fill('Sgr A*')
+  await page.locator('#results button').filter({hasText:'Sagittarius A*'}).first().click()
+  assert.match(await read('source'),/GRAVITY/)
+  await shot('galactic-centre')
   await page.getByRole('searchbox').fill('Mars')
   await page.locator('#results button').filter({hasText:'Mars'}).first().click()
   await shot('solar-system')
@@ -140,13 +152,24 @@ try {
   await page.locator('#clock').filter({hasText:/00:0[12]:/}).waitFor()
   await shot('ascent')
   await phase('Aligning');await shot('departure')
-  for(const name of ['moon','saturn','ross-248','andromeda']){
-    if(name!=='moon'){await phase('FTL cruise');await shot(name+'-cruise')}
+  for(const name of ['moon','saturn','ross-248','sgr-a','andromeda']){
+    if(name!=='moon'){
+      await phase(name==='ross-248'?'Sublight':'Warp cruise')
+      await shot(name+'-cruise')
+    }
+    if(name==='ross-248'){
+      await click('clocks');assert.equal(await value('clocks'),'true')
+      assert.match(await read('clock'),/^τ\+/)
+      await click('ctl-optics');await shot('sublight-optics')
+      await click('ctl-clocks');await click('clocks')
+      assert.match(await read('clock'),/^T\+/)
+    }
     if(name==='saturn')for(let i=0;i<3;i++)await click('rate')
-    await phase('Flyby')
+    const pass=name==='andromeda'?'Survey':'Flyby'
+    await phase(pass)
     await click('pause');await phase('Paused')
     await shot(name+'-approach')
-    await click('pause');await phase('Flyby')
+    await click('pause');await phase(pass)
     await announced(name==='andromeda'?'survey':'periapsis')
     await shot(name+'-closest')
     await phase('Aligning')
@@ -156,9 +179,23 @@ try {
   await phase('Group cleared')
   await shot('complete')
   await announced('Local Group cleared')
+  assert.match(await read('clock'),/^T\+12y 044d /)
+  await click('ctl-0b3');assert.equal(await value('ctl-0b3'),'true')
+  await click('clocks');assert.match(await read('clock'),/^τ\+4y 332d /)
+  await shot('drive-record')
+  for(const width of [320,390,781,961,1281,1341,1440]){
+    await page.setViewportSize({width,height:900})
+    const fits=await page.evaluate(()=>{
+      const bounds=selector=>document.querySelector(selector).getBoundingClientRect()
+      const clock=bounds('#clock'),bar=bounds('#toolbar'),rate=bounds('#rate')
+      return clock.top>=bar.top && clock.bottom<=bar.bottom && clock.right<=rate.left && rate.right<=bounds('#toolbar nav').left
+    })
+    assert.ok(fits,'Mission clock overlaps the toolbar at '+width+'px')
+  }
+  await click('clocks')
   await click('ctl-touch-end-2r1');await page.locator('#deck').waitFor({state:'hidden'})
   await shot('looking-back');await click('camera')
-  await click('ctl-touch-end-1r3');assert.equal(await value('ctl-1b4'),'true')
+  await click('ctl-touch-end-1r3');assert.equal(await value('ctl-1r3'),'true')
   await click('ctl-touch-end-0l0');await click('restart');await phase('Prelaunch')
 
   // Change course using the right glass, wait in orbit for a clear trajectory and fly manually after a single pass.
@@ -196,7 +233,7 @@ try {
   await click('ctl-touch-2b1');await click('ctl-route-2');await click('ctl-touch-2l3')
   await announced('Ross 248')
   await click('ctl-touch-target-2l4');await click('ctl-touch-target-2l5')
-  await phase('FTL cruise')
+  await phase('Sublight')
   await click('ctl-touch-target-2l5');await phase('Inertial')
   await restart()
   await click('ctl-ignition');await click('ctl-ignition')
@@ -212,6 +249,15 @@ try {
   const mobile=await flight(390,844,true)
   const p=mobile.page
   await mobile.shot('touch')
+  await mobile.click('ctl-1b4');await mobile.click('ctl-optics')
+  await mobile.shot('touch-light')
+  await mobile.click('ctl-attitude')
+  await mobile.button('View Engines panel').tap()
+  await mobile.click('ctl-0b3');await mobile.click('ctl-profile-torch')
+  assert.equal(await p.locator('#ctl-profile-torch').getAttribute('aria-pressed'),'true')
+  await mobile.shot('touch-profiles')
+  await mobile.click('ctl-profile-auto')
+  await mobile.click('ctl-0b0')
   await mobile.button('View Drive panel').tap()
   await mobile.click('ctl-ignition')
   await p.waitForTimeout(380)

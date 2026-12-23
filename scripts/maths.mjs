@@ -2,10 +2,15 @@
 import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { Mission, neutral, STEP } from '../src/flight/mission.ts'
-import { coast, G0, INITIAL, MU, orbit } from '../src/flight/dynamics.ts'
-import { gravityOf } from '../src/flight/encounter.ts'
+import { Vector3 } from 'three'
+import { INITIAL } from '../src/flight/booster.ts'
+import { C2, EARTH_GM as MU, G0, boostRay, gravityOf, observer } from '../src/flight/spacetime.ts'
+import { elements, invariants } from '../src/flight/geodesic.ts'
+import { BUBBLE_RADIUS, axialLightSpeed, bubbleGeometry, bubbleShape } from '../src/flight/transit.ts'
+import { ANGLE_STEP, RAY_COLUMNS, RAY_ROWS, RAY_SAMPLES, shadowAngle, traceRay } from '../src/flight/light.ts'
+import { warpRay } from '../src/flight/warpLight.ts'
 import { subpoint, predict } from '../src/flight/prediction.ts'
-import { C, DEG, EARTH_R, GROUP_CENTER, GROUP_RADIUS, LAUNCH_HDG, LY, PAD, RAD, SITE_LAT, elapsed, moon, route, saturn, solarBodies } from '../src/flight/universe.ts'
+import { C, DEG, EARTH_R, GROUP_CENTER, GROUP_RADIUS, LAUNCH_HDG, LY, PAD, RAD, SITE_LAT, YEAR, earth, elapsed, moon, route, saturn, sgrA, solarBodies } from '../src/flight/universe.ts'
 
 assert(process.argv.slice(2).every(flag => flag === '--check'), 'Usage: node scripts/maths.mjs [--check]')
 const checking = process.argv.includes('--check')
@@ -38,7 +43,7 @@ function until(f, predicate, sample = () => {}) {
 
 const parking = start('Orbit')
 const forecast = predict(parking)
-const padSpeed = parking.rocket.v.length()
+const padSpeed = parking.motion.velocity.length()
 const centerDistance = moon.position.distanceTo(PAD), lunarFix = route[0].fix
 const fixDistance = Math.hypot(centerDistance, lunarFix.distanceTo(moon.position))
 near(fixDistance, lunarFix.distanceTo(PAD), 1e-8)
@@ -55,18 +60,21 @@ until(parking, f => f.phase === 'hold', f => {
   if (sample.q > maxQ.q) maxQ = sample
   if (!ascent.length || sample.t - ascent.at(-1).t >= .35) ascent.push(sample)
 })
-const ellipse = orbit(parking.position, parking.rocket.v)
-const errors = [180, 360, 720, 1440, 18000].map(steps => {
-  const r = parking.position.clone(), v = parking.rocket.v.clone(), dt = ellipse.period / steps
-  for (let i = 0; i < steps; i++) coast(r, v, dt)
-  return { steps, dt, miss: r.distanceTo(parking.position) }
+const ellipse = elements(parking.motion, earth)
+const advance = ellipse.curve.angle(0, 2*Math.PI) - 2*Math.PI
+const returned = parking.position.applyAxisAngle(ellipse.h.clone().normalize(), advance)
+const errors = [40, 80, 160, 320, 640, 1280].map(steps => {
+  const motion = parking.motion.clone(), dt = ellipse.period / steps
+  for (let i = 0; i < steps; i++) motion.advance(dt)
+  return { steps, dt, miss: motion.x.distanceTo(returned) }
 })
 near(maxQ.q, 32.167, .002)
 near(ellipse.period, 5307.23, .01)
+near(errors.at(-2).miss / errors.at(-1).miss, 16, .5)
+console.log(`Precession ${advance.toExponential(5)} rad   RK4 error in m: ${errors.map(p=>fixed(p.miss*1000,6)).join(', ')}`)
 near(hundred.lat, forecast[20].lat, .001)
 near(hundred.lon, forecast[20].lon, .001)
-near(errors[0].miss / errors[1].miss, 4, .01)
-assert(errors.at(-1).miss < .002)
+assert(errors.at(-1).miss < .00001)
 
 // Closest point of a finite segment, computed in km with a unit direction to the fix.
 const diversion = start('Jupiter')
@@ -86,44 +94,50 @@ near(clear.t, 330, .001)
 
 const ship = start('Flight')
 const passes = []
-let saturnStart, previous, lastPhase = ''
+let saturnStart, screenshot, torch, previous, exitPlan, lastPhase = ''
 const transfer = []
 until(ship, f => f.phase === 'complete', f => {
-  if (f.phase === 'cruise' && f.target.target === saturn) {
-    saturnStart ??= { t: f.time, eta: f.timeToApproach, length: f.legLength, remaining: f.remaining, threshold: f.approachRange }
-    transfer.push({ t: f.time - saturnStart.t, speed: f.speed / C, fraction: f.distanceFlown / f.legLength })
+  if (f.warp && f.target.target === saturn) {
+    saturnStart ??= { t: f.time, eta: f.timeToApproach, length: f.track.length }
+    transfer.push({ t: f.time - saturnStart.t, speed: f.speed / C, fraction: f.driveProgress })
   }
+  if (f.torch && !torch) torch = f.torch.plan
   if (f.phase === 'pass' && lastPhase !== 'pass') {
     passes.push({ body: f.target.target, arc: f.encounter, t: f.time, met: f.met })
   }
-  if (f.phase === 'cruise' && f.leg === route.length - 1) previous = f.position.distanceTo(GROUP_CENTER)
+  if (f.time >= 102.67 && !screenshot) screenshot = f.motion.clone()
+  if (f.phase === 'cruise' && f.leg === route.length - 1) {
+    previous = f.position.distanceTo(GROUP_CENTER)
+    exitPlan = f.warp
+  }
   lastPhase = f.phase
 })
 const { arc, t: saturnArrival } = passes.find(p => p.body === saturn)
+const hole = passes.find(p => p.body === sgrA).arc
 const peak = transfer.reduce((a, b) => a.speed > b.speed ? a : b)
-const { depart: A, approach: B, time: T } = route[1]
-const half = (saturnStart.length + A + B) / 2
-const k = Math.log(half ** 2 / (A * B)) / T
-const nominalETA = Math.log(((saturnStart.remaining + A + B) / 2) ** 2 / (A * (B + saturnStart.threshold))) / k
-near(nominalETA, saturnStart.eta, 1e-8)
-near(saturnArrival - saturnStart.t, saturnStart.eta, .04)
-const mu = gravityOf(saturn), rp = arc.periapsis, e = arc.eccentricity
-near(arc.state(arc.closestTime).v.length(), Math.sqrt(mu * (1 + e) / rp), 1e-8)
-// The opening image records an instant just after periapsis.
-const screenshotRange = 349887
-const screenshotSpeed = Math.sqrt(mu * (2 / screenshotRange + (e - 1) / rp))
-near(screenshotRange - saturn.radius, 289619, .01)
-near(2 * Math.asin(saturn.radius / screenshotRange) * DEG, 19.84, .005)
-near(screenshotSpeed, 22.85, .005)
-const outbound = route[4].fix.clone().sub(route[3].fix).normalize()
-const startOffset = route[3].fix.clone().sub(GROUP_CENTER)
+const { departureScale: A, arrivalScale: B, seconds: T } = route[1]
+const span = Math.log1p(saturnStart.length/A) + Math.log1p(saturnStart.length/B)
+near(T, saturnStart.eta, 1e-8)
+near(saturnArrival - saturnStart.t, saturnStart.eta, .01)
+const mu = gravityOf(saturn), rp = arc.periapsis, {P, e, m} = arc.orbit
+const excess = mu*(e*e - 1)*(P - 4*m)/(P*(P - (3 + e*e)*m))
+const localSpeed = r => Math.sqrt((excess + 2*mu/r)/(1 + excess/C2))
+near(arc.state(arc.closestTime).velocity.length(), localSpeed(rp), 1e-8)
+const screenshotRange = screenshot.x.length(), screenshotSpeed = localSpeed(screenshotRange)
+near(screenshotSpeed, screenshot.velocity.length(), 1e-8)
+near(invariants(screenshot, mu).excess, excess, 1e-8)
+const outbound = route[5].fix.clone().sub(route[4].fix).normalize()
+const startOffset = route[4].fix.clone().sub(GROUP_CENTER)
 const parallel = startOffset.dot(outbound)
 const perpendicular = startOffset.clone().addScaledVector(outbound, -parallel).length()
 const crossing = Math.sqrt(GROUP_RADIUS ** 2 - perpendicular ** 2) - parallel
 const finalRadius = ship.position.distanceTo(GROUP_CENTER)
-assert(previous < GROUP_RADIUS && finalRadius >= GROUP_RADIUS)
-near((route[3].fix.distanceTo(route[4].fix) - crossing) / LY, 100, 1)
-const events = passes.map(p => [p.body.name, fixed(p.t, 3), elapsed(p.met), p.arc ? fixed(p.arc.periapsis, 1) : 'survey', p.arc ? fixed(p.arc.state(p.arc.closestTime).v.length(), 4) : 'field'])
+assert(previous < GROUP_RADIUS)
+near(finalRadius / GROUP_RADIUS, 1, 1e-15)
+near(route[4].fix.distanceTo(route[5].fix) / crossing, 1, 1e-15)
+near(exitPlan.speed, 0, 1e-12)
+near(exitPlan.time, route[5].seconds, 1e-12)
+const events = passes.map(p => [p.body.name, fixed(p.t, 3), elapsed(p.met), p.arc ? fixed(p.arc.periapsis, 1) : 'survey', p.arc ? fixed(p.arc.state(p.arc.closestTime).velocity.length(), 4) : 'station'])
 console.log('Pass, elapsed at entry (s), MET, periapsis radius (km), periapsis speed (km/s)')
 for (const event of events) console.log(event.join('   '))
 console.log(`Lunar center ${fixed(centerDistance)} km   fix ${fixed(fixDistance)} km   difference ${fixed(fixDistance - centerDistance)} km`)
@@ -131,7 +145,18 @@ console.log(`Launch mass ${INITIAL} kg   ECI ${fixed(1000 * padSpeed, 3)} m/s   
 console.log(`Max Q ${fixed(maxQ.q, 3)} kPa at ${fixed(maxQ.t)} s   separation ${fixed(stage)} s   cutoff to coast ${fixed(parking.met)} s`)
 console.log(`Orbit ${fixed(ellipse.periapsis)} × ${fixed(ellipse.apoapsis)} km   period ${fixed(ellipse.period)} s   circular at 200 km ${fixed(Math.sqrt(MU / (EARTH_R + 200)), 4)} km/s`)
 console.log(`Jupiter clearance ${fixed(blocked.height)} → ${fixed(clear.height)} km after ${fixed(clear.t, 0)} s`)
-console.log(`Saturn transfer k ${fixed(k, 6)}/s   predicted ${fixed(nominalETA, 4)} s   measured ${fixed(saturnArrival - saturnStart.t, 4)} s   screenshot ${fixed(screenshotSpeed, 5)} km/s`)
+const closest = hole.state(hole.closestTime), last = hole.state(hole.duration)
+const rate = observer(closest.x, closest.w, hole.orbit.mu).rate
+near(peak.speed, 2148.57, .01)
+near(screenshotRange, 348060, .5)
+near(torch.duration/YEAR, 12.11801, .00001)
+near(rate, .863961, .000001)
+console.log(`Saturn track ${fixed(saturnStart.length)} km   log span ${fixed(span,6)}   peak shift ${fixed(peak.speed)} c at ${fixed(peak.t,4)} s`)
+console.log(`Saturn image ${fixed(screenshotRange,1)} km   ${fixed(screenshotSpeed,5)} km/s   ${fixed(2*Math.asin(saturn.radius/screenshotRange)*DEG)}°   excess ${fixed(excess,5)} km²/s²`)
+console.log(`Ross 248 ${fixed(torch.length/LY,6)} ly   ${fixed(torch.duration/YEAR,6)} yr   aboard ${fixed(torch.sample(torch.duration).proper/YEAR,6)} yr   peak ${fixed(ship.peakBeta,6)} c`)
+console.log(`Sagittarius A* ${fixed(hole.duration,3)} s   closest at ${fixed(hole.closestTime,3)} s   rate ${fixed(rate,6)}   gravity ${fixed(last.grav,4)} s   motion ${fixed(last.kinetic,4)} s`)
+console.log(`Ship clock ${fixed(ship.motion.clocks.proper,3)} s   gravity ${fixed(ship.motion.clocks.gravity,3)} s   peak shift ${fixed(ship.peakSpeed/C/1e12)} trillion c`)
+console.log(`Final sample gap ${fixed((GROUP_RADIUS-previous)/LY,6)} ly  →  ${fixed((GROUP_RADIUS-finalRadius)/LY,6)} ly`)
 console.log(`Exit at ${fixed(ship.time, 3)} s   MET ${fixed(ship.met, 3)} s   from Earth ${fixed(ship.position.length() / LY, 1)} ly   from midpoint ${fixed(finalRadius / LY, 1)} ly`)
 
 // Each drawing is a self-contained, scalable SVG. Only the displayed coordinates are rounded.
@@ -196,6 +221,165 @@ function figure(filename, height, title, description, elements) {
 
 
 {
+  // Each point samples the analytic 1 g leg. Units put the light cone at 45 degrees on the left.
+  const x = distance => 69 + distance*29, y = time => 496 - time*29
+  const t = years => 563 + years*29, v = value => 496 - value*345
+  const length = torch.length/LY, years = torch.duration/YEAR, onboard = torch.sample(torch.duration).proper/YEAR
+  const run = sequence(260, f => {
+    const leg = torch.sample(f*torch.duration)
+    return {time:f*years, position:leg.traveled/LY, beta:leg.q/Math.hypot(C,leg.q), rate:1/Math.hypot(1,leg.q/C)}
+  })
+  const mid=run[130]
+  figure('worldline', 598, 'Ross 248 • two clocks along one worldline', 'At one g the rocket starts and ends at rest. Its track stays inside the light cone. Near the midpoint it reaches 0.98746 c, and its clock ticks at about 16 percent of the coordinate rate.', [
+    line(480, 90, 480, 555, grid, 1.5),
+    label(30, 102, 'Coordinate time  /  yr', ink, 19, 'start', 700),
+    hgrid(y, x(0), x(12), [0, 3, 6, 9, 12]), vgrid(x, y(12), y(0), 523, [0, 3, 6, 9, 12]),
+    line(x(0),y(0),x(12),y(12),gold,2,'6 6'),
+    line(x(length),y(0),x(length),y(years),soft,1.5,'4 6'),
+    path(run.map(p => [x(p.position),y(p.time)]),mint,4),
+    point(x(0),y(0)), point(x(length),y(years)), point(x(mid.position),y(mid.time),blue),
+    label(x(length)-13,y(years)+6,'Arrival',mint,18,'end',700),
+    label(x(0)+15,y(9)-17,'Turnover',blue,18,'start',700),
+    arrow(x(2.7), y(9), x(mid.position)-10, y(mid.time)-10, blue, 2),
+    label(x(7.6),y(5.2),'Light',gold,18,'start',700),
+    label(242, 558, 'Distance along track  /  ly', soft, 18, 'middle'),
+    label(506, 102, 'Local speed and clock rate', ink, 19, 'start', 700),
+    vgrid(t, v(1), v(0), 523, [0, 3, 6, 9, 12]), hgrid(v, t(0), t(years), [0, .25, .5, .75, 1]),
+    line(t(years/2),v(1),t(years/2),v(0),soft,1.5,'4 6'),
+    path(run.map(p=>[t(p.time),v(p.beta)]),blue,3.5),
+    path(run.map(p=>[t(p.time),v(p.rate)]),mint,3.5),
+    point(t(mid.time),v(mid.beta),blue),point(t(mid.time),v(mid.rate)),
+    label(t(mid.time)+16,v(.84),'v / c',blue,19,'start',700),
+    label(t(mid.time)+16,v(.32),'dτ / dt',mint,19,'start',700),
+    label(740, 558, fixed(years,3)+' yr elapsed   •   '+fixed(onboard,3)+' yr aboard', ink, 18, 'middle')
+  ])
+}
+
+{
+  const beta = new Vector3(.8,0,0)
+  const sky = (x, moving) => {
+    const y=291,r=137
+    return [
+      circle(x,y,r,'#102537',grid), line(x-r-36,y,x+r+36,y,grid,1.5),
+      sequence(15,i=>{
+        const a=2*Math.PI*i*15/16
+        const source=new Vector3(Math.cos(a),Math.sin(a),0)
+        const ray=moving?boostRay(source,beta).ray:source
+        const b=Math.atan2(ray.y,ray.x),color=i===0?gold:i===8/15?soft:Math.abs(source.x)<1e-6?mint:blue
+        return [line(x,y,...polar(x,y,r,b),color,1.45),point(...polar(x,y,r,b),color)]
+      }),
+      point(x,y,ink), arrow(x-25,y,x+30,y,gold,3.5)
+    ]
+  }
+  const angle= Math.acos(.8)
+  figure('aberration', 514, 'Why stars crowd the forward sky', 'Sixteen equally spaced source directions in a plane, before and after an observer boost to 0.8 c toward the right. The two transverse sources move to 36.87 degrees from forward.', [
+    line(480, 87, 480, 477, grid, 1.5),
+    label(245, 105, 'Stationary observer', ink, 19, 'middle', 700),
+    label(712, 105, 'Observer moving right at 0.8 c', ink, 19, 'middle', 700),
+    sky(245,false), sky(712,true),
+    label(245,137,'90°',mint,18,'middle',700),
+    label(414,297,'0°',gold,18,'start',700),
+    label(80,297,'180°',soft,18,'end',700),
+    label(845,192, fixed(angle*DEG)+'°',mint,18,'start',700),
+    label(882,297,'3×',gold,18,'start',700),label(545,297,'⅓×',soft,18,'end',700),
+    label(245,476,'Equal spacing in the source frame',soft,18,'middle'),
+    label(712,476,'Received frequency relative to the source',soft,18,'middle')
+  ])
+}
+
+{
+  // The two axes have the same scale. The origin is the gravitational focus, with periapsis directly above it.
+  const x = 621, y = 349, scale = .00057
+  const onArc = fraction => {
+    const { x: offset } = arc.state(fraction * arc.duration)
+    return [x + scale * offset.dot(arc.tangent), y - scale * offset.dot(arc.radial)]
+  }
+  const closest = arc.closestTime / arc.duration, top = y - rp * scale, radius = saturn.radius * scale
+  figure('flyby', 464, 'The Saturn flyby in its orbital plane', 'The body and trajectory use one scale in the encounter plane. Blue points mark equal intervals of mission time. The periapsis is 348,000 km from the center and 287,732 km above the model surface.', [
+    line(38, y, 922, y, grid, 1.2, '6 7'), line(x, y, x, top, gold, 2, '5 5'),
+    circle(x, y, radius, '#6b543a', gold), point(x, y, gold),
+    label(x + 52, y + 7, 'Saturn', ink, 20, 'start', 700),
+    path(sequence(140, onArc), blue, 3.5), sequence(10, t => point(...onArc(t), blue)),
+    point(x, top, gold), label(x, top - 25, 'Closest approach', gold, 19, 'middle', 700),
+    label(49, 210, 'Entry', blue, 18, 'start', 700),
+    label(924, 156, 'Exit', blue, 18, 'end', 700),
+    label(x + 19, 241, `${(rp / 1000).toFixed(0)},000 km`, gold, 21, 'start', 700),
+    label(x + 19, 266, 'from the center', soft, 17),
+    arrow(177, 252, 257, 234, mint, 2.6), label(149, 284, 'Flight direction', mint, 18),
+    line(51, 343, 51, 355, ink), line(51, 349, 51 + scale * 200000, 349, ink),
+    line(51 + scale * 200000, 343, 51 + scale * 200000, 355, ink), label(51, 379, '200,000 km', soft, 17),
+    label(30, 434, `Blue dots every ${fixed(arc.duration / 36000, 2)} mission hours`, blue, 18),
+    label(930, 434, `Closest approach at ${fixed(100 * closest, 1)}% of pass time`, soft, 18, 'end')
+  ])
+}
+
+{
+  const run=sequence(200, f=>{
+    const t=f*hole.duration, state=hole.state(t)
+    const {lapse,gamma,rate}=observer(state.x,state.w,hole.orbit.mu)
+    return {minutes:t/60,lapse,kinetic:1/gamma,rate,grav:state.grav,motion:state.kinetic}
+  })
+  const last=run.at(-1),peri=hole.closestTime/60
+  const x=t=>87+t*4.1, y=value=>360-1460*(value-.85)
+  const t=minutes=>568+minutes*3.87, h=seconds=>360-seconds*.7
+  const stroke=(series,axisX,axisY,color)=>path(run.map(p=>[axisX(p.minutes),axisY(p[series])]),color,3.3)
+  figure('dilation',486,'Sagittarius A* • the clock slows near periapsis', 'Over the encounter the lapse multiplies the special relativistic rate to give the ship rate. The accumulated delay reaches 243 seconds from gravity and 293 seconds from motion in the static frame convention.',[
+    line(480,86,480,458,grid,1.5),
+    label(30,103,'Fraction of mission rate',ink,19,'start',700),
+    hgrid(y,x(0),x(90),[.85,.9,.95,1]),vgrid(x,y(1),y(.85),390,[0,30,60,90]),
+    line(x(peri),y(1),x(peri),y(.85),soft,1.5,'5 5'),
+    stroke('lapse',x,y,blue),stroke('kinetic',x,y,gold),stroke('rate',x,y,mint),
+    label(x(0),y(.865),'Ship   0.8640',mint,18,'start',700),
+    label(x(0),127,'Lapse',blue,17,'start',700),label(x(30),127,'1 / γ',gold,17,'middle',700),
+    label(x(peri),127,'Periapsis',soft,17,'middle'),
+    point(x(peri),y(rate)),
+    label(510,103,'Accumulated delay  /  s',ink,19,'start',700),
+    hgrid(h,t(0),t(90),[0,100,200,300]),vgrid(t,h(300),h(0),390,[0,30,60,90]),
+    line(t(peri),h(300),t(peri),h(0),soft,1.5,'5 5'),
+    stroke('grav',t,h,blue),stroke('motion',t,h,gold),
+    label(t(0),182,'Motion   '+fixed(last.motion,1)+' s',gold,18,'start',700),
+    label(t(0),211,'Gravity   '+fixed(last.grav,1)+' s',blue,18,'start',700),
+    point(t(last.minutes),h(last.motion),gold),point(t(last.minutes),h(last.grav),blue),
+    label(480,445,'Coordinate minutes since injection   •   '+fixed(last.motion+last.grav,2)+' s of total delay',ink,19,'middle')
+  ])
+}
+
+{
+  // Sample the renderer’s radial history, retaining the first crossing of the drawing boundary.
+  const r=hole.periapsis/hole.orbit.m, scale=24, x=502, y=335
+  const rays=new Float32Array(RAY_ROWS*RAY_COLUMNS)
+  const trajectory=(psi,sign,color)=>{
+    const end=traceRay(r,psi*RAD,rays)
+    const points=[]
+    for(let j=0;j<=RAY_SAMPLES;j++){
+      const u=rays[(j+1)*RAY_COLUMNS]
+      if(u<=0)break
+      points.push(polar(x,y,scale/u,Math.PI-sign*j*ANGLE_STEP))
+      if(u>=.5||1/u>19)break
+    }
+    if(end>0&&points.length<3)throw new Error('Missing light path')
+    return path(points,color,2.6)
+  }
+  figure('rays',620,'Light paths at the black hole', 'Rays traced backwards from a static observer at 16 gravitational radii. Small inward angles hit the horizon. Near 17.685 degrees a ray can wrap around the photon sphere. Larger angles escape.',[
+    '<defs><clipPath id="field"><rect x="32" y="85" width="896" height="462" rx="7"/></clipPath></defs>',
+    '<g clip-path="url(#field)">',
+    line(30,y,930,y,grid,1.5,'6 6'),line(x,85,x,547,grid,1.5,'6 6'),
+    circle(x,y,scale*3,'none',soft,1.5).replace('<circle ','<circle stroke-dasharray="4 5" '),
+    [8,13,16].map(d=>trajectory(d,1,gold)),[18,21,26,34].map(d=>trajectory(d,1,blue)),
+    trajectory(17.71,-1,mint),
+    circle(x,y,scale*2,'#010508',soft,1.2),
+    '</g>',
+    point(x-scale*r,y,ink),label(54,y+85,'Observer',ink,18,'start',700),
+    label(49,113,'Escapes',blue,19,'start',700),label(49,140,'Captured',gold,19,'start',700),
+    label(49,167,'Near critical',mint,19,'start',700),
+    label(x,y+6,'2m',soft,18,'middle',700),
+    label(151,496,'Photon sphere   r = 3m',soft,18),
+    arrow(344,490,x-44,y+58,soft,1.8),
+    label(480,590,'Static observer at r = 16m   •   Shadow half-angle   '+fixed(shadowAngle(r)*DEG,3)+'°',ink,19,'middle')
+  ])
+}
+
+{
   const x = t => 86 + t * 5.2, q = value => 263 - 3.95 * value, u = value => 452 - 3.35 * (value - 60)
   const at = x(maxQ.t)
   figure('max-q', 527, 'Why the booster throttles back twice', 'Aligned first-stage samples. Dynamic pressure peaks at 32.17 kPa. The throttle first falls as the air load rises and then falls again near separation as the vehicle gets lighter.', [
@@ -218,27 +402,27 @@ function figure(filename, height, title, description, elements) {
 }
 
 {
-  const r = parking.position.clone(), v = parking.rocket.v.clone()
+  const motion = parking.motion.clone(), r = motion.x
   const height = [[0, r.length() - EARTH_R]]
   for (let i = 1; i <= 18000; i++) {
-    coast(r, v, ellipse.period / 18000)
+    motion.advance(ellipse.period / 18000)
     if (i % 90 === 0) height.push([i / 18000, r.length() - EARTH_R])
   }
   const x = t => 86 + t * 340, y = h => 342 - (h - 195) * 10
-  const b = n => 535 + n * 119, z = value => 244 - 32 * Math.log2(value / 2)
-  figure('orbit', 459, 'One orbit, two numerical checks', 'Altitude oscillates between about 195 and 215 km. Doubling the number of velocity Verlet steps reduces the one-orbit position error by a factor close to four.', [
+  const b = n => 535 + n * 119, z = value => 218 - 14 * Math.log2(value / .05)
+  figure('orbit', 459, 'One orbit, two numerical checks', 'Altitude oscillates between about 195 and 215 km. The numerical error is measured against an independently integrated precessing geodesic. Smaller RK4 steps rapidly reduce it.', [
     line(480, 87, 480, 422, grid, 1.5),
     label(30, 103, 'Height above Earth  /  km', blue, 19, 'start', 700),
     hgrid(y, 86, 426, [195, 200, 205, 210, 215]),
     vgrid(x, 142, 342, 373, [0, .25, .5, .75, 1]),
     path(height.map(([t, h]) => [x(t), y(h)]), blue, 3.8),
     label(256, 409, 'Fraction of the orbital period', soft, 18, 'middle'),
-    label(511, 103, 'Return error  /  km', gold, 19, 'start', 700),
+    label(511, 103, 'RK4 error  /  m', gold, 19, 'start', 700),
     label(930, 103, 'Log scale', soft, 17, 'end'),
-    [16, 4, 1, .25].map(t => line(b(0), z(t), b(3), z(t), grid, 1.5)),
+    [1, .05, .0025, .000125].map(t => line(b(0), z(t), b(3), z(t), grid, 1.5)),
     path(errors.slice(0, 4).map(({ miss }, i) => [b(i), z(miss)]), gold, 3),
     errors.slice(0, 4).map(({ steps, miss }, i) => [
-      point(b(i), z(miss), gold), label(b(i) + (i === 0 ? 20 : 10), z(miss) - (i === 0 ? 0 : 14), fixed(miss), gold, 19, i === 0 ? 'start' : 'middle', 700),
+      point(b(i), z(miss), gold), label(b(i) + (i === 0 ? 20 : 10), z(miss) - (i === 0 ? 0 : 14), fixed(1000*miss,i===0?1:i===3?3:2), gold, 19, i === 0 ? 'start' : 'middle', 700),
       label(b(i), 373, steps, soft, 17, 'middle')
     ]),
     label(714, 409, 'Integration steps per orbit', soft, 18, 'middle')
@@ -278,53 +462,71 @@ function figure(filename, height, title, description, elements) {
 
 
 {
-  // The first cruise sample still carries the incoming inertial speed. Plot only completed field steps.
-  const points = transfer.filter((p, i) => i > 0 && (i % 8 === 1 || p === peak || i === transfer.length - 1))
-  const x = fraction => 89 + 343 * fraction, y = ratio => 365 - ratio * 208
-  const t = seconds => 583 + 15.5 * seconds, v = speed => 365 - (Math.log10(speed) + 2) * 40
-  const light = transfer.find(p => p.speed > 1)
-  figure('transfer', 457, 'The Saturn transfer in distance and time', 'Speed against distance rises and falls nearly linearly. Against time, the same speeds trace exponential growth and decay. The measured peak is about 2169 times light speed.', [
-    line(480, 87, 480, 427, grid, 1.5),
-    label(30, 103, 'Speed  /  peak speed', mint, 19, 'start', 700),
-    hgrid(y, x(0), x(1), [0, .5, 1]), vgrid(x, y(1), y(0), 394, [0, .25, .5, .75, 1]),
-    path(points.map(p => [x(p.fraction), y(p.speed / peak.speed)]), mint, 3.6),
-    point(x(peak.fraction), y(1), gold),
-    label(x(.5), 139, 'Peak near halfway', gold, 17, 'middle', 700),
-    label(260, 431, 'Fraction of leg distance', soft, 18, 'middle'),
-    label(509, 103, 'Speed  /  c', blue, 19, 'start', 700), label(930, 103, 'Log scale', soft, 17, 'end'),
-    hgrid(v, t(0), t(22), [.01, .1, 1, 10, 100, 1000]), vgrid(t, 143, 365, 394, [0, 5, 10, 15, 20]),
-    line(t(0), v(1), t(22), v(1), soft, 1.6, '5 6'),
-    path(points.map(p => [t(p.t), v(p.speed)]), blue, 3.6),
-    point(t(peak.t), v(peak.speed), gold), point(t(light.t), v(light.speed), mint),
-    label(t(peak.t), v(peak.speed) - 15, `${fixed(peak.speed, 0)} c`, gold, 18, 'middle', 700),
-    label(t(light.t) + 15, v(1) + 24, `1 c at ${fixed(light.t)} s`, mint, 17),
-    label(758, 431, 'Seconds since field engagement', soft, 18, 'middle')
+  const V=4*C, geometry=bubbleGeometry(V)
+  const x=t=>76+1.09*t, y=value=>250-value*102
+  const t=meters=>579+3.25*(meters-200),v=speed=>193-speed*41
+  const R=BUBBLE_RADIUS*1000, horizon=1000*geometry.horizon
+  figure('bubble', 470,'Alcubierre bubble • looking along the direction of travel', 'The shift follows a smoothed top hat with radius 250 metres. For a four-c shift a forward light ray is stationary relative to the bubble near 244 metres. Farther out even that ray falls behind.',[
+    line(480,86,480,431,grid,1.5),
+    label(30,103,'Shape  /  f',ink,19,'start',700),
+    hgrid(y,x(0),x(330),[0,.5,1]),vgrid(x,y(1),y(0),279,[0,100,200,300]),
+    path(sequence(200,q=>[x(q*330),y(bubbleShape(q*.33))]),blue,3.5),
+    point(x(R),y(bubbleShape(BUBBLE_RADIUS)),gold),
+    label(x(R)-15,y(.5)+5,'Wall   250 m',gold,18,'end',700),
+    label(48,328,'Bridge   f = 1',blue,19,'start',700),
+    label(48,357,'Local speed   0',mint,19,'start',700),
+    label(48,386,'Coordinate speed   4c',soft,19,'start',700),
+    label(503,103,'Forward light relative to bridge  /  c',ink,19,'start',700),
+    hgrid(v,t(200),t(300),[-3,-2,-1,0,1]),vgrid(t,v(1),v(-3),345,[200,225,250,275,300]),
+    line(t(200),v(0),t(300),v(0),soft,1.8,'5 6'),
+    path(sequence(180,q=>[t(200+100*q),v(axialLightSpeed(.2+.1*q,V,1)/C)]),mint,3.5),
+    point(t(horizon),v(0),gold),label(t(horizon)+16,v(0)-11,fixed(horizon,2)+' m',gold,18,'start',700),
+    label(750,383,'Distance ahead  /  m',soft,18,'middle'),
+    label(480,438,'The zero marks a one-way limit for outgoing light in the steady bubble.',ink,18,'middle')
   ])
 }
 
 {
-  // The two axes have the same scale. The origin is the gravitational focus, with periapsis directly above it.
-  const x = 621, y = 349, scale = .00057
-  const onArc = fraction => {
-    const { offset } = arc.state(fraction * arc.duration)
-    return [x + scale * offset.dot(arc.tangent), y - scale * offset.dot(arc.radial)]
-  }
-  const closest = arc.closestTime / arc.duration, top = y - rp * scale, radius = saturn.radius * scale
-  figure('flyby', 464, 'Saturn at the focus of the hyperbola', 'The body and trajectory use one scale in the encounter plane. Blue points mark equal intervals of mission time. The periapsis is 348,000 km from the center and 287,732 km above the model surface.', [
-    line(38, y, 922, y, grid, 1.2, '6 7'), line(x, y, x, top, gold, 2, '5 5'),
-    circle(x, y, radius, '#6b543a', gold), point(x, y, gold),
-    label(x + 52, y + 7, 'Saturn', ink, 20, 'start', 700),
-    path(sequence(140, onArc), blue, 3.5), sequence(10, t => point(...onArc(t), blue)),
-    point(x, top, gold), label(x, top - 25, 'Closest approach', gold, 19, 'middle', 700),
-    label(49, 210, 'Entry', blue, 18, 'start', 700),
-    label(924, 156, 'Exit', blue, 18, 'end', 700),
-    label(x + 19, 241, `${(rp / 1000).toFixed(0)},000 km`, gold, 21, 'start', 700),
-    label(x + 19, 266, 'from the center', soft, 17),
-    arrow(177, 252, 257, 234, mint, 2.6), label(149, 284, 'Flight direction', mint, 18),
-    line(51, 343, 51, 355, ink), line(51, 349, 51 + scale * 200000, 349, ink),
-    line(51 + scale * 200000, 343, 51 + scale * 200000, 355, ink), label(51, 379, '200,000 km', soft, 17),
-    label(30, 434, `Blue dots every ${fixed(arc.duration / 36000, 2)} mission hours`, blue, 18),
-    label(930, 434, `Closest approach at ${fixed(100 * closest, 1)}% of pass time`, soft, 18, 'end')
+  const beta=2
+  const samples=sequence(360,f=>{
+    const light=warpRay(f*Math.PI,beta)
+    return {theta:f*180,source:light.ratio>0?light.angle*DEG:Math.acos(-1/beta)*DEG,ratio:light.ratio}
+  })
+  const x=a=>83+a*1.98,y=a=>355-a*1.2,t=a=>564+a*1.98,v=d=>355-d*72
+  figure('warp-sky',458,'Looking out of a bubble moving at twice light speed', 'Backwards null rays link angles at the bridge to sources outside a steady warp bubble. Sources beyond 120 degrees from forward cannot reach the observer. The frequency ratio falls to zero on the dark rear axis.',[
+    line(480,86,480,423,grid,1.5),
+    label(30,103,'Source angle  /  degrees',ink,19,'start',700),
+    hgrid(y,x(0),x(180),[0,60,120,180]),vgrid(x,y(180),y(0),383,[0,45,90,135,180]),
+    line(x(0),y(0),x(180),y(180),soft,1.5,'5 6'),
+    line(x(0),y(120),x(180),y(120),gold,1.5,'4 5'),
+    label(x(0)+2,y(120)-14,'120° limit',gold,18,'start',700),
+    path(samples.map(p=>[x(p.theta),y(p.source)]),blue,3.5),
+    point(x(90),y(90),blue),label(x(104),y(65),'Side view',blue,17,'start',700),
+    label(506,103,'Received / emitted frequency',ink,19,'start',700),
+    hgrid(v,t(0),t(180),[0,1,2,3]),vgrid(t,v(3),v(0),383,[0,45,90,135,180]),
+    line(t(0),v(1),t(180),v(1),soft,1.5,'5 6'),
+    path(samples.map(p=>[t(p.theta),v(p.ratio)]),mint,3.5),
+    point(t(90),v(1)),label(t(103),v(1.4),'Unshifted',mint,17,'start',700),
+    label(480,427,'Angle from forward at the bridge  /  degrees',ink,18,'middle')
+  ])
+}
+
+{
+  const points=transfer.filter((_,i)=>i%4===0 || transfer[i]===peak)
+  const x=seconds=>78+16*seconds, y=f=>355-200*f
+  const t=seconds=>590+15*seconds, v=speed=>355-speed/10
+  figure('transfer',458,'The prescribed flight from the Moon to Saturn', 'A quintic progress law in logarithmic distance brings the bubble to rest at each end of the transfer. The steepest part of the distance curve corresponds to the peak coordinate speed.',[
+    line(480,86,480,423,grid,1.5),
+    label(30,103,'Distance  /  fraction of track',ink,19,'start',700),
+    hgrid(y,x(0),x(T),[0,.25,.5,.75,1]),vgrid(x,y(1),y(0),383,[0,5,10,15,20]),
+    path(points.map(p=>[x(p.t),y(p.fraction)]),mint,3.5),
+    point(x(peak.t),y(peak.fraction),gold),
+    label(x(peak.t)-16,y(peak.fraction)-15,fixed(peak.t)+' s',gold,18,'end',700),
+    label(507,103,'Coordinate speed  /  c',ink,19,'start',700),
+    hgrid(v,t(0),t(T),[0,500,1000,1500,2000]),vgrid(t,v(2000),v(0),383,[0,5,10,15,20]),
+    path(points.map(p=>[t(p.t),v(p.speed)]),blue,3.5),
+    point(t(peak.t),v(peak.speed),gold),label(t(peak.t)+15,v(peak.speed)+4,fixed(peak.speed,1)+' c',gold,18,'start',700),
+    label(480,427,'Coordinate seconds since warp engagement   •   Full throttle',ink,18,'middle')
   ])
 }
 
@@ -332,9 +534,10 @@ function figure(filename, height, title, description, elements) {
   // The outbound direction and the perpendicular component of the start offset span a central slice of the sphere.
   const cx = 221, cy = 268, R = 159, scale = R / GROUP_RADIUS
   const sx = cx + parallel * scale, sy = cy - perpendicular * scale, end = sx + crossing * scale
-  const inside = (previous - GROUP_RADIUS) / LY, outside = (finalRadius - GROUP_RADIUS) / LY
-  const x = ly => 714 + ly * 1.59
-  figure('exit', 480, 'The exit test runs once per field step', 'Left, the outbound aim line and the 5 million light-year mission sphere in their common plane. Right, the last sampled position inside the boundary and the first one outside, on a scale of hundreds of light-years.', [
+  const x = t => 552 + (t-17.7) * 1160, y = ly => 360 - 2.3 * ly
+  const gap = t => (GROUP_RADIUS - route[5].fix.clone().addScaledVector(outbound,-exitPlan.sample(t).left).distanceTo(GROUP_CENTER))/LY
+  near(gap(exitPlan.seconds - STEP), (GROUP_RADIUS-previous)/LY, 1e-8)
+  figure('exit', 480, 'Braking to rest on the Local Group boundary', 'The final ray from the Andromeda survey point intersects the sphere at 5 million light-years from its center. The last 0.3 seconds of the warp profile bring the distance to the boundary and the shift speed to zero.', [
     circle(cx, cy, R, '#10263a', blue), line(cx - R, cy, cx + R, cy, grid, 1.2, '5 5'),
     line(cx, cy, cx, cy - R, blue, 1.8, '6 4'),
     label(cx - 12, cy - 81, '5 Mly', blue, 20, 'end', 700),
@@ -345,15 +548,14 @@ function figure(filename, height, title, description, elements) {
     label(end + 30, sy - 36, 'Crossing', gold, 17, 'middle', 700),
     label(cx, 456, 'Central slice of the mission sphere', soft, 17, 'middle'),
     line(473, 88, 473, 450, grid, 1.5),
-    label(502, 112, 'Final step at the boundary', ink, 20, 'start', 700),
-    line(x(0), 188, x(0), 341, gold, 2, '6 5'), label(x(0), 170, '5,000,000 ly', gold, 19, 'middle', 700),
-    line(x(inside), 269, x(outside), 269, mint, 3), point(x(inside), 269, mint), point(x(outside), 269, gold),
-    label(x(inside) - 20, 227, 'Inside', mint, 19, 'start', 700),
-    label(x(outside) + 23, 227, 'Cleared', gold, 19, 'end', 700),
-    label(x(inside) - 20, 310, `−${fixed(-inside, 1)} ly`, mint, 20, 'start', 700),
-    label(x(outside) + 23, 310, `+${fixed(outside, 1)} ly`, gold, 20, 'end', 700),
-    label(714, 384, 'Radius minus mission limit', soft, 18, 'middle'),
-    label(714, 421, 'The ship stops at the first sample outside.', ink, 17, 'middle')
+    label(502, 109, 'Distance to the sphere  /  ly', ink, 19, 'start', 700),
+    hgrid(y, x(17.7), x(18), [0, 25, 50, 75, 100]), vgrid(x, y(100), y(0), 388, [17.7, 17.8, 17.9, 18]),
+    path(sequence(96, u => 17.7 + .3*u).map(t => [x(t), y(gap(t))]), mint, 3.5),
+    point(x(17.8), y(gap(17.8))), label(x(17.8) + 18, y(gap(17.8)) - 9, fixed(gap(17.8),1) + ' ly', mint, 18,'start',700),
+    point(x(18), y(0), gold), line(x(18), y(0)-12,x(18),y(0)-49,gold,1.6),
+    label(x(18), y(0)-61, 'V = 0', gold, 18, 'end', 700),
+    label(726, 422, 'Time since engagement  /  s', soft, 18, 'middle'),
+    label(726, 456, 'Shift and acceleration both reach zero.', ink, 17, 'middle')
   ])
 }
 

@@ -1,4 +1,4 @@
-import { clamp, elapsed, route } from './universe.ts'
+import { clamp, clockStamp, route } from './universe.ts'
 import type { Axes, Mission } from './mission.ts'
 
 export const gauges = ['roll', 'pitch', 'yaw', 'bus', 'mode'] as const
@@ -8,14 +8,14 @@ export type Key = { id:string, label:string, help:string, x:number, y:number, di
 const groups = [
   {
     left: ['IGN:Open the engine guard or toggle ignition','T+:Increase throttle','T−:Decrease throttle','MAX:Full thrust','MIN:Cut thrust','SEP:Separate first stage above 1 km'],
-    right: ['FTL:Arm or disengage the FTL drive','VNT:Vent propellant tank pressure','APU:Toggle auxiliary power','TST:Test annunciator lamps','B+:Increase display brightness','B−:Decrease display brightness'],
-    pages:['ENG:Engine telemetry','TKN:Propellant and mass','PWR:Electrical buses','DRV:FTL field controls','SYS:System checks']
+    right: ['ARM:Arm or cut the selected drive','VNT:Vent propellant tank pressure','APU:Toggle auxiliary power','TST:Test annunciator lamps','B+:Increase display brightness','B−:Decrease display brightness'],
+    pages:['ENG:Engine telemetry','TKN:Propellant and mass','PWR:Electrical buses','DRV:Select 1 g sublight or warp','SYS:System checks']
   },{
     left: ['GDE:Couple or disconnect guidance','P+:Pitch up','P−:Pitch down','Y−:Yaw left','Y+:Yaw right','ZRO:Zero trim and level roll'],
     right: ['R−:Roll left','R+:Roll right','VEL:Switch velocity reference','LOG:Open flight log','B+:Increase display brightness','B−:Decrease display brightness'],
-    pages:['ATT:Inertial attitude','ORB:Orbital elements','ASC:Ascent history','VEC:State vectors','LOG:Flight events']
+    pages:['ATT:Inertial attitude','ORB:Orbital elements','ASC:Ascent history','VEC:State vectors','REL:Proper time and relativity instruments']
   },{
-    left: ['MAP:Open the 3D star map','PRV:Select previous course','NXT:Select next course','SET:Load selected course','DIR:Align to the loaded course','GO:Engage or disengage FTL'],
+    left: ['MAP:Open the 3D star map','PRV:Select previous course','NXT:Select next course','SET:Load selected course','DIR:Align to the loaded course','GO:Engage or stop the selected drive'],
     right: ['CAM:Cycle camera','AFT:Toggle aft view','SIM:Cycle time rate','II:Pause flight','B+:Increase display brightness','B−:Decrease display brightness'],
     pages:['NAV:Live trajectory','RTE:Select destination','TGT:Target solution','SKY:Star tracker','MAP:Full star map']
   }
@@ -58,6 +58,7 @@ export class Console {
   switches=[false,false]
   selected=0
   inertial=false
+  optics=false
   lightTest=0
   get vent(){return this.f.rocket.relief}
   lastLamp=-1
@@ -82,7 +83,7 @@ export class Console {
   notify(message:string,log=true) {
     if(!message)return
     this.lastMessage=message;this.messageTime=3.2
-    if(log){this.events.unshift(elapsed(this.f.met)+' '+message);this.events.length=Math.min(24,this.events.length)}
+    if(log){this.events.unshift(clockStamp(this.f.met)+' '+message);this.events.length=Math.min(24,this.events.length)}
   }
   reset() {
     this.f.reset()
@@ -107,6 +108,10 @@ export class Console {
       if(f.phase==='hold'||f.phase==='complete'||f.phase==='lost')this.mode=f.waiting?2:1
       if(f.navigating)this.mode=2
       if(f.phase==='align'||f.phase==='pass')this.selected=f.leg
+      if((f.torch||f.focus?.kind==='black hole'&&f.phase==='pass'||f.phase==='complete')&&this.pages[1]===0){
+        this.optics=false
+        this.pages[1]=4
+      }
       this.prevPhase=f.phase
     }
     this.switches[1]=f.phase==='countdown'||f.phase==='ascent'&&f.powerLimit||f.navigating
@@ -148,7 +153,7 @@ export class Console {
       this.pages[1]=0
     }
     this.clickTone('rotary')
-    this.notify((id==='mode'?'FTL MODE':id.toUpperCase())+'  '+this.knobValue(id),false)
+    this.notify((id==='mode'?'DRIVE MODE':id.toUpperCase())+'  '+this.knobValue(id),false)
     this.update(0)
   }
   toggleDrive() {
@@ -203,7 +208,7 @@ export class Console {
     switch(index){
       case 0:this.pages[0]=2;break
       case 1:this.pages[0]=4;break
-      case 3:this.pages[1]=4;this.warn=false;this.notify('Alert acknowledged',false);break
+      case 3:this.pages[1]=5;this.warn=false;this.notify('Alert acknowledged',false);break
       case 4:this.pages[1]=0;break
       case 5:this.pages[0]=1;break
     }
@@ -227,6 +232,7 @@ export class Console {
     if(page!==undefined) {
       if(label==='MAP')this.action('map')
       else this.pages[display]=page
+      if(label==='REL')this.optics=false
       return
     }
     if(label==='B+'||label==='B−'){
@@ -246,14 +252,14 @@ export class Console {
       case 'MAX':f.throttle=1;break
       case 'MIN':f.throttle=0;break
       case 'SEP':f.separate();break
-      case 'FTL':case 'GO':this.toggleDrive();break
+      case 'ARM':case 'GO':this.toggleDrive();break
       case 'VNT':this.relief();break
       case 'APU':this.apu=!this.apu;this.notify(this.apu?'Aux power on':'Aux power off');this.update(0);break
       case 'TST':this.lightTest=2.6;this.notify('Lamp test');break
       case 'GDE':this.couple();break
       case 'ZRO':f.trim={pitch:0,yaw:0,roll:0};f.turn.set(0,0,0);f.bank=0;this.notify('Trim centred');break
-      case 'VEL':this.inertial=!this.inertial;this.notify(this.inertial?'Inertial velocity':'Ground velocity');break
-      case 'LOG':this.pages[1]=4;this.warn=false;break
+      case 'VEL':this.inertial=!this.inertial;this.notify(this.inertial?'Local static frame':'Flight velocity');break
+      case 'LOG':this.pages[1]=5;this.warn=false;break
       case 'MAP':this.action('map');break
       case 'PRV':this.pick(this.selected-1);break
       case 'NXT':this.pick(this.selected+1);break

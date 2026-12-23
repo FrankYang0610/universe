@@ -1,47 +1,64 @@
 # Universe by Frank · The maths of a flight
 
-[Choose a question](#choose-a-question) · [Flight experiments](#flight-experiments) · [Reproduce the figures](#reproduce-the-figures) · [Pilot's guide](GUIDES.md)
+[Flight experiments](#flight-experiments) · [Choose a question](#choose-a-question) · [Reproduce the figures](#reproduce-the-figures) · [Pilot's guide](GUIDES.md)
+
+A pilot can cross 10.33 light-years in **4.91 years of ship time** while every local speed stays below light speed. A different drive can cover a much greater distance in seconds with **zero** local speed. Follow the clocks, look through the window and reconstruct both trips from their equations.
 
 ## The Saturn example
 
-**Can you recover the speed on the left display using only the other two displays and Saturn's constants?** The center screen reads **349,887 km**. The right screen reads **289,619 km** and marks **PE 287,732 km**. All three distances describe the same pass.
+**Read the left screen with the other two.** In this frame the center instrument gives a range of **348,060 km**. The right instrument shows **287,792 km** of altitude and a periapsis height of **287,732 km**. Can those three numbers tell us how fast the ship is moving?
 
-![Saturn through the cockpit window. The left display reads 22.85 km/s, the center gives range and the right shows altitude, periapsis and an open flyby arc.](docs/saturn.jpg)
+![The Saturn pass from the pilot's seat. The left gauge shows 22.88 km/s, the center gives range and the right plots a Schwarzschild flyby with eccentricity 3.80.](docs/saturn.jpg)
 
-**Range** starts at Saturn's center. **Altitude** starts at its reference surface. Their difference gives the radius used in the game, $R=349{,}887-289{,}619=60{,}268$ km. Add that radius to the predicted periapsis height to get the closest center distance, $r_p=348{,}000$ km.
-
-The flyby has eccentricity $e=3.80$. The simulator uses Saturn's gravitational parameter $\mu=37{,}940{,}584.8418$ km³/s². Put the current range $r$ into the speed equation.
+Subtract altitude from range to recover Saturn's reference radius, $R=60{,}268$ km. Add that to the periapsis height to get $r_p=348{,}000$ km. The navigation screen also supplies the eccentricity $e=3.80$. With the [gravitational parameter](docs/DATA.md) $\mu=37{,}940{,}584.8418$ km³/s², define two lengths and an energy constant.
 
 $$
-v=\sqrt{\mu\left(\frac{2}{r}+\frac{e-1}{r_p}\right)}
+\begin{aligned}
+m&=\mu/c^2 \\
+P&=r_p(1+e) \\
+K&=\frac{\mu(e^2-1)(P-4m)}{P[P-(3+e^2)m]} .
+\end{aligned}
 $$
 
+The result is $K=305.26907$ km²/s². At the range $r$ on the center screen, a static local observer measures
+
 $$
-v=22.85044\ \mathrm{km/s}
+\begin{aligned}
+v&=\sqrt{\frac{K+2\mu/r}{1+K/c^2}} \\
+&\simeq 22.87533\ \mathrm{km/s}.
+\end{aligned}
 $$
 
-That rounds to **22.85 km/s**, exactly what the pilot sees. At closest approach the ship was slightly faster, **22.8762 km/s**. The **T+** beside **PERIAPSIS** tells you that moment has passed. [Derive the speed equation](#hyperbolic-flybys) or start at the launch pad below.
+That rounds to **22.88 km/s**. At periapsis the unrounded speed was **22.8762 km/s**. The **T+** beside **PERIAPSIS** tells you that moment has passed. Gravity here is weak enough that a Newtonian calculation would give the same readout. Try [the same geometry at Sagittarius A*](#a-pass-by-sagittarius-a) to see what changes in a strong field.
 
 ## Choose a question
 
-| What happens in the cockpit? | Mathematics behind it |
+| Cockpit observation | Where to start |
 | --- | --- |
-| [Why does a stationary rocket have velocity?](#the-moving-launch-pad) | Coordinates, spherical trigonometry, dot and cross products |
-| [Where do the stars come from?](#the-sky-catalogs) | Angular coordinates, logarithms, distance modulus, redshift estimates |
-| [Why do the clocks disagree?](#three-clocks) | Fixed steps, time scaling, interpolation |
-| [Why does thrust fall at full throttle?](#powered-ascent) | Mass flow, atmospheric density, drag and feedback |
-| [How does the rocket level off?](#guidance-and-attitude) | A cubic trajectory, rotating bases, quaternions and steering error |
-| [How is the dashed ground track drawn?](#integration-and-prediction) | Velocity Verlet integration and a rotating Earth |
-| [What makes an orbit close?](#reading-an-orbit) | Energy, angular momentum, eccentricity and numerical error |
-| [Why does Jupiter have to wait?](#routes-and-clearance) | Aim points and the closest point on a segment |
-| [How is the FTL arrival time computed?](#field-transfers) | A piecewise differential equation and a logarithmic integral |
-| [How does the ship curve around Saturn?](#hyperbolic-flybys) | Conic geometry, the hyperbolic Kepler equation and Newton iteration |
-| [Why is the exit 6.243 million light-years from Earth?](#leaving-the-local-group) | A ray intersecting a sphere with a different center |
-| [Why do the chart and window look different?](#from-space-to-pixels) | Orthographic and perspective projection, apparent size and precision |
-| [Where does the horizon end?](#the-horizon-and-shadows) | Ray intersections, stable quadratic roots and shader lighting |
-| [What makes a switch feel mechanical?](#the-responsive-cockpit) | Exponential response, bilinear interpolation, signals and sound |
+| [The rocket is moving on the pad](#the-moving-launch-pad) | Coordinates, rotation and local velocity |
+| [Ross 248 is 10.33 light-years away](#the-sky-catalogs) | Equatorial angles, distance modulus and catalog limits |
+| [The two clock readings drift apart](#three-clocks) | Pilot steps, coordinate time and proper time |
+| [A steady 1 g takes years to reach a star](#special-relativity) | Lorentz transformations, four-velocity, rapidity and braking |
+| [Stars crowd the forward window](#aberration-and-doppler-shift) | Photon directions, frequency and exposure |
+| [Saturn bends the flight path](#general-relativity) | The Schwarzschild metric, geodesics, thrust and radial motion |
+| [The ship swings around a black hole](#a-pass-by-sagittarius-a) | Angular momentum, encounter time and gravitational delay |
+| [The far side of the disk appears above the hole](#light-around-a-black-hole) | Null rays, the photon sphere, rotating emitters and redshift |
+| [The booster throttles itself](#powered-ascent) | Mass flow, atmosphere, pressure and feedback |
+| [The rocket levels off](#guidance-and-attitude) | Terminal guidance, rotations and pointing error |
+| [The dashed track predicts the ascent](#integration-and-prediction) | Runge–Kutta integration on a rotating Earth |
+| [The next periapsis shifts](#reading-an-orbit) | Recovering a relativistic orbit and measuring numerical error |
+| [The drive waits for Jupiter](#routes-and-clearance) | Aim points and minimum clearance |
+| [The shift exceeds light speed](#alcubierre-warp) | Spacetime geometry, expansion and wall energy |
+| [Light can fall behind the ship](#light-in-the-bubble) | Axial null points and a ray table for the window |
+| [The warp arrival time changes](#the-warp-flight-plan) | A distance law with smooth starts and stops |
+| [The exit is 6.243 million light-years from Earth](#leaving-the-local-group) | Intersecting a sphere centered elsewhere |
+| [The chart and the window look different](#from-space-to-pixels) | Orthographic and perspective projection, apparent size and precision |
+| [Earth curves away at the horizon](#the-horizon-and-shadows) | Ray intersections, quadratic roots and shader lighting |
+| [A switch feels mechanical](#the-responsive-cockpit) | Exponential response, bilinear interpolation, signals and sound |
 
-**Reading the equations.** Bold letters are vectors. For a position $\mathbf r$, its length is $r=\lVert\mathbf r\rVert$ and its direction is $\hat{\mathbf r}=\mathbf r/r$ when $r>0$. A dot above a quantity means its derivative with respect to time. Angles inside trigonometric functions are in radians unless a degree symbol is shown. Each folded derivation starts with the assumptions it needs.
+**Scope.** This game joins static one-body exteriors, flat interstellar tracks and a prescribed warp spacetime. Rocket stages apply finite forces. A fictional drive supplies instantaneous changes of momentum when matching transfer and encounter trajectories. The handoffs preserve position and both elapsed clocks. No fuel budget is assigned to these impulses or the 1 g interstellar engine. This choice lets the pilot compare three kinds of motion in one flight. It leaves out a global many-body spacetime, cosmological expansion, spin of the black hole and any engineering mechanism for creating a warp bubble.
+
+**Reading the equations.** Bold letters are vectors. For a position $\mathbf r$, its length is $r=\lVert\mathbf r\rVert$ and its direction is $\hat{\mathbf r}=\mathbf r/r$ when $r>0$. The time variable is identified in each section. The metric signature is $(-,+,+,+)$. Trigonometric functions take radians unless a degree sign appears. Each longer derivation folds away.
 
 <details>
 <summary><strong>Math primer · What do the symbols tell the pilot?</strong></summary>
@@ -70,17 +87,17 @@ h(t)-h(0)&=\int_0^t v_r(s)\,ds .
 \end{aligned}
 $$
 
-Holding a vertical speed of 0.5 km/s for 20 s gains 10 km. When the rate varies, the simulator advances the state in short steps. The [field ETA](#why-approach-can-be-shorter-than-the-leg-time) uses the inverse question, integrating time per unit distance.
+Holding a vertical speed of 0.5 km/s for 20 s gains 10 km. When the rate varies, the simulator advances the state in short steps. During a [flyby](#turning-points-and-the-shape-of-a-flyby) the code also integrates time per unit angle.
 
 **Functions used throughout.** $\ln$ is the natural logarithm and $\log_{10}$ is base ten. The exponential $e^x$ undoes $\ln x$. In the orbit sections, a standalone $e$ denotes eccentricity. The operation $\operatorname{clamp}(x,a,b)$ returns the nearest value to $x$ in $[a,b]$. A throttle request of 1.2 clamped to $[0,1]$ becomes 1.
 
 </details>
 
-**What the numbers mean.** All flight examples below use this repository's simulator. Catalog entries and gravitational parameters have [documented sources](docs/DATA.md). The rocket, its controllers, the transfer field and the mission boundary are design choices. Solar System centers stay at their **2026-04-12 11:10 UTC** positions throughout the flight. Earth and the planet artwork can still rotate.
+**What the numbers mean.** All flight examples below use this repository's simulator. Catalog entries and gravitational parameters have [documented sources](docs/DATA.md). The rocket, its controllers, the drive profiles and the mission boundary are design choices. Solar System centers stay at their **2026-04-12 11:10 UTC** positions throughout the flight. Earth and the planet artwork can still rotate.
 
 ## The moving launch pad
 
-Open **GNC → ATT** before ignition. The normal speed is zero. Tap **ECI VEL** and the display changes to about **408 m/s**. You have changed the reference frame while sitting in the same seat.
+Open **GNC → ATT** before ignition. The normal speed is zero. Tap **VEL** beside the screen and the display changes to about **408 m/s**. You have changed the reference frame while sitting in the same seat.
 
 ![Two views of LC-39A. A meridian section gives the 28.6084 degree latitude and the local tangent plane shows a 45 degree heading and the eastward velocity.](docs/maths/frames.svg)
 
@@ -90,13 +107,13 @@ The game's Earth is a sphere with radius $R_E=6371$ km. The initial eye height i
 
 $$
 \begin{aligned}
-\mathbf v_0 &= \boldsymbol\omega\times\mathbf r_0 \\
-v_0 &= \omega(R_E+h_c)\cos\phi \\
+\mathbf v_0 &= (\boldsymbol\omega\times\mathbf r_0)/\alpha_0 \\
+v_0 &= \omega(R_E+h_c)\cos\phi/\alpha_0 \\
 &=0.407867\ \mathrm{km/s}
 \end{aligned}
 $$
 
-The model atmosphere rotates with Earth. Subtract its velocity at the ship to obtain the air-relative velocity $\mathbf v_a=\mathbf v-\boldsymbol\omega\times\mathbf r$. Both terms are equal at launch. This is why **SPEED** and the aerodynamic pressure start at zero.
+Here $\alpha_0=\sqrt{1-2GM_E/(r_0c^2)}$ converts coordinate time to a local static clock. At the precision displayed, the correction is invisible. The atmosphere rotates with Earth. A [velocity transformation](#the-local-speed-limit) into its frame gives zero airspeed at launch, so **SPEED** and aerodynamic pressure both start at zero.
 
 <details>
 <summary><strong>Derive the launch position and the east, north and up directions</strong></summary>
@@ -140,7 +157,7 @@ This construction works away from the poles, where the east direction would need
 
 **Two height conventions.** The launch altimeter uses $r-R_E-h_c$ so it reads zero at the pad. Orbital apsides and the geometric horizon use height above the reference sphere. Expect an 85 m difference even at the same position.
 
-[Launch frame](src/flight/universe.ts) · [Initial velocity and atmosphere](src/flight/dynamics.ts) · [Attitude screen](src/render/avionics.ts)
+[Launch frame](src/flight/universe.ts) · [Initial velocity](src/flight/spacetime.ts) · [Atmosphere](src/flight/booster.ts) · [Attitude screen](src/render/avionics.ts)
 
 ## The sky catalogs
 
@@ -170,6 +187,7 @@ Here $K_{\rm pc}=149597870.7\times648000/\pi$ km per parsec. One astronomical un
 | --- | --- |
 | **JPL Horizons** positions and velocities | A fixed set of geocentric Solar System centers. The flight loop reads the positions and holds them fixed. |
 | **HYG 4.1** angles, stellar distances, magnitudes and colors | 109,400 stellar points and a named subset of 460 entries. A point's apparent brightness changes as the ship travels. |
+| **Sagittarius A*** radio direction and Galactic center distance | A single position shared by the black hole and the Milky Way center. The mass sets the physical length scale of the [black hole pass](#a-pass-by-sagittarius-a). |
 | **Nearby Galaxies** distance moduli | 144 distances in parsecs. Separate references for the Milky Way and Andromeda bring the local layer to 146 entries. |
 | **2MRS** radial velocities above 700 km/s | 43,332 background positions with approximate distances in megaparsecs. These points supply context on the widest chart. |
 
@@ -211,18 +229,60 @@ The [nearby galaxy converter](scripts/catalog.mjs) runs the inverse relation. Fo
 
 [Catalog sources, licenses and limitations](docs/DATA.md) · [Coordinate transforms](src/flight/universe.ts) · [Stellar data conversion](scripts/catalog.mjs)
 
-
 ## Three clocks
 
-A standard flight takes about **218.74 seconds** from ignition at the default 1× setting. The mission clock ends near **T+25:41:13**. The simulation uses three measures of time.
+At the end of the standard flight, **276.70 pilot seconds** have passed since the countdown began. Mission time reads **12.12113 yr** and ship time reads **4.91024 yr**. Select **REL → CLOCKS** on the center instrument. Press the time at the top of the window to switch its reference between **T+** and **τ+**.
 
-| Clock | How the simulation uses it |
+| Time | What it measures |
 | --- | --- |
-| Browser time | The interval between animation frames, capped at 0.25 s, drives drawing, hardware animation and the budget for flight steps. |
-| Flight steps | The pilot multiplier feeds an accumulator. Each $1/120$ s step advances the countdown, steering, charging, survey or transfer. |
-| Mission elapsed time (MET) | Starts at liftoff. Phase-dependent steps advance powered motion, coast, Earth rotation, planetary spin and flybys. |
+| Pilot time | The simulation consumes $1/120$ s steps. Countdown, aiming and charge use this scale. The browser adds at most 0.25 s per frame, multiplied by the selected 1×, 2×, 5× or 10× rate. |
+| Coordinate time $t$ | After liftoff the mission clock accumulates the coordinate durations of successive flight segments. A Julian year is 31,557,600 s. This is a convention for comparing legs, independent of any single physical clock on Earth. |
+| Proper time $\tau$ | The ship clock integrates the spacetime interval along the actual path. The launch engine burns fuel on this clock. |
 
-At 2×, a 1/60 s browser frame contributes $2/60$ seconds, enough for four flight steps. At 1× it contributes two. A fractional remainder survives until the next frame. Pausing or opening the star map freezes flight, and hidden tabs skip advances. The cap limits catch-up after a stall, so real elapsed time can vary on slower devices.
+At 2× a 1/60 s frame contributes four pilot steps. The accumulator keeps its fractional remainder. Pausing or opening the star map freezes the flight. Hidden tabs skip advances. If your machine cannot draw four frames a second, the cap makes the flight take longer in real time.
+
+**Automatic time scaling** chooses how much coordinate time to visit per pilot step. The 1 g leg to Ross 248 takes an underlying 12.118 years even though its full-throttle playback takes 30 pilot seconds. Turn scaling off and one pilot second advances one coordinate second. The ratio $d\tau/dt$ at the same physical state is unchanged.
+
+| REL on the 1 g leg | REL on the black hole pass |
+| --- | --- |
+| ![Mission and ship clocks, local speed, Lorentz factor and accumulated delays just after turnover on the Ross leg.](docs/guide/sublight-clocks.jpg) | ![Near Sagittarius A*, both the lapse and the motion reduce the clock rate. The cumulative gravity delay has risen to 146.784 seconds.](docs/guide/black-hole-clocks.jpg) |
+
+At each event a reference observer measures a local physical speed $v$. In a static Schwarzschild exterior the reference is a stationary observer at the same radius. In flat space it is at rest in the transfer frame. In warp it moves normally to the spatial slices. With lapse $\alpha$ and Lorentz factor $\gamma$,
+
+$$
+\begin{aligned}
+\beta&=v/c,\quad \gamma=(1-\beta^2)^{-1/2} \\
+\frac{d\tau}{dt}&=\frac{\alpha}{\gamma} \\
+1-\frac{d\tau}{dt}&=(1-\alpha)+\alpha(1-1/\gamma).
+\end{aligned}
+$$
+
+The last line defines **GRAVITY DELAY** and **MOTION DELAY** for the display. Their sum is the elapsed clock difference. The split depends on our reference observers. A stationary clock in flat space and a clock at the bubble center both have $\alpha=\gamma=1$.
+
+<details>
+<summary><strong>Keep a nanosecond delay when the two clocks show years</strong></summary>
+
+In a spherical field let $m=GM/c^2$ and $r$ be the areal radius. The variable $q=\gamma v$ is specific momentum. Rationalize the tiny differences in the rates before adding them up.
+
+$$
+\begin{aligned}
+1-\alpha&=\frac{2m/r}{1+\alpha} \\
+1-\frac{1}{\gamma}&=\frac{q^2/c^2}{\gamma(\gamma+1)} .
+\end{aligned}
+$$
+
+A clock near Earth loses about 0.70 ns per coordinate second from gravity alone. Taking the difference of two year-long readings can erase this effect. The integrator accumulates the two delays separately. For each accumulated quantity $s$, it retains a compensation $e$ initialized to zero. A step adding $d$ uses
+
+$$
+\begin{aligned}
+y&=d-e,\quad z=s+y \\
+e&=(z-s)-y,\quad s\gets z .
+\end{aligned}
+$$
+
+The residual feeds roundoff back into the next step. The 1 g drive integrates proper time analytically and the encounter table integrates the small rate deficits directly.
+
+</details>
 
 **A recurring function.** For two thresholds $a$ and $b$, the simulator clips a fraction to $[0,1]$ and uses a cubic to ease between endpoints.
 
@@ -242,7 +302,7 @@ w(h)={}&1+6S(0.015,0.42,h) \\
 \end{aligned}
 $$
 
-It rises from 1 to 7 and then to 13. Each powered step is divided into $\lceil w\Delta t/0.0333\rceil$ slices. At 13× this gives four slices of about 0.0271 s. In a safe, armed orbit waiting for a clear path, automatic timing advances 120 mission seconds per flight second. A gravitational pass uses its own factor so the visible encounter lasts 12.5 flight seconds.
+It rises from 1 to 7 and then to 13. Each powered step is divided into $\lceil w\Delta t/0.0333\rceil$ slices. At 13× this gives four slices of about 0.0271 s. In a safe, armed orbit waiting for a clear path, automatic timing advances 120 mission seconds per flight second. Massive-body encounters last 12.5 pilot seconds each, with 26 s reserved for Sagittarius A*. Warp runs directly in coordinate seconds.
 
 <details>
 <summary><strong>Derive the smooth transition from its endpoint conditions</strong></summary>
@@ -262,18 +322,500 @@ Thus $A=-2$ and $B=3$. The derivative $6u(1-u)$ vanishes at both joins. This let
 
 [Frame accumulator](src/main.ts) · [Phase timing in `Mission.step`](src/flight/mission.ts) · [`smooth` and `clamp`](src/flight/universe.ts)
 
+## Special relativity
+
+On the way from Saturn to Ross 248 open **DRV** on the left display and **REL** in the center. Watch the drive change from **ACCELERATING** to **BRAKING** while the star field is pulled forward. The pilot still sees the destination ahead. Braking reverses the applied acceleration along the track.
+
+![The pilot accelerating toward Ross 248 at 0.98654 c. The left display reports the applied 1 g and the center compares mission time with ship time.](docs/guide/torch.jpg)
+
+### The local speed limit
+
+In an inertial frame a massive ship follows a timelike path. Divide the [proper time interval](https://sites.science.oregonstate.edu/coursewikis/GSR/book/content/proper) by $dt^2$.
+
+$$
+\begin{aligned}
+-c^2d\tau^2&=-c^2dt^2+d\mathbf x^2 \\
+d\tau&=dt\sqrt{1-v^2/c^2} \\
+U&=(\gamma c,\mathbf q),\quad \mathbf q=\gamma\mathbf v .
+\end{aligned}
+$$
+
+The squared length of $U$ is $-c^2$. Consequently $\gamma=\sqrt{1+q^2/c^2}$ and $\mathbf v=\mathbf q/\gamma$. Any finite specific momentum gives $v<c$. At $0.8c$, $\gamma=5/3$ and 10 s of coordinate time gives 6 s on board. The engine keeps the momentum as state. The 0.99 c planning limit is a selected cruise speed below the physical limit.
+
+<details>
+<summary><strong>Derive a boost and transform the velocity of the air</strong></summary>
+
+Let a second frame move at speed $u$ in the positive $x$ direction. Its origin satisfies $x=ut$. Linearity and the light rays $x=\pm ct$ require a common factor $A$ in
+
+$$
+\begin{aligned}
+x'&=A(x-ut) \\
+t'&=A(t-ux/c^2).
+\end{aligned}
+$$
+
+Substitution into $c^2t'^2-x'^2$ yields $A^2(1-u^2/c^2)(c^2t^2-x^2)$. Preserving the interval with forward time fixes $A=\gamma_u$. The perpendicular coordinates are unchanged. See [the Lorentz transformation](https://galileo.phys.virginia.edu/classes/252/lorentztrans.html).
+
+Divide the spatial differential by the transformed time differential. With $D_u=1-\mathbf u\cdot\mathbf v/c^2$ and the components along and across $\mathbf u$,
+
+$$
+\begin{aligned}
+v'_{\parallel}&=(v_{\parallel}-u)/D_u \\
+\mathbf v'_\perp&=\mathbf v_\perp/(\gamma_u D_u).
+\end{aligned}
+$$
+
+Set $\mathbf u$ to the local velocity of Earth's rotating atmosphere. When both velocities agree, the rocket has zero airspeed. For opposite velocities of magnitude $0.8c$ the relative speed is $1.6c/1.64=0.97561c$.
+
+</details>
+
+### Constant proper acceleration
+
+The ideal interstellar drive supplies up to $g=0.00980665$ km/s² of acceleration as felt aboard. With signed proper acceleration $a$ along a fixed line, the specific momentum obeys $dq/dt=a$. The controller plans the exact braking distance before it accelerates.
+
+![On the left the Ross 248 track stays inside a light cone. On the right the speed rises as the fraction of mission time recorded by the ship falls.](docs/maths/worldline.svg)
+
+For a segment starting at $q_0$ and ending at $q_1$, let $\gamma_i=\sqrt{1+q_i^2/c^2}$. The following forms also work for a coast by using the continuous limit.
+
+$$
+\begin{aligned}
+q_1 &= q_0+a\Delta t \\
+\Delta x&=\Delta t\,\frac{q_0+q_1}{\gamma_0+\gamma_1} \\
+\Delta\tau&=\frac{c}{a}\left[\operatorname{asinh}(q/c)\right]_{q_0}^{q_1}.
+\end{aligned}
+$$
+
+For $a=0$, $\Delta\tau=\Delta t/\gamma_0$. At full throttle, a rest-to-rest leg of length $L$ needs two equal burns if it fits under the speed limit. The peak has $\gamma_p=1+gL/(2c^2)$.
+
+| Ross 248, default flight | Computed value |
+| --- | ---: |
+| Injection-to-injection distance | 10.334485 ly |
+| Coordinate time, both burns | 12.118014 yr |
+| Proper time, both burns | 4.907138 yr |
+| Peak $\gamma$ | 6.334120 |
+| Peak local speed | 0.987459 c |
+| Ship seconds per coordinate second at peak | 0.157875 |
+
+<details>
+<summary><strong>Use rapidity to integrate acceleration, distance and ship time</strong></summary>
+
+Write $\beta=\tanh\eta$, $\gamma=\cosh\eta$ and $q=c\sinh\eta$. The four-velocity and its derivative in one spatial dimension become
+
+$$
+\begin{aligned}
+U &= c(\cosh\eta,\sinh\eta) \\
+\frac{dU}{d\tau}&=c\frac{d\eta}{d\tau}(\sinh\eta,\cosh\eta).
+\end{aligned}
+$$
+
+The second vector has positive squared length $c^2(d\eta/d\tau)^2$. The signed acceleration in the rocket frame is $a=c\,d\eta/d\tau$. Since $dt/d\tau=\cosh\eta$, differentiating $q$ gives $dq/dt=a$. Integrating $dx/d\tau=c\sinh\eta$ then gives
+
+$$
+\begin{aligned}
+\Delta x&=\frac{c^2}{a}(\gamma_1-\gamma_0) \\
+&=\frac{(q_1-q_0)(q_1+q_0)}{a(\gamma_1+\gamma_0)}.
+\end{aligned}
+$$
+
+Cancel $q_1-q_0=a\Delta t$ to obtain the stable distance equation above. Proper time is $c\Delta\eta/a$. For short intervals use the hyperbolic half-angle identity
+
+$$
+\tanh\frac{\eta_1-\eta_0}{2}=
+\frac{q_1-q_0}{c(\gamma_1+\gamma_0)} .
+$$
+
+The proof follows by expanding the difference of the two hyperbolic sines and the sum of the two hyperbolic cosines. This avoids subtracting nearly identical rapidities. For the delay in just one step, let $z$ denote the right-hand side and set $\delta_i=q_i^2/[c^2(1+\gamma_i)]$. The little difference between mission time and proper time becomes
+
+$$
+\begin{aligned}
+A&=\operatorname{atanh}(z)/z-1 \\
+\frac{\Delta t-\Delta\tau}{\Delta t}
+&=\frac{\delta_0+\delta_1-2A}{\gamma_0+\gamma_1}.
+\end{aligned}
+$$
+
+For $|z|<10^{-3}$ the code uses $A\simeq z^2/3+z^4/5+z^6/7$, including $A=0$ on a coast. The controller splits any step that spans a change of acceleration. It also keeps a compensated drive timer. This allows a 1/120 s step after a pilot switches off automatic time scaling millions of years into a journey.
+
+</details>
+
+<details>
+<summary><strong>Find the turnover when the pilot changes throttle</strong></summary>
+
+Write $\delta=\gamma-1=q^2/[c^2(\gamma+1)]$. Braking at $-g$ from $q_0$ to rest requires $D_0=c^2\delta_0/g$. With remaining length $L$ and new positive acceleration $a$, add the ramp and braking distances.
+
+$$
+\begin{aligned}
+L&=\frac{c^2(\delta_p-\delta_0)}{a}
++\frac{c^2\delta_p}{g} \\
+\delta_p&=\delta_0+\frac{a(L-D_0)}{c^2(1+a/g)} .
+\end{aligned}
+$$
+
+Cap $\delta_p$ at $\gamma(0.99)-1$. Recover $q_p=c\sqrt{\delta_p(2+\delta_p)}$. Any distance remaining after both burns becomes a coast at $q_p/\gamma_p$. Zero throttle coasts until braking must begin. Zero throttle at rest gives an indefinite wait. Braking retains the full 1 g capacity. A throttle change replans from the current momentum and distance. **STOP** exits the drive and preserves sublight velocity for free flight.
+
+</details>
+
+[Drive planner and exact segment integrals](src/flight/transit.ts) · [Velocities and boosts](src/flight/spacetime.ts)
+
+### Aberration and Doppler shift
+
+**REL → LIGHT** displays a circle of equally spaced source directions and their apparent locations in the moving frame. The arrow shows velocity. Forward sources shift toward higher frequencies and occupy a smaller cone. At $0.8c$ a source that was perpendicular to the flight path appears just $36.87^\circ$ from forward.
+
+![Two circles of sky directions, first at rest then moving at 0.8 c. A side ray moves to 36.87 degrees. The forward frequency triples and the rear frequency drops to one third.](docs/maths/aberration.svg)
+
+Point $\mathbf n$ **from the observer to the source**. The photon travels along $-\mathbf n$. With $\boldsymbol\beta=\mathbf v/c$, the frequency ratio $D$ and new angle follow from the same Lorentz boost.
+
+$$
+\begin{aligned}
+D&=\gamma(1+\boldsymbol\beta\cdot\mathbf n) \\
+\cos\theta'&=\frac{\cos\theta+\beta}{1+\beta\cos\theta}.
+\end{aligned}
+$$
+
+At the front and rear $D=\gamma(1\pm\beta)$. In a spherical field a stationary source at infinity adds a factor $1/\alpha$ at the receiver. These readings describe ideal ray directions relative to velocity. An actual source can be occulted.
+
+<details>
+<summary><strong>Derive the vector aberration formula and the apparent concentration</strong></summary>
+
+Use units with time component $ct$. The null wave vector is proportional to $\nu(1,-\mathbf n)$. Transform its time component with the boost above. The minus sign on the propagation direction gives the plus sign in $D$. Transform the parallel component, leave the transverse part alone and divide by the new frequency. Writing $b=\boldsymbol\beta\cdot\mathbf n$ gives
+
+$$
+\begin{aligned}
+k&=\gamma\left(1+\frac{\gamma b}{1+\gamma}\right) \\
+\mathbf n'&=\frac{\mathbf n+k\boldsymbol\beta}{D}.
+\end{aligned}
+$$
+
+The identity $(\gamma-1)/\beta^2=\gamma^2/(\gamma+1)$ keeps the formula defined at rest. A reverse boost uses $-\boldsymbol\beta$. Differentiating $\cos\theta'$ with respect to $\cos\theta$ yields $1/D^2$. The azimuth is fixed, so the apparent solid angle changes as $d\Omega'=d\Omega/D^2$.
+
+</details>
+
+The [star shader](src/render/shaders/catalog.vert.glsl) projects individual sources forward. The [sky shader](src/render/shaders/observer.glsl) traces each window direction backward. Both use the same transformation. Displayed stellar magnitude includes a $-5\log_{10}(D/\alpha)$ term plus exposure compensation. The color palette approximates a shifted spectrum with compressed brightness. Distances come from the fixed catalog and the pilot's current position. Retarded stellar positions and full spectral transport are outside the model.
+
+## General relativity
+
+### A clock and a ruler near a mass
+
+Near one spherical, nonrotating body, the simulator uses the [Schwarzschild exterior](https://sites.science.oregonstate.edu/physics/coursewikis/GGR/book/ggr/schwgeo.html). Let $\mu=GM$, $m=\mu/c^2$ and $r$ be areal radius, so a sphere has area $4\pi r^2$. The Schwarzschild radius is $r_s=2m$. The exterior chart requires $r>r_s$.
+
+$$
+\begin{aligned}
+F&=1-2m/r,\quad \alpha=\sqrt F \\
+ds^2&=-Fc^2dt^2+\frac{dr^2}{F}+r^2d\Omega^2 \\
+d\Omega^2&=d\theta^2+\sin^2\theta\,d\phi^2 .
+\end{aligned}
+$$
+
+A stationary observer measures elapsed time $\alpha\,dt$ and radial distance $dr/\alpha$. A moving ship also has special relativistic time dilation relative to that observer. Multiplying the two factors gives $d\tau/dt=\alpha/\gamma$. At rest at $r=16m$, the clock rate is $\sqrt{7/8}=0.935414$. In the flyby the ship is moving, so the rate is lower still.
+
+### The state integrated by the engine
+
+The [worldline](src/flight/spacetime.ts) stores $\mathbf x=r\mathbf n$ in body-centered coordinates and $\mathbf w=d\mathbf x/d\tau$. Its Cartesian-looking components encode axes and areal radius. A local radial ruler stretches the radial component. Define $w_r=\mathbf w\cdot\mathbf n$ and write $\mathbf q$ for physical specific momentum in the local static frame.
+
+$$
+\begin{aligned}
+\mathbf q &= \mathbf w+(\alpha^{-1}-1)w_r\mathbf n \\
+\gamma &= \sqrt{1+q^2/c^2} \\
+\mathbf v &= \mathbf q/\gamma \\
+\frac{d\mathbf x}{dt}&=\frac{\alpha}{\gamma}\mathbf w.
+\end{aligned}
+$$
+
+**LOCAL VEL** measures $\lVert\mathbf v\rVert$. A trajectory derivative uses the last line. One more conversion takes $\mathbf v$ into the frame of the rotating air during ascent.
+
+<details>
+<summary><strong>Use time and angle symmetries to obtain the radial equation</strong></summary>
+
+Choose the free orbit's plane as the equatorial plane. In this derivation a dot means $d/d\tau$. Half the metric applied to the four-velocity gives the Lagrangian
+
+$$
+2\mathcal L=-Fc^2\dot t^2+\dot r^2/F+r^2\dot\phi^2 .
+$$
+
+Neither $t$ nor $\phi$ appears explicitly, so their conjugate momenta are conserved. Define the dimensionless specific energy $E$ and specific angular momentum magnitude $H$ by
+
+$$
+\begin{aligned}
+E&=F\dot t=\alpha\gamma \\
+H&=r^2\dot\phi=\lVert\mathbf x\times\mathbf w\rVert .
+\end{aligned}
+$$
+
+Insert these into $2\mathcal L=-c^2$ and multiply by $F$.
+
+$$
+\begin{aligned}
+\dot r^2&=c^2E^2-F(c^2+H^2/r^2) \\
+K&=c^2(E^2-1) \\
+\dot r^2&=K+\frac{2\mu}{r}-\frac{H^2}{r^2}
++\frac{2mH^2}{r^3}.
+\end{aligned}
+$$
+
+The last term is essential in strong gravity. To retain accuracy when $E$ is very close to 1, combine $\dot r^2+H^2/r^2=w^2$ before evaluating $K$.
+
+$$
+K=w^2-\frac{2\mu}{r}\left(1+\frac{H^2}{c^2r^2}\right).
+$$
+
+Finally, use $\gamma=E/\alpha$ in $v^2/c^2=1-\gamma^{-2}$. Rearranging gives $v^2=(K+2\mu/r)/(1+K/c^2)$, the [opening speed calculation](#the-saturn-example).
+
+</details>
+
+### Free fall and commanded thrust
+
+In free fall the engine integrates
+
+$$
+\frac{d\mathbf w}{d\tau}
+=-\frac{\mu\mathbf n}{r^2}
+\left(1+\frac{3H^2}{c^2 r^2}\right).
+$$
+
+This equation is for the **proper-time derivative** of $\mathbf w$. Applying its factor directly to an ordinary coordinate acceleration would give the wrong orbit. In the weak-field, low-speed limit the clock rate approaches one, $H/(rc)$ becomes small and inverse-square acceleration remains.
+
+<details>
+<summary><strong>Recover the three-dimensional equation from the radial potential</strong></summary>
+
+Differentiate the radial equation with fixed $K$ and $H$. Cancel $2\dot r$ and extend the result continuously through the turning points.
+
+$$
+\ddot r=-\frac{\mu}{r^2}+\frac{H^2}{r^3}-\frac{3mH^2}{r^4}.
+$$
+
+The radial part of $\ddot{\mathbf x}$ is $\ddot r-r\dot\phi^2$. Subtract $H^2/r^3$ and use $m=\mu/c^2$. Conservation of $r^2\dot\phi$ removes the transverse part. This supplies the vector equation used for both Earth and a freely coasting ship near a massive target.
+
+</details>
+
+<details>
+<summary><strong>Transform an accelerometer command into the integrator's variables</strong></summary>
+
+Let $\mathbf a_0$ be the non-gravitational acceleration in the instantaneous rest frame. Choose that frame by a pure boost of the local static axes. The four-acceleration is $(0,\mathbf a_0)$ in the ship frame. Boost back to the static frame and use $\mathbf q=\gamma\mathbf v$ to obtain its spatial part.
+
+$$
+\mathbf A=\mathbf a_0+
+\frac{\mathbf q(\mathbf q\cdot\mathbf a_0)}{c^2(\gamma+1)}.
+$$
+
+A static radial basis vector converts to the coordinate radial basis with factor $\alpha$. Add the following to the right-hand side of $d\mathbf w/d\tau$.
+
+$$
+\mathbf A_{\rm chart}=\mathbf A+
+(\alpha-1)(\mathbf n\cdot\mathbf A)\mathbf n .
+$$
+
+Multiply the full equation by $\alpha/\gamma$ to advance in coordinate time. The local boost and the gravitational connection now enter through separate terms. The code reconstructs the temporal component through the four-velocity normalization.
+
+</details>
+
+### Turning points and the shape of a flyby
+
+Use a radial phase $\chi$ with $\chi=0$ at periapsis, and assign a length $P=r_p(1+e)$. The game advances two angles. $\chi$ tracks radius, while $\phi$ is the physical azimuth in the orbital plane. The [Darwin parametrization](https://arxiv.org/pdf/1512.01556#page=3) keeps the radial turning point regular. Here $P$ is dimensional. Many references instead use $p=P/m$.
+
+$$
+\begin{aligned}
+r(\chi)&=\frac{P}{1+e\cos\chi} \\
+B&=6+2e\cos\chi \\
+\frac{d\phi}{d\chi}&=(1-Bm/P)^{-1/2}.
+\end{aligned}
+$$
+
+A bound orbit has $0\le e<1$. An open flyby uses $e>1$ over the range where the radius stays positive. Ordinary planned passes use $e=3.8$. The Sagittarius A* pass uses $e=1.4$. The pilot selects the target. The game supplies the injection state.
+
+![The Saturn trajectory in its own orbital plane. Equal time markers separate near the closest approach at 348,000 km.](docs/maths/flyby.svg)
+
+<details>
+<summary><strong>Factor the cubic to derive angular momentum, energy and the two angles</strong></summary>
+
+Write $z=1/r$ and use $dz/d\phi=-\dot r/H$. The radial equation becomes
+
+$$
+\begin{aligned}
+\left(\frac{dz}{d\phi}\right)^2
+&=2mz^3-z^2 \\
+&\quad+\frac{2\mu z+K}{H^2}.
+\end{aligned}
+$$
+
+Two roots are $z_\pm=(1\pm e)/P$. For a flyby the negative root is an algebraic device. Matching the quadratic coefficient fixes the third root $z_3=1/(2m)-2/P$. Match the linear and constant coefficients of $2m(z-z_+)(z-z_-)(z-z_3)$.
+
+$$
+\begin{aligned}
+D_P &= P-(3+e^2)m \\
+H^2 &= \mu P^2/D_P \\
+K &= \frac{\mu(e^2-1)(P-4m)}{P D_P} \\
+E &= \sqrt{1+K/c^2} .
+\end{aligned}
+$$
+
+Substitute $z=(1+e\cos\chi)/P$. The first two factors give $-e^2\sin^2\chi/P^2$. Cancel the same squared derivative factor from $(dz/d\phi)^2$.
+
+$$
+\left(\frac{d\chi}{d\phi}\right)^2
+=1-Bm/P .
+$$
+
+Choose increasing azimuth and invert. The branch used by the simulator requires $D_P>0$ and $P>(6+2e)m$. The code rejects forbidden and plunging parameter combinations in the encounter planner.
+
+</details>
+
+<details>
+<summary><strong>Locate the ship at a requested time without stepping through hours of flight</strong></summary>
+
+Set $J=d\phi/d\chi$. From $H=r^2d\phi/d\tau$ and $E=Fdt/d\tau$,
+
+$$
+\begin{aligned}
+d\tau/d\chi&=r^2 J/H \\
+dt/d\chi&=(E/F)\,r^2 J/H \\
+dr/d\tau&=H e\sin\chi/(P J).
+\end{aligned}
+$$
+
+At the injection distance $r_i$, choose the inbound root $\chi_i=-\arccos[(P/r_i-1)/e]$. The outbound endpoint uses the positive root at $1.65r_p$. The [encounter table](src/flight/geodesic.ts) integrates the angle, coordinate time and two clock delays in 1,024 panels. For each integrand $g$ the panel rule is
+
+$$
+\begin{aligned}
+h&=(b-a)/6 \\
+z&=(a+b)/2 \\
+S&=g(a)+4g(z)+g(b) \\
+\int_a^b g\,d\chi&\simeq hS .
+\end{aligned}
+$$
+
+For a requested time $t_*$, binary search locates a panel. Interpolation seeds two Newton corrections $\chi\gets\chi-(t(\chi)-t_*)/(dt/d\chi)$. The normal $\mathbf n$ and tangent $\mathbf t$ at the solved angle give
+
+$$
+\mathbf x=r\mathbf n,\qquad
+\mathbf w=\dot r\,\mathbf n+(H/r)\mathbf t .
+$$
+
+The plane contains the entry offset and the projected direction to the aim offset. Rotating the entry radius by the integrated azimuth to $\chi=0$ fixes the periapsis direction. The actual closest point can differ from the planning fix even at the same radius. The tests also integrate the original vector equation independently to check the table.
+
+</details>
+
+## A pass by Sagittarius A*
+
+The fourth route entry targets the Galactic center. The game takes a mass of **4.152 million solar masses** and a distance of **8,178 pc** from the noise-model fit in [GRAVITY Collaboration, 2019, Table 1](https://arxiv.org/pdf/1904.05721#page=4). Its radio position comes from [Xu et al., 2022](https://arxiv.org/abs/2210.03390). We freeze that direction in the catalog. These observations set the location and scale. The nonrotating spacetime, encounter plane and luminous disk are simulation choices.
+
+![The curved images of the disk above and below the black hole, seen from the cockpit. The central display compares both clocks and the right display shows the geodesic.](docs/guide/sagittarius.jpg)
+
+At this mass $r_s$ is about **12,261,894 km**. The plan takes the ship to $r_p=8r_s=16m$. That is about 98.10 million km from the center. The local speed reaches **114,918 km/s**. The ship clock ticks just **0.863961 s** per coordinate second at periapsis.
+
+![Over almost 90 coordinate minutes the two rate factors decline and recover. The gravity and motion delays continue growing throughout.](docs/maths/dilation.svg)
+
+| During the pass | Result |
+| --- | ---: |
+| Coordinate duration | 5,393.581 s |
+| Proper duration | 4,856.757 s |
+| Delay assigned to gravity | 243.359 s |
+| Delay assigned to motion | 293.465 s |
+| Flight playback with automatic timing | 26 s |
+
+The graph starts its counters at entry. **REL** keeps its counters running from liftoff, so it includes previous legs. The clock-rate curve rises again after periapsis while accumulated delays keep increasing.
+
+| **ORB** reports the fitted orbit | **NAV** follows the current position |
+| --- | --- |
+| ![Orbit instrument showing the open Schwarzschild orbit at Sagittarius A*.](docs/guide/black-hole-orbit.jpg) | ![The green measured arc ends at the ship and the dashed amber arc continues past periapsis.](docs/guide/black-hole-nav.jpg) |
+
+## Light around a black hole
+
+Trace the light **backward from the eye**. First undo the ship's Lorentz boost. At the resulting static observer let $\psi$ be the angle from the inward radial direction and $R=r/m$. The dimensionless impact parameter $b$ and inverse radius $u$ satisfy
+
+$$
+\begin{aligned}
+b&=\frac{R\sin\psi}{\sqrt{1-2/R}} \\
+u(0)&=1/R,\quad u'(0)=\cos\psi/b \\
+u''&=3u^2-u .
+\end{aligned}
+$$
+
+Here a prime denotes the derivative with respect to the ray's orbital angle $\phi$. Near a radial ray the code uses a small nonzero denominator and handles outward escape separately.
+
+![Backward light paths from a static observer at 16 gravitational radii. Some paths cross the horizon, others escape after circling the photon sphere.](docs/maths/rays.svg)
+
+For a static observer at $16m$, the shadow has half-angle **17.685°**. It changes with observer radius. The moving pilot sees a further aberration and the bright disk can cover part of the shadow. The radius $2m$ marks the horizon. The radius $3m$ marks the unstable circular light orbit. The disk model starts at $6m$.
+
+<details>
+<summary><strong>Derive the ray equation, the critical impact parameter and the shadow</strong></summary>
+
+Use an affine parameter $\lambda$ along a null ray. The energy and angular momentum constants are $\mathcal E=F c^2 dt/d\lambda$ and $\mathcal J=r^2d\phi/d\lambda$. Define $b=c|\mathcal J|/(m|\mathcal E|)$. Setting $ds^2=0$ in the orbital plane and writing $u=m/r$ gives
+
+$$
+(u')^2=b^{-2}-u^2+2u^3.
+$$
+
+Differentiate once to recover $u''=3u^2-u$. A static local tetrad scales energy by $1/\alpha$. The ratio of transverse to total local momentum is $\sin\psi=b\alpha/R$, which gives the initial data. An inward ray begins with increasing $u$.
+
+The maximum of $u^2(1-2u)$ occurs at $u=1/3$, since its derivative is $2u(1-3u)$. At that unstable circular solution $1/b^2=1/27$. For observers outside the photon sphere, inward rays with $b<3\sqrt3$ enter the hole. The [shadow edge](https://arxiv.org/pdf/2205.05855#page=3) is therefore
+
+$$
+\sin\psi_{\rm edge}=\frac{3\sqrt3}{R}\sqrt{1-2/R}.
+$$
+
+To locate a ray that exits the integration grid between samples, the solver integrates $d\phi/du$ over the remaining short interval down to $u=0$.
+
+</details>
+
+<details>
+<summary><strong>Why the disk begins at six gravitational radii</strong></summary>
+
+Set the radial proper acceleration of a circular timelike geodesic to zero in the [radial equation](#free-fall-and-commanded-thrust). It gives
+
+$$
+\begin{aligned}
+H^2 &= \frac{\mu r^2}{r-3m} \\
+\frac{dt}{d\tau}&=(1-3m/r)^{-1/2} \\
+\Omega_{\rm disk}&=\frac{d\phi}{dt}=\sqrt{\mu/r^3}.
+\end{aligned}
+$$
+
+To test stability, displace the radius by $\epsilon$ at fixed $H$. Differentiate the radial acceleration at the circular solution. To first order,
+
+$$
+\ddot\epsilon=-\frac{\mu(r-6m)}{r^3(r-3m)}\epsilon .
+$$
+
+The sign changes at $6m$, the innermost stable circular orbit for this geometry. The simulated emission extends from there to $15m$. Its outer edge, color and density pattern are artistic choices.
+
+</details>
+
+<details>
+<summary><strong>Find repeated disk images and their received frequencies</strong></summary>
+
+Let $\mathbf n$ point from the center to the camera and $\mathbf t$ be the ray's transverse unit direction. Any point's radial direction along the ray is
+
+$$
+\mathbf p(\phi)=\mathbf n\cos\phi+\mathbf t\sin\phi.
+$$
+
+A disk with unit normal $\mathbf k$ is crossed where $\mathbf k\cdot\mathbf p=0$. Use the first root in $[0,\pi)$ and the next two roots spaced by $\pi$. At each crossing, read $u=m/r$ from the light-path table. Discard crossings beyond the emitter or outside the annulus. This is how light from the far side can reach the observer from above and below.
+
+Frequency follows from contracting the photon four-momentum with the emitter's and observer's four-velocities. For the orbiting gas, the time factor is $1/\sqrt{1-3u}$ and the dimensionless angular frequency is $u^{3/2}$. Let $b_z=b(\mathbf n\times\mathbf t)\cdot\mathbf k$ use the **backward** ray direction. Physical photon propagation reverses the angular momentum sign. Thus the emitted frequency relative to infinity is $(1+b_z u^{3/2})/\sqrt{1-3u}$. The final frequency ratio is
+
+$$
+g_{\rm ray}=\frac{D}{\alpha_{\rm eye}}\,
+\frac{\sqrt{1-3u}}{1+b_z u^{3/2}} .
+$$
+
+The shader weights emission by $g_{\rm ray}^4$ and compresses the result for the screen. The disk pattern orbits with the circular angular velocity. This is a thin-disk visualization with approximate absorption, limited image orders and one simulation time for the gas. It omits ray-dependent travel delays, plasma dynamics and spin.
+
+</details>
+
+**Rendering budget.** The [ray solver](src/flight/light.ts) traces 2,048 launch angles distributed quadratically in $\psi$. It stores the endpoint and 193 radius samples per ray, spaced by $\pi/64$ up to $3\pi$. The [lens shader](src/render/shaders/lens.glsl) interpolates this table at the current observer radius. Very near the critical angle a ray can exceed the angle budget. Such unresolved rays lose their background. The sky behind the lens uses [2MRS directions and a diffuse background](docs/ART.md). The lens fades into the ordinary sky between $320m$ and $940m$. The inbound warp view blends optical models as an approximation to this transition.
+
 ## Powered ascent
 
 The booster starts with **563,500 kg**. That includes 411,000 kg of first-stage propellant, a 28,000 kg casing, 109,000 kg of upper-stage propellant and 15,500 kg of dry upper stage. The engine burns fuel and the vehicle sheds the casing at separation. Both changes matter to the acceleration.
 
 ### Mass flow and thrust
 
-Let $I_{\rm sp}$ be specific impulse in seconds and $g_0=9.80665$ m/s². The effective exhaust velocity is $v_e=g_0 I_{\rm sp}$. During an integration slice of length $\Delta t$, actual throttle $u$ selects a mass flow up to $\dot m_{\max}$.
+In this section $m$ denotes mass in kg. Let $I_{\rm sp}$ be specific impulse in seconds and $g_0=9.80665$ m/s². The effective exhaust velocity is $v_e=g_0 I_{\rm sp}$. During a coordinate slice $\Delta t$ the controller samples the initial clock rate to estimate $\Delta\tau\simeq\Delta t\,\alpha/\gamma$. Actual throttle $u$ selects a mass flow per proper second.
 
 $$
 \begin{aligned}
-\Delta m&=\min(m_{\rm fuel},u\dot m_{\max}\Delta t) \\
-F_T&=\frac{\Delta m}{\Delta t}\,v_e \\
+\Delta m&=\min(m_{\rm fuel},u\dot m_{\max}\Delta\tau) \\
+F_T&=\frac{\Delta m}{\Delta\tau}\,v_e \\
 m_{\rm mid}&=m_{\rm start}-\frac{\Delta m}{2}
 \end{aligned}
 $$
@@ -283,7 +825,7 @@ The first stage uses $\dot m_{\max}=2830$ kg/s and $I_{\rm sp}=286+34(1-e^{-h/7.
 <details>
 <summary><strong>Derive thrust and the ideal rocket equation from momentum</strong></summary>
 
-Consider a short burn in one dimension with no external forces. The vehicle initially has mass $m$ and speed $v$. Expel a positive amount $\Delta m$ backward at speed $v_e$ relative to the rocket. To first order, momentum conservation gives
+Use the low-speed, nonrelativistic exhaust approximation appropriate to a chemical rocket. Consider a short burn in one dimension with no external forces. The vehicle initially has mass $m$ and speed $v$. Expel a positive amount $\Delta m$ backward at speed $v_e$ relative to the rocket. To first order, momentum conservation gives
 
 $$
 \begin{aligned}
@@ -358,7 +900,7 @@ $$
 u_*=\min\left(u_{\rm pilot},u_q,\frac{4g_0m}{v_e\dot m_{\max}}\right).
 $$
 
-The actual throttle approaches $u_*$ with an exponential rate of $6.5$ s⁻¹. The controller also holds demand at zero for 2.5 mission seconds after separation. Dynamic pressure above 60 kPa ends the flight.
+The actual throttle approaches $u_*$ with an exponential rate of $6.5$ s⁻¹. The controller also holds demand at zero for 2.5 seconds of engine proper time after separation. Dynamic pressure above 60 kPa ends the flight.
 
 </details>
 
@@ -369,19 +911,18 @@ Let $\hat{\mathbf t}$ be the instantaneous thrust direction. The code keeps posi
 $$
 \begin{aligned}
 \mathbf F&=F_T\hat{\mathbf t}+\mathbf F_D \\
-\mathbf a&=-\frac{\mu_E}{r^3}\mathbf r+\frac{\mathbf F}{1000m_{\rm mid}} \\
+\mathbf a_0&=\frac{\mathbf F}{1000m_{\rm mid}} \\
 \text{load in g}&=\frac{\lVert\mathbf F\rVert}{m_{\rm mid}g_0}
 \end{aligned}
 $$
 
-The **LOAD** gauge during the burn measures non-gravitational force per mass. **TKN → ACCEL** projects total acceleration onto the radial direction and converts it to m/s². A vehicle in free fall can have substantial gravitational acceleration while its occupants feel weightless.
+The [four-acceleration transform](#free-fall-and-commanded-thrust) injects $\mathbf a_0$ into the Schwarzschild equations. The launch model approximates the air and ship drag axes as parallel at these low speeds. The **LOAD** gauge during the burn measures non-gravitational force per mass. **TKN → ACCEL** projects the finite change of coordinate velocity per coordinate second onto the starting radial direction and converts it to m/s². A vehicle in free fall can have substantial gravitational acceleration while its occupants feel weightless.
 
 | **ENG** during the first burn | **TKN** before ignition |
 | --- | --- |
-| ![In flight, the throttle is set to 100 percent while the engine gauge shows 96.5 percent and dynamic pressure reads 29.0 kPa.](docs/guide/burn.jpg) | ![Before ignition the propellant page reports 563.50 tonnes wet mass, 411.00 and 109.00 tonnes in the two stages, and 315 kPa tank pressure.](docs/guide/tanks.jpg) |
+| ![During the ascent the engine gauge reports delivered thrust alongside load, commanded throttle and dynamic pressure.](docs/guide/burn.jpg) | ![Before ignition the propellant page reports 563.50 tonnes wet mass, 411.00 and 109.00 tonnes in the two stages, and 315 kPa tank pressure.](docs/guide/tanks.jpg) |
 
-[Density table and `Booster.update`](src/flight/dynamics.ts) · [Staging and pressure checks](src/flight/mission.ts) · [Instrument readouts](src/render/avionics.ts)
-
+[Density table and `Booster.update`](src/flight/booster.ts) · [Staging and pressure checks](src/flight/mission.ts) · [Instrument readouts](src/render/avionics.ts)
 
 ## Guidance and attitude
 
@@ -389,7 +930,7 @@ The **LOAD** gauge during the burn measures non-gravitational force per mass. **
 
 On the pad, the window looks toward the horizon while the **ATT** sphere reports a vertical thrust axis. The simulator controls the view and the direction of engine force separately.
 
-During the first stage it commands a pitch $\gamma$ above the local horizontal. With $t$ in seconds since liftoff and the [smooth transition](#three-clocks) defined above, the command in degrees is
+During the first stage it commands a pitch $\gamma$ above the local horizontal. With $t$ here denoting accumulated engine proper seconds since liftoff and the [smooth transition](#three-clocks) defined above, the command in degrees is
 
 $$
 \begin{aligned}
@@ -399,10 +940,10 @@ $$
 \end{aligned}
 $$
 
-The upper stage targets $h_*=195$ km and zero radial speed. Define $v_r=\mathbf v\cdot\hat{\mathbf r}$ and $v_t=\lVert\mathbf v-v_r\hat{\mathbf r}\rVert$. With a remaining guidance horizon $\tau$ in seconds, the controller asks for a radial acceleration
+The upper stage targets $h_*=195$ km and zero radial speed. Define $\lambda=\alpha/\gamma_{\rm Lorentz}$ and use coordinate radial speed $v_r=\lambda w_r$. In the following guidance calculation $T$ denotes a remaining guidance horizon in seconds and $\gamma$ denotes pitch. The controller asks for a radial acceleration
 
 $$
-a_c=\frac{6(h_*-h)}{\tau^2}-\frac{4v_r}{\tau}.
+a_c=\frac{6(h_*-h)}{T^2}-\frac{4v_r}{T}.
 $$
 
 The first term corrects the height error. The second brakes an existing climb. The guidance horizon starts at 245 s at separation, decreases with upper-stage age and has a floor of 32 s. Each step starts a fresh calculation from the current state.
@@ -410,49 +951,53 @@ The first term corrects the height error. The second brakes an existing climb. T
 <details>
 <summary><strong>Derive the coefficients 6 and 4 from a cubic with four boundary conditions</strong></summary>
 
-Approximate the future height for $0\le s\le\tau$ by a cubic. Choose its constant and linear terms to match the current height and radial velocity.
+Approximate the future height for $0\le s\le T$ by a cubic. Choose its constant and linear terms to match the current height and radial velocity.
 
 $$
 H(s)=h+v_rs+As^2+Bs^3
 $$
 
-At the end, impose $H(\tau)=h_*$ and $H'(\tau)=0$. Set $\Delta h=h_*-h$.
+At the end, impose $H(T)=h_*$ and $H'(T)=0$. Set $\Delta h=h_*-h$.
 
 $$
 \begin{aligned}
-A\tau^2+B\tau^3&=\Delta h-v_r\tau \\
-2A\tau^2+3B\tau^3&=-v_r\tau
+AT^2+BT^3&=\Delta h-v_r T \\
+2AT^2+3BT^3&=-v_r T
 \end{aligned}
 $$
 
-Multiply the first equation by three and subtract the second. This eliminates $B$ and leaves $A\tau^2=3\Delta h-2v_r\tau$. The initial second derivative is $H''(0)=2A$, which yields the commanded $a_c$. The cubic supplies a local command. The force integrator still determines the flown trajectory.
+Multiply the first equation by three and subtract the second. This eliminates $B$ and leaves $AT^2=3\Delta h-2v_r T$. The initial second derivative is $H''(0)=2A$, which yields the commanded $a_c$. The cubic supplies a local command. The force integrator still determines the flown trajectory.
 
 </details>
 
 <details>
 <summary><strong>Convert that acceleration to a pitch angle and check it at T+300 s</strong></summary>
 
-Differentiate $r=\lVert\mathbf r\rVert$ twice. Since $\dot r=v_r$, the derivative of the radial unit vector contributes $v_t^2/r$. For this steering estimate, neglect drag and use the available upper-stage acceleration $a_T=1200/m$ in km/s² for $m$ in kg. The 1200 comes from $1.20\times10^6$ N divided by 1000.
-
-$$
-\ddot r=-\frac{\mu_E}{r^2}+\frac{v_t^2}{r}+a_T\sin\gamma
-$$
-
-Set $\ddot r=a_c$ and solve for $\gamma$. The implementation limits the argument of the inverse sine to the interval $[-0.55,0.91]$.
+Use the free radial equation in proper time and write $w_t=H/r$. The guidance estimate holds the clock rate fixed over its short update. It neglects drag, the derivative of the clock rate and tiny relativistic terms in the thrust conversion. The actual integrator still updates the metric. Available thrust acceleration is $a_T=1200/m$ in km/s² for vehicle mass $m$ in kg. The 1200 comes from $1.20\times10^6$ N divided by 1000.
 
 $$
 \begin{aligned}
-b&=\frac{\mu_E/r^2-v_t^2/r+a_c}{a_T} \\
+g_*&=\frac{\mu_E}{r^2}\left(1+3w_t^2/c^2\right) \\
+g_{\rm eff}&=\lambda^2(g_*-w_t^2/r)\\
+a_c&\simeq-g_{\rm eff}+a_T\sin\gamma .
+\end{aligned}
+$$
+
+Solve for pitch and apply the guidance limits.
+
+$$
+\begin{aligned}
+b&=(g_{\rm eff}+a_c)/a_T \\
 b'&=\operatorname{clamp}(b,-0.55,0.91) \\
 \gamma_2&=\arcsin b'.
 \end{aligned}
 $$
 
-In the unarmed parking-orbit run at T+300.07 s, $h\approx179.73$ km, $v_r\approx0.330$ km/s, $v_t\approx4.572$ km/s, $\tau\approx98.63$ s and $m\approx77{,}087$ kg. The correction is about $-0.00395$ km/s². After allowing for gravity and tangential motion the command is about **7.94°**. The thrust axis still reads about **8.02°** because it responds gradually.
+In the unarmed parking-orbit run at T+300.07 s, $h\approx179.73$ km, $v_r\approx0.330$ km/s, $w_t\approx4.572$ km/s, $T\approx98.63$ s and $m\approx77{,}087$ kg. The correction is about $-0.00395$ km/s². After allowing for gravity and tangential motion the command is about **7.95°**. The thrust axis still reads about **8.02°** because it responds gradually.
 
 </details>
 
-The controller rotates the local horizontal direction around the radial axis for manual yaw, then mixes horizontal and vertical components with $\cos\gamma$ and $\sin\gamma$. It smooths and renormalizes the thrust axis. Above 130 km, automatic upper-stage cutoff begins once the inertial speed reaches $\sqrt{\mu_E/r}$. A residual radial velocity can leave a slightly eccentric orbit.
+The controller rotates the local horizontal direction around the radial axis for manual yaw, then mixes horizontal and vertical components with $\cos\gamma$ and $\sin\gamma$. It smooths and renormalizes the thrust axis. Above 130 km, automatic upper-stage cutoff begins once the local static speed reaches $\sqrt{\mu_E/(r-2\mu_E/c^2)}$. A residual radial velocity can leave a slightly eccentric orbit.
 
 ### Steering toward a fix
 
@@ -466,7 +1011,7 @@ $$
 \end{aligned}
 $$
 
-**DELTA YAW** and **DELTA PITCH** show the signed changes in the two angles. **LOCK ERROR** is the angle between the two directions in space. For the unit direction $\hat{\mathbf d}$ to the fix,
+**DELTA YAW** and **DELTA PITCH** show the signed changes in the two angles. **LOCK ERROR** is the angle between the two directions in space. During alignment the target is the fix. During an encounter the guidance aims at the aberrated center direction. For the unit direction $\hat{\mathbf d}$,
 
 $$
 \epsilon=\arccos\left(\operatorname{clamp}(\mathbf f\cdot\hat{\mathbf d},-1,1)\right).
@@ -474,7 +1019,7 @@ $$
 
 | Before the correction | After holding **Y−** briefly |
 | --- | --- |
-| ![The Moon needs minus 11.2 degrees of yaw. The total pointing error is 9.3 degrees.](docs/guide/aim-offset.jpg) | ![Yaw, pitch and total error reach zero and the field can charge.](docs/guide/aim-locked.jpg) |
+| ![The Moon needs minus 11.2 degrees of yaw. The total pointing error is 9.3 degrees.](docs/guide/aim-offset.jpg) | ![Yaw, pitch and total error reach zero and the drive can charge.](docs/guide/aim-locked.jpg) |
 
 <details>
 <summary><strong>Explain why 11.2° of yaw can correspond to only 9.3° of pointing error</strong></summary>
@@ -516,8 +1061,7 @@ The planet artwork uses another rotation. A pole direction and initial prime mer
 
 </details>
 
-[Pitch program](src/flight/dynamics.ts) · [Steering logic](src/flight/mission.ts) · [Camera basis](src/flight/universe.ts) · [Planet orientation](src/flight/rotation.ts)
-
+[Pitch program](src/flight/booster.ts) · [Steering logic](src/flight/mission.ts) · [Camera basis](src/flight/universe.ts) · [Planet orientation](src/flight/rotation.ts)
 
 ## Integration and prediction
 
@@ -527,37 +1071,42 @@ To see the whole ascent, leave **MODE** at **STBY** with automatic guidance and 
 | --- | --- |
 | ![A dashed amber ground track begins at the Florida launch site and runs northeast.](docs/guide/track.jpg) | ![The blue height curve levels near 195 km while the green speed curve keeps rising.](docs/guide/ascent-plot.jpg) |
 
-With the engine off, a single body supplies the acceleration $\mathbf g(\mathbf r)=-\mu\mathbf r/r^3$. The simulator uses **velocity Verlet**. Advance velocity by half a step, move the ship for a full step, then finish the velocity update with gravity evaluated at the new position.
+The solver uses a fourth-order Runge–Kutta step (**RK4**) in coordinate seconds. Its state includes position, the spatial derivative with respect to proper time and two accumulated delays. Write $\lambda=\alpha/\gamma$, $\mathbf a_{\rm geo}$ for the [geodesic term](#free-fall-and-commanded-thrust) and $\mathbf A_{\rm chart}$ for the transformed proper force per mass.
 
 $$
 \begin{aligned}
-\mathbf v_{1/2}&=\mathbf v_0+\tfrac12\Delta t\,\mathbf g(\mathbf r_0) \\
-\mathbf r_1&=\mathbf r_0+\Delta t\,\mathbf v_{1/2} \\
-\mathbf v_1&=\mathbf v_{1/2}+\tfrac12\Delta t\,\mathbf g(\mathbf r_1)
+\frac{d\mathbf x}{dt}&=\lambda\mathbf w \\
+\frac{d\mathbf w}{dt}&=\lambda(\mathbf a_{\rm geo}+\mathbf A_{\rm chart}) \\
+\frac{dD_g}{dt}&=1-\alpha \\
+\frac{dD_v}{dt}&=\alpha(1-1/\gamma).
 \end{aligned}
 $$
 
-During powered flight the integrator adds the same thrust-and-drag acceleration to both half steps of each slice. Gravity is recomputed at the new position. During a coast around another body, subtract that body's center first and add it back after the step.
+The booster computes one command, drag estimate and midpoint mass per short slice. All four stages reevaluate the local metric, velocity, transformed force and delays. Pure coasts use zero commanded force. In a flat region, coasting with fixed specific momentum has an exact constant-velocity solution.
 
 <details>
-<summary><strong>Derive the update and predict the effect of halving the step</strong></summary>
+<summary><strong>Construct the weighted step and check its order of accuracy</strong></summary>
 
-Assume smooth position-dependent gravity and a constant step. A Taylor expansion gives the displacement through second order. Write $\Delta\mathbf r=\mathbf r_1-\mathbf r_0$ and omit terms of order $\Delta t^3$ and higher.
+Collect the four quantities above in a state $Y$ and their derivatives in $f(Y)$. For a step of length $h$ the trials are
 
 $$
 \begin{aligned}
-\Delta\mathbf r&\approx\Delta t\,\mathbf v_0+\tfrac12\Delta t^2\mathbf g_0 \\
-&=\Delta t\left(\mathbf v_0+\tfrac12\Delta t\,\mathbf g_0\right).
+k_1&=f(Y) \\
+k_2&=f(Y+hk_1/2) \\
+k_3&=f(Y+hk_2/2) \\
+k_4&=f(Y+hk_3) \\
+K&=k_1+2k_2+2k_3+k_4 \\
+Y_{\rm new}&=Y+\tfrac h6 K.
 \end{aligned}
 $$
 
-The term in parentheses is the half-step velocity. For the velocity change, integrate gravity over the step using the trapezoidal rule.
+A useful check of the coefficients is the linear test equation $Y'=aY$. Substituting the four trials and writing $z=ah$ gives
 
 $$
-\mathbf v_1-\mathbf v_0\approx\frac{\Delta t}{2}(\mathbf g_0+\mathbf g_1).
+\frac{Y_{\rm new}}Y=1+z+\frac{z^2}2+\frac{z^3}6+\frac{z^4}{24}.
 $$
 
-Split the sum into two half updates. Each local error scales as $\Delta t^3$, and a fixed interval contains a number of steps proportional to $1/\Delta t$. In the convergent regime the global error scales as $\Delta t^2$. Halving the step should reduce it by about four. This argument applies to the smooth gravity-only experiment below. Stage separation, control changes and changing drag introduce other errors during ascent.
+This matches $e^z$ through degree four. It illustrates the order on a linear problem. For smooth gravity-only motion the fourth-order method accumulates errors proportional to $h^4$ over a fixed interval. Halving $h$ should eventually reduce the error by a factor of 16, before roundoff dominates. The [orbit experiment](#reading-an-orbit) checks the nonlinear case. Ascent controls, stage events and force sampling introduce their own errors.
 
 </details>
 
@@ -578,100 +1127,98 @@ $$
 
 All angles in this expression are in radians. The code returns degrees. The unarmed pad forecast gives approximately **28.7330° N, 80.4617° W** at 100 s. The first live sample at or after 100 s is about **28.7324° N, 80.4624° W**. Small differences are expected from the different time steps and sampling instants.
 
-[`coast` and the powered integrator](src/flight/dynamics.ts) · [`predict` and `subpoint`](src/flight/prediction.ts)
+[RK4 and clock integration](src/flight/spacetime.ts) · [`predict` and `subpoint`](src/flight/prediction.ts)
 
 ## Reading an orbit
 
-**GNC → ORB** answers a conditional question. If only the current central body's gravity acted from this instant onward, which curve would the ship follow? That instantaneous curve is called the **osculating orbit**. Use position and velocity relative to the same center.
+**GNC → ORB** asks what would happen if the current body alone continued to curve spacetime and the engine shut down now. The resulting instantaneous orbit is the **osculating orbit**. A bound solution reports periapsis, apoapsis and radial period. An escaping solution has no finite apoapsis or period.
 
-The two most informative quantities are specific orbital energy $\mathcal E$ and specific angular momentum $\mathbf H$. Here “specific” means per unit spacecraft mass.
+| Unarmed flight after automatic engine cutoff | Measured value |
+| --- | ---: |
+| Mission time at coast | 439.01 s |
+| Periapsis and apoapsis above the reference sphere | 195.09 and 215.19 km |
+| Eccentricity | 0.001529 |
+| Inclination to the equatorial plane | 49.568° |
+| Radial period | 5,307.23 s |
+| Azimuth gained beyond one turn | $1.27124\times10^{-8}$ rad |
 
-$$
-\begin{aligned}
-\mathcal E &= \tfrac12 v^2-\frac{\mu}{r} \\
-\mathbf H &= \mathbf r\times\mathbf v
-\end{aligned}
-$$
+The integrator and the orbit display solve the same physical problem by different routes. Integrate the live state for one radial period with successively smaller steps. Compare the result to the original position rotated by the predicted advance about the angular momentum axis.
 
-| Energy | Nonradial path and **ORB** readouts |
-| --- | --- |
-| Negative | An ellipse, including a circle. A closed orbit above the surface has two apsides and a period. |
-| Zero | A parabola at the escape limit. There is no finite apoapsis or period. |
-| Positive | A hyperbola. The display shows periapsis, **ESCAPE** and **UNBOUND**. |
+![The height above Earth varies between about 195 and 215 km. At 40, 80, 160 and 320 steps per radial period the position error falls from 1090 m to 52.06 m, 2.75 m and 0.156 m.](docs/maths/orbit.svg)
 
-A circular orbit requires $v_c^2/r=\mu/r^2$. Escape speed follows by setting $\mathcal E=0$. At 200 km above Earth's reference sphere the two speeds are **7.7885 km/s** and **11.0146 km/s**.
-
-$$
-v_c=\sqrt{\frac{\mu}{r}},\qquad v_{\rm esc}=\sqrt{\frac{2\mu}{r}}.
-$$
-
-For an ellipse with semimajor axis $a$, the period is $P=2\pi\sqrt{a^3/\mu}$. The reference parking orbit has a low point of **195.09 km**, a high point of **215.19 km**, eccentricity **0.001529** and period **5307.23 s**, or **01:28:27** on the [orbit screen](docs/guide/orbit.jpg).
-
-![A full orbit varies between about 195 and 215 km in height. The return error after one period drops from 16.82 to 4.21, 1.05 and 0.26 km as the step count doubles.](docs/maths/orbit.svg)
-
-The left plot uses 18,000 equal steps over one period. The right plot deliberately uses coarser steps to measure $\lVert\mathbf r(P)-\mathbf r(0)\rVert$. With 18,000 steps the return error is about **1.68 m**. This measures the numerical integration error against the same two-body model. Real-world prediction accuracy would also depend on the force model and initial state.
+At 640 and 1,280 steps the errors are about 9.26 mm and 0.564 mm. Their ratio of 16.4 agrees with the predicted convergence. The physical advance alone displaces the endpoint by about **8.35 cm** at this radius. Comparing to a perfectly closed ellipse would hide the numerical convergence.
 
 <details>
-<summary><strong>Derive the eccentricity vector, conic equation and apsides</strong></summary>
+<summary><strong>Recover the orbital elements from one state vector</strong></summary>
 
-Assume a central inverse-square force and nonzero angular momentum. Gravity points along $\mathbf r$, so $\dot{\mathbf H}=\mathbf r\times\mathbf g=0$. Consider the dimensionless vector
-
-$$
-\mathbf e=\frac{\mathbf v\times\mathbf H}{\mu}-\hat{\mathbf r}.
-$$
-
-It is constant under this force. To see why, expand $\mathbf g\times(\mathbf r\times\mathbf v)$ with the vector triple product.
-
-$$
-\frac{\mathbf g\times\mathbf H}{\mu}
-=\frac{\mathbf v}{r}-\frac{\mathbf r(\mathbf r\cdot\mathbf v)}{r^3}
-=\frac{d\hat{\mathbf r}}{dt}.
-$$
-
-The two derivatives in $\dot{\mathbf e}$ cancel. Let $e=\lVert\mathbf e\rVert$ and let $\nu$ be the angle from $\mathbf e$ to $\mathbf r$ in the orbital plane. Take the dot product with $\mathbf r$. The scalar triple product gives $\mathbf r\cdot(\mathbf v\times\mathbf H)=H^2$.
+Take $H=\lVert\mathbf x\times\mathbf w\rVert$ and $p_0=H^2/\mu$. The inclination is the angle from the positive $Z$ axis to the angular momentum vector. For trial $P$ the radial and radial-velocity equations yield
 
 $$
 \begin{aligned}
-er\cos\nu&=\frac{H^2}{\mu}-r \\
-p&=\frac{H^2}{\mu} \\
-r(\nu)&=\frac{p}{1+e\cos\nu}.
+X&=e\cos\chi=P/r-1 \\
+F_P&=1-4m/P-2m/r \\
+Y&=e\sin\chi=\frac{P w_r}{H\sqrt{F_P}} .
 \end{aligned}
 $$
 
-The smallest radius is $r_p=p/(1+e)$. For a bound orbit the largest is $r_a=p/(1-e)$. Subtract the body's radius from each to display heights. Inclination is $i=\arccos(H_z/H)$ relative to the ICRF equator. The orbit sampler uses the current radial direction as an angular origin for nearly circular orbits, where periapsis has no stable direction. It omits a radial trajectory with negligible angular momentum.
+Use $e^2=X^2+Y^2$ in the expression for $H^2$ from the [radial cubic](#turning-points-and-the-shape-of-a-flyby). The resulting scalar equation is
+
+$$
+\begin{aligned}
+J&=3+X^2+Y^2\\
+f(P)&=P^2/p_0-P+mJ=0.
+\end{aligned}
+$$
+
+Starting at $p_0$, the code applies Newton updates $P\gets P-f/f'$. The required derivatives are
+
+$$
+\begin{aligned}
+X'&=1/r \\
+(Y^2)'&=Y^2\left(\frac2P-\frac{4m}{P^2F_P}\right) \\
+J'&=2X/r+(Y^2)' \\
+f'&=2P/p_0-1+mJ' .
+\end{aligned}
+$$
+
+The fitted state must satisfy the residual tolerance and the exterior-orbit conditions. A radial trajectory with $H=0$ has no orbital plane. For a valid orbit, $\chi=\operatorname{atan2}(Y,X)$. The two radii are $P/(1+e)$ and, when $e<1$, $P/(1-e)$. Subtract the body's reference radius for the displayed heights.
 
 </details>
 
 <details>
-<summary><strong>Derive vis-viva and the period from the same invariants</strong></summary>
+<summary><strong>Derive precession and recover the familiar weak-field period</strong></summary>
 
-Square the eccentricity vector. Since $\mathbf v$ is perpendicular to $\mathbf H$, the squared cross product has magnitude $v^2H^2$. Expand the cross term with the same scalar triple product.
+For one radial oscillation $\chi$ advances by $2\pi$. Use $J=d\phi/d\chi$ from the geodesic. Integrate the coordinate time and azimuth separately.
 
 $$
 \begin{aligned}
-e^2 &= 1+\frac{v^2H^2}{\mu^2}-\frac{2H^2}{\mu r} \\
-&= 1+\frac{2\mathcal E H^2}{\mu^2}.
+T_r&=2\int_0^\pi\frac{E r^2 J}{FH}\,d\chi \\
+\Delta\phi&=\int_0^{2\pi}J\,d\chi-2\pi .
 \end{aligned}
 $$
 
-For an ellipse, $a=(r_p+r_a)/2=p/(1-e^2)$. Substitute $p=H^2/\mu$ to obtain $\mathcal E=-\mu/(2a)$. Equating this to the expression for specific energy gives the **vis-viva equation**.
+The display uses 96 Simpson panels for the half-period. For $m/P\ll1$, expand the inverse square root.
 
 $$
-v^2=\mu\left(\frac{2}{r}-\frac{1}{a}\right).
+\begin{aligned}
+J&\simeq 1+(3+e\cos\chi)m/P \\
+\Delta\phi&\simeq6\pi m/P .
+\end{aligned}
 $$
 
-The radius sweeps area at rate $H/2$ because the small triangle traced in a time $dt$ has area $\lVert\mathbf r\times\mathbf v\rVert dt/2$. The ellipse has area $\pi ab$ with $b=a\sqrt{1-e^2}$. Divide the area by the sweep rate.
+The cosine averages to zero. The leading term gives the observed advance in Earth orbit. In the Newtonian limit put $a=P/(1-e^2)$. An ellipse with semiaxes $a$ and $a\sqrt{1-e^2}$ has area $\pi a^2\sqrt{1-e^2}$. The swept area rate is $H/2$ with $H^2\simeq\mu P$. Dividing gives $T\simeq2\pi\sqrt{a^3/\mu}$.
+
+For a circular orbit the local speed follows from the [circular geodesic](#light-around-a-black-hole) and the static observer's clock.
 
 $$
-P=\frac{2\pi ab}{H}=2\pi\sqrt{\frac{a^3}{\mu}}.
+v_{\rm circ}=\frac{r\Omega_{\rm disk}}{\alpha}=\sqrt{\frac{\mu}{r-2m}}.
 $$
 
-One can recover the parking period directly from the screen. Add 6371 km to the average of the two apsis heights to get $a\approx6576.14$ km, then substitute Earth's $\mu_E$.
+At 200 km above the reference Earth this gives 7.7885 km/s. The automatic upper stage uses this local-speed threshold. A nonzero radial speed at cutoff leaves a small eccentricity.
 
 </details>
 
-[Orbital elements and curve sampling](src/flight/dynamics.ts) · [Numerical regression tests](tests/dynamics.test.mjs) · [Back to questions](#choose-a-question)
-
+[Invariant recovery, plotting and period](src/flight/geodesic.ts) · [State integration](src/flight/spacetime.ts) · [Orbit display](src/render/avionics.ts)
 
 ## Routes and clearance
 
@@ -743,245 +1290,234 @@ For distinct endpoints $F''=2\lVert\mathbf d\rVert^2>0$. Setting $F'=0$ gives th
 
 [Standard fixes](src/flight/universe.ts) · [`selectBody`, `earthObstructs` and `engage`](src/flight/mission.ts) · [Fly the Jupiter exercise](GUIDES.md#star-map)
 
+### Handoff between a track and an encounter
 
-## Field transfers
-
-The faster-than-light drive is a **fictional rule for moving along a selected track**. It makes a lunar transfer and a journey to Andromeda playable in one session. During cruise the stored inertial velocity and the field's transport velocity have separate meanings. **GNC → ATT → DRIFT** shows the velocity retained if the pilot cuts the field. **VEC** shows the field velocity during transit.
-
-### From alignment to motion
-
-During alignment the ship coasts. Charge rises at $0.55$ per flight second while the pointing error is below $5^\circ$ and falls at $0.35$ per second otherwise. It is clamped between zero and one. At perfect lock, empty to full takes about $1/0.55=1.82$ flight seconds. Falling below 99 km during alignment or losing clearance interrupts the attempt.
-
-During cruise let $s$ be field distance already flown, $D$ the current distance to the fix, $A$ and $B$ the leg's departure and approach length scales, and $u$ the throttle fraction. For pointing error $\epsilon$ in degrees, the steering factor is $g=1-0.93S(5,36,\epsilon)$. The advance over one step is
+A selected fix $\mathbf f$ determines a steering direction $\hat{\mathbf d}$. Let $\mathbf o=\mathbf f-\mathbf c$ be the offset from the target center, and let $D$ be the current distance to the fix. For a body with a modeled gravitational parameter, the [track constructor](src/flight/transit.ts) hands off to free fall before the nominal fix.
 
 $$
 \begin{aligned}
-v_{\rm field}&=k u g\min(s+A,D+B) \\
-\Delta s&=\min(D,v_{\rm field}\,\Delta t).
+s&=\min(2.6\lVert\mathbf o\rVert,0.65D) \\
+\mathbf x_i&=\mathbf o-s\hat{\mathbf d} \\
+r_p&=\min(\lVert\mathbf o\rVert,0.985\lVert\mathbf x_i\rVert).
 \end{aligned}
 $$
 
-The field first speeds up with distance flown, then slows down with distance remaining. A positive $A$ gets the ship moving from rest. A positive $B$ allows it to reach the fix in finite time. Automatic guidance follows the current line to the fix. Manual steering uses the cabin's forward direction. Errors above $38^\circ$ cut the field.
+Here $\mathbf x_i$ is the body-centered entry point. A periapsis at or beneath the surface is rejected. This construction explains the remaining **TO FIX** distance when the navigation display changes to the encounter plot. A fictional matching impulse sets the ship's four-velocity for the [computed encounter](#turning-points-and-the-shape-of-a-flyby). For a survey with no central mass, the track ends at the fix and station keeping lasts 8.8 s.
 
-![The Saturn leg plotted against distance and time. Speed rises and falls almost linearly with distance. On a logarithmic speed axis, the time history shows an exponential rise followed by an exponential decline.](docs/maths/transfer.svg)
+The standard plan chooses 1 g for the third transfer and warp for the other five. The **DRV** page can override the next leg. Both approaches use the same clearance and alignment checks. Aim within $5^\circ$ to increase the charge at 0.55 per pilot second. Outside that cone the charge falls at 0.35 per pilot second. From empty, a steady lock takes about 1.82 s. A deviation beyond $38^\circ$ during transfer cuts the drive.
 
-### Where the rate constant comes from
+## Alcubierre warp
 
-At the start of a leg the simulator records a length $L$ and a nominal full-route time $T$. Put $H=(L+A+B)/2$. The rate constant has units of inverse seconds.
+On the Saturn transfer, open **DRV** and **REL → LIGHT** together. In the image below the shift is about **347 c**, the bridge has zero velocity relative to the local normal observer and the forward null point sits **216.8 m** ahead. Both clocks advance at equal rates for the duration of this leg. The previously accumulated difference remains.
+
+![Warp flight toward Saturn. The left graph shows the bubble and forward null point. The center reports speed, expansion and wall energy. The right screen follows the track to Saturn.](docs/guide/warp.jpg)
+
+The game prescribes a moving geometry based on [Alcubierre's 1994 metric](https://arxiv.org/abs/gr-qc/0009013). With bubble center $\mathbf X(t)$, coordinate velocity $\mathbf V=d\mathbf X/dt$ and radius from the center $\rho=\lVert\mathbf x-\mathbf X\rVert$,
 
 $$
-k=\frac{1}{T}\ln\left(\frac{H^2}{AB}\right)
+ds^2=-c^2dt^2+\lVert d\mathbf x-\mathbf V f(\rho)\,dt\rVert^2 .
 $$
 
-On the Saturn leg $L\approx1.562766\times10^9$ km, $A=12{,}500$ km, $B=520{,}000$ km and $T=22$ s. The result is $k\approx0.834489$ s⁻¹. The ship passes light speed after roughly **4.05 s** of cruise and peaks near **2169 c** in the sampled run.
+The lapse is one and each spatial slice is flat. The normal observers move with coordinate velocity $\mathbf V f$. The bridge follows $\mathbf x=\mathbf X(t)$ where $f(0)=1$. Substitute $d\mathbf x=\mathbf Vdt$ and the spatial term vanishes. This gives $ds^2=-c^2dt^2$ and $d\tau=dt$ even when $V>c$. The Lorentz factor always uses the local velocity relative to those observers.
+
+**Physical limitation.** The game specifies $\mathbf X(t)$ and the shape of the wall. The equations imply a negative energy density in parts of that wall. The simulation displays the required density. It supplies no matter source, construction mechanism or causal control of the front from the bridge. This is a fictional drive with a calculable geometry. See [Alcubierre and Lobo on warp-drive constraints](https://arxiv.org/abs/2103.05610).
+
+### The shape, expansion and wall energy
+
+The bubble radius parameter is $R=0.25$ km and the inverse wall thickness is $\sigma=22/R=88$ km⁻¹. With $A=\cosh(\sigma R)$, the shape is
+
+$$
+f(\rho)=\frac{A^2}{A^2+\sinh^2(\sigma\rho)}.
+$$
+
+Take the positive $x$ axis along the motion. The expansion of the normal observers is $\Theta=V f'(\rho)x/\rho$ with $x$ measured from the center. The leading wall contracts, the trailing wall expands and the center is locally at rest. **FRONT EXPANSION** samples $V f'(R)$. **WALL ENERGY** samples the density at the equator of the wall, where the transverse gradient is strongest at that radius.
 
 <details>
-<summary><strong>Integrate the two speed branches and solve for k</strong></summary>
+<summary><strong>Recover the normalized shape and its derivative</strong></summary>
 
-Consider the ideal continuous straight track at full throttle with a perfect lock. Assume the ship starts at $s=0$, stays on the line so that $D=L-s$, and travels all the way to the fix. For the standard legs the switch point lies inside the interval.
-
-$$
-\frac{ds}{dt}=k\min(s+A,L-s+B).
-$$
-
-Equate the two arguments to find $s_*=(L+B-A)/2$. At this point $s_*+A=L-s_*+B=H$. Integrating $dt=ds/v$ over each part gives
+Alcubierre's normalized profile uses a difference of hyperbolic tangents. For $a=\sigma R$ and $z=\sigma\rho$,
 
 $$
-\begin{aligned}
-kT_1&=\int_0^{s_*}\frac{ds}{s+A}=\ln\frac{H}{A} \\
-kT_2&=\int_{s_*}^{L}\frac{ds}{L-s+B}=\ln\frac{H}{B}.
-\end{aligned}
+f=\frac{\tanh(z+a)-\tanh(z-a)}{2\tanh a}.
 $$
 
-Use $T=T_1+T_2$ and combine the two logarithms. Rearranging gives the rate above. On the first branch $s+A=Ae^{kt}$, so a straight line against distance appears as exponential growth against time. The second branch has exponential decay. At a fixed nonzero throttle $u$, the ideal travel time scales by $1/u$.
-
-</details>
-
-### Why APPROACH can be shorter than the leg time
-
-The transfer hands the ship to a flyby or a survey before it reaches the fix. For a body with fix offset $D_f$, the handoff range is the larger of the configured arrival range and $2.6D_f$. On the Saturn leg this is **904,800 km from the fix**. At the start of cruise, the continuous ETA is **20.7921 s** and the stepped simulator enters the pass after **20.8167 s**. The whole leg also includes alignment and the pass itself.
-
-<details>
-<summary><strong>Derive the live ETA on either side of the speed peak</strong></summary>
-
-Assume steady throttle, perfect pointing and a straight remaining path. Define $a=s+A$, $b=D+B$, and let $W=\max(0,D-D_{\rm handoff})$ be the length still to fly before the next phase. For an additional distance $x$, the two speed factors become $a+x$ and $b-x$. Their crossing inside the remaining interval is
+Use the identity for the difference of hyperbolic tangents. Its numerator is $\sinh(2a)$. Its denominator is the product $\cosh(z+a)\cosh(z-a)$, which equals $\cosh^2 a+\sinh^2 z$. After division by $2\tanh a$ the numerator reduces to $\cosh^2a$. Differentiate the rational form to get
 
 $$
-z=\operatorname{clamp}\left(\frac{b-a}{2},0,W\right).
+f'=-2\sigma\sinh z\cosh z\left(\frac f A\right)^2 .
 $$
 
-Integrate to $z$ on the rising branch and from $z$ to $W$ on the falling branch.
-
-$$
-\begin{aligned}
-I_1&=\ln(1+z/a) \\
-I_2&=\ln\frac{b-z}{b-W} \\
-t_{\rm ETA}&=\frac{I_1+I_2}{ku}.
-\end{aligned}
-$$
-
-After the speed peak, $z=0$ and the first term disappears. If handoff comes before the peak, $z=W$ and the second term disappears. The implementation uses `Math.log1p` for the first term so a very small ratio can retain precision. Zero throttle gives no finite ETA.
-
-The code sets $k$ when alignment starts. The vehicle coasts during alignment, so its range can change before field engagement. Discrete steps, manual pointing and future throttle changes also affect observed arrival times.
-
-</details>
-
-[`beginLeg`, `transfer` and `timeToApproach`](src/flight/mission.ts) · [Leg constants](src/flight/universe.ts) · [Transfer instruments](docs/guide/transfer.jpg)
-
-## Hyperbolic flybys
-
-The Moon, Saturn and Ross 248 use local two-body passes on the standard route. The drive supplies a new entry velocity and the simulator holds the body center fixed. During the encounter the ship follows a Kepler hyperbola with eccentricity $e=3.8$. The same solver handles other Solar System targets with a gravitational parameter. Ross 248 uses an assumed mass of 0.13 solar masses.
-
-![Saturn and the flown hyperbolic arc at the same scale in the encounter plane. The closest point is 348,000 km from the center. Equally timed markers spread farther apart near periapsis.](docs/maths/flyby.svg)
-
-The solver takes the desired center offset and caps it at 98.5% of the entry range to keep periapsis inside the entry radius. The table gives the default route's measurements rounded for display.
-
-| Body | Radius / height at PE (km) | Speed at PE (km/s) |
-| --- | ---: | ---: |
-| Moon | 6,600 / 4,862.6 | 1.8883 |
-| Saturn | 348,000 / 287,732 | 22.8762 |
-| Ross 248 | 650,000 / 538,700 | 356.9369 |
-
-### Recovering the Saturn speed
-
-For a hyperbola, use the positive length $a_h=r_p/(e-1)$. The **signed** semimajor axis in the vis-viva convention is $-a_h$. This explains the plus sign in the formula from the opening screenshot.
-
-$$
-\begin{aligned}
-v^2 &= \mu\left(\frac{2}{r}+\frac{1}{a_h}\right) \\
-v_p &= \sqrt{\frac{\mu(1+e)}{r_p}} .
-\end{aligned}
-$$
-
-<details>
-<summary><strong>Derive both velocities directly from energy and periapsis</strong></summary>
-
-For a central force, $p=H^2/\mu$ and $r_p=p/(1+e)$. At periapsis the radial velocity vanishes, so $H=r_pv_p$. Substituting gives
-
-$$
-r_p^2 v_p^2=\mu r_p(1+e).
-$$
-
-Cancel one $r_p$ to obtain the periapsis speed. Evaluate the specific energy there.
-
-$$
-\begin{aligned}
-\mathcal E&=\tfrac12 v_p^2-\frac{\mu}{r_p} \\
-&=\frac{\mu(e-1)}{2r_p}=\frac{\mu}{2a_h}>0.
-\end{aligned}
-$$
-
-At any other point $\tfrac12v^2-\mu/r$ equals the same energy. Solve for $v^2$ and substitute $1/a_h=(e-1)/r_p$. For Saturn $a_h\approx124285.71$ km. At the pictured range of 349,887 km, this gives **22.85044 km/s**.
-
-</details>
-
-### Finding the ship at a specified time
-
-A geometric curve alone cannot tell the renderer when the ship passes a given point. The implementation solves for a parameter $H_a$ called the **hyperbolic anomaly**. With $n=\sqrt{\mu/a_h^3}$ and time measured from entry, the mean anomaly grows at a constant rate.
-
-$$
-\begin{aligned}
-M(t)&=M_0+nt \\
-e\sinh H_a-H_a&=M(t)
-\end{aligned}
-$$
-
-In the encounter plane let $x$ point toward periapsis and $y$ point along the velocity there. The center of the body is the origin. Once $H_a$ is known,
-
-$$
-\begin{aligned}
-x&=a_h(e-\cosh H_a) \\
-y&=a_h\sqrt{e^2-1}\sinh H_a \\
-r&=a_h(e\cosh H_a-1).
-\end{aligned}
-$$
-
-<details>
-<summary><strong>Derive hyperbolic Kepler time from swept area</strong></summary>
-
-Square $x$ and $y$ and use $\cosh^2 H_a-\sinh^2 H_a=1$ to recover the positive radius above. Write $b_h=a_h\sqrt{e^2-1}$. The angular momentum per unit mass is the signed area rate multiplied by two.
-
-$$
-\begin{aligned}
-H&=x\dot y-y\dot x \\
-&=a_h b_h(e\cosh H_a-1)\dot H_a.
-\end{aligned}
-$$
-
-From $H^2=\mu r_p(1+e)$ and $r_p=a_h(e-1)$ we obtain $H/(a_h b_h)=\sqrt{\mu/a_h^3}=n$. Therefore
-
-$$
-(e\cosh H_a-1)\,dH_a=n\,dt.
-$$
-
-Integrating from the entry point gives $e\sinh H_a-H_a=M_0+nt$. The incoming branch has negative anomaly, so the entry radius $r_0$ selects
-
-$$
-H_{a,0}=-\operatorname{acosh}\left(\frac{r_0/a_h+1}{e}\right).
-$$
-
-Evaluate the left side of the time equation there to obtain $M_0$. Periapsis occurs at $H_a=0$, so its time from entry is $-M_0/n$. The code ends the outgoing segment at radius $1.65r_p$. It divides the resulting physical duration by 12.5 s to get the pass multiplier at base rate 1×.
+Inside a very fast bubble $f$ can round to 1. For a ray near the center the code evaluates $1-f$ as $g/(1+g)$ with $g=(\sinh z/A)^2$. The expansion has units of s⁻¹ when speed is in km/s and $f'$ is per km.
 
 </details>
 
 <details>
-<summary><strong>Derive the Newton update, velocity and orientation in 3D</strong></summary>
+<summary><strong>Use the gravitational constraint to derive the negative energy density</strong></summary>
 
-At a given time define $F(H_a)=e\sinh H_a-H_a-M$. The tangent line at the current estimate intersects zero at $H_a-F/F'$. Since $e>1$, the derivative $e\cosh H_a-1$ is always positive.
+Use coordinates $x^0=ct$. The spatial metric is Euclidean and the shift vector is $(-Vf/c,0,0)$. With $f_i=\partial_i f$, the extrinsic curvature in one common sign convention is the symmetric shift gradient.
+
+$$
+K_{ij}=-\frac{V}{2c}
+\begin{pmatrix}
+2f_x&f_y&f_z\\
+f_y&0&0\\
+f_z&0&0
+\end{pmatrix}.
+$$
+
+The scalar curvature of the spatial slice is zero. The Hamiltonian constraint for the energy density $\epsilon$ measured by the normal observers then gives
 
 $$
 \begin{aligned}
-F'(H_a)&=e\cosh H_a-1 \\
-H_{a,j+1}&=H_{a,j}-\frac{F(H_{a,j})}{F'(H_{a,j})}.
+\frac{16\pi G}{c^4}\epsilon
+&=(\operatorname{tr}K)^2-K_{ij}K^{ij} \\
+&=-\frac{V^2}{2c^2}(f_y^2+f_z^2).
 \end{aligned}
 $$
 
-The solver starts at $\operatorname{asinh}(M/e)$, takes at most seven updates and stops early when the correction magnitude is below $10^{-13}$. Differentiate the time equation and the two coordinates.
+At $x=0$, $\rho=R$, the transverse gradient squared is $[f'(R)]^2$. Thus
 
 $$
-\begin{aligned}
-\dot H_a&=\frac{n}{e\cosh H_a-1} \\
-\dot x&=-a_h\sinh H_a\,\dot H_a \\
-\dot y&=a_h\sqrt{e^2-1}\cosh H_a\,\dot H_a .
-\end{aligned}
+\epsilon_{\rm eq}=-\frac{c^2}{32\pi G}\,[V f'(R)]^2 .
 $$
 
-Finally let $\mathbf u$ be the unit vector from the body center to the entry point. Project the requested offset perpendicular to $\mathbf u$ and normalize it to get $\mathbf w$. A fallback perpendicular handles nearly parallel inputs. Let $X=x_0/r_0$ and $Y=y_0/r_0$ at entry. The encounter basis is
-
-$$
-\begin{aligned}
-\mathbf P &= X\mathbf u-Y\mathbf w \\
-\mathbf Q &= Y\mathbf u+X\mathbf w.
-\end{aligned}
-$$
-
-Because $X^2+Y^2=1$, $x_0\mathbf P+y_0\mathbf Q=r_0\mathbf u$. The first computed point matches the incoming position. At later times the offset is $x\mathbf P+y\mathbf Q$ and velocity is $\dot x\mathbf P+\dot y\mathbf Q$. Energy and angular momentum are conserved **within the local pass**. The field changes the velocity at handoff.
+Use $c=299{,}792{,}458$ m/s and $G=6.67430\times10^{-11}$ m³ kg⁻¹ s⁻² here. $V f'$ is already in s⁻¹. The result is in J/m³. It is a **local density**. Doubling the prescribed shift quadruples its magnitude. Integrating only this sample would give no meaningful total engine energy.
 
 </details>
 
-[`Encounter` and gravitational parameters](src/flight/encounter.ts) · [Phase transitions](src/flight/mission.ts) · [Pass conservation checks](tests/dynamics.test.mjs)
+## Light in the bubble
 
+For steady forward motion use the comoving axial coordinate $\xi=x-X(t)$. Light has $ds^2=0$. Along the axis, solving for its two possible velocities relative to the center gives
+
+$$
+\frac{d\xi}{dt}=\pm c-V(1-f).
+$$
+
+When $V>c$ even the forward sign reaches zero somewhere in the wall. A forward signal from the center cannot overtake this point in a steady superluminal bubble. The drive page marks its instantaneous location in amber. At $V\le c$ there is no finite root.
+
+![The shape falls from one to zero in the bubble wall. At a shift of four c the speed of an outgoing light ray relative to the ship vanishes 243.76 meters ahead.](docs/maths/bubble.svg)
+
+<details>
+<summary><strong>Solve for the forward null point without subtracting nearly equal numbers</strong></summary>
+
+Let $\beta_w=V/c$. For a forward ray, $1-f=1/\beta_w$. Substituting the shape and clearing the denominator gives
+
+$$
+(\beta_w-1)\sinh^2(\sigma\rho)=A^2 .
+$$
+
+Take the positive root for the forward direction.
+
+$$
+\rho_+=\frac1\sigma\operatorname{asinh}
+\left(\frac{A}{\sqrt{\beta_w-1}}\right).
+$$
+
+At four times light speed this gives $0.24376$ km. The location changes during acceleration. It is an instantaneous zero of an axial ray velocity. Finding a global event horizon would require the entire future history of the bubble.
+
+</details>
+
+The window uses a ray table computed in the instantaneous **steady** geometry. At twice light speed, directions farther than $120^\circ$ from forward in the external sky cannot send light to the bridge in that geometry. A ray exactly perpendicular to the drive axis remains transverse and unshifted. Compare [Clark, Hiscock and Larson's bridge-view calculation](https://arxiv.org/abs/gr-qc/9907019).
+
+![A two-c shift maps directions at the bridge to a restricted band of outside sky. The received frequency ratio ranges from three at the front to zero at the rear.](docs/maths/warp-sky.svg)
+
+<details>
+<summary><strong>Derive the backward ray equations and the receiver frequency</strong></summary>
+
+Because the bubble is axisymmetric for fixed velocity, a ray and the axis define a plane. Use dimensionless comoving lengths $x,y$ in units of $1/\sigma$, time $s=\sigma ct$ and $B=\beta_w(1-f)$. The metric becomes proportional to $-ds^2+(dx+B\,ds)^2+dy^2$, where $s$ here is the dimensionless time coordinate. The future null branch of the inverse metric gives the Hamiltonian
+
+$$
+\mathcal H=\lVert\mathbf p\rVert-Bp_x .
+$$
+
+Write $\mathbf n=-\mathbf p/\lVert\mathbf p\rVert$ for the direction back to the source. Hamilton's equations in future time give $d\mathbf x/ds=-\mathbf n-B\hat{\mathbf x}$ and $d\mathbf p/ds=p_x\nabla B$. For backward tracing use the increasing parameter $d\zeta=-(1+B)\,ds$. This keeps spatial steps bounded even at huge shifts.
+
+$$
+\begin{aligned}
+dx/d\zeta&=(n_x+B)/(1+B)\\
+dy/d\zeta&=n_y/(1+B).
+\end{aligned}
+$$
+
+Let $q=\operatorname{atanh} n_y$ for this ray calculation only. Then $n_x=\pm1/\cosh q$, $n_y=\tanh q$. Differentiating the normalized momentum projects the force perpendicular to $\mathbf n$. With $r=\sqrt{x^2+y^2}$ the result is
+
+$$
+\frac{dq}{d\zeta}=\frac{B'(r)(n_yx-n_xy)}{r(1+B)}.
+$$
+
+For a frozen bubble $\mathcal H$ is conserved. At the bridge $B=0$, so $\mathcal H$ is proportional to the received frequency. Far outside the wall $B=\beta_w$. The frequency ratio from a source at rest in the exterior becomes
+
+$$
+D_w=1+\beta_w n_{x,\rm out}.
+$$
+
+Positive received frequency requires $n_{x,\rm out}>-1/\beta_w$. At $\beta_w=2$, the limiting angle is $\arccos(-1/2)=120^\circ$. The rear axial ray is a special case. It ceases to connect to an exterior source at and above light speed.
+
+</details>
+
+The [null-ray solver](src/flight/warpLight.ts) tabulates 385 angular samples at 229 speeds uniformly spaced in $\ln(1+\beta_w)$. Each entry stores a source angle, a log frequency ratio and an inverse projection angle in three 16-bit channels. The inverse uses a rescaled inverse hyperbolic sine to retain resolution where visible sources crowd near the side. The [shader](src/render/shaders/observer.glsl) interpolates the entries for diffuse sky and for individual stars. The star tracker and the glow around a body share the same inverse map. Frequencies, exposure and table resolution are finite. This frozen approximation omits the evolution of the wall during a photon's transit.
+
+## The warp flight plan
+
+The metric permits a prescribed center trajectory. The game chooses one with gentle endpoints, a rapid middle and a finite arrival time. In the Saturn leg the center covers **1,561,861,061 km** in **22 s** at full demand. Its peak coordinate speed is about **2,148.57 c** after **12.092 s**. At no time is that shift passed to a local Lorentz boost.
+
+![Distance and shift speed against coordinate seconds on the Saturn transfer. The shift vanishes at the endpoints and peaks slightly after halfway in time.](docs/maths/transfer.svg)
+
+Let $L$ be the distance to injection and $A,B$ the positive departure and arrival scales in the flight plan, each capped at $L$. For elapsed drive time $s$ out of $T$, set $u=s/T$. The dimensionless progress polynomial $p$ and total logarithmic span $W$ are
+
+$$
+\begin{aligned}
+p(u)&=10u^3-15u^4+6u^5 \\
+W&=\ln\frac{(A+L)(B+L)}{AB}.
+\end{aligned}
+$$
+
+Given $\Delta=\exp(Wp)-1$, the exact track distance is
+
+$$
+x=\frac{A(L+B)\Delta}{L+A+B+A\Delta}.
+$$
+
+The drive clock runs at $ds/dt=k$, where $k$ equals throttle multiplied by $1-0.93S(5,36,\epsilon)$ for pointing error $\epsilon$ in degrees. At fixed $k>0$ the displayed approach time is $(T-s)/k$. With zero throttle or manual deflection, there is no finite prediction displayed. Manual steering displaces the bubble along the nose direction. Recoupling constructs a new track from the current position.
+
+<details>
+<summary><strong>Derive the distance and its analytic velocity, including the endpoint conditions</strong></summary>
+
+Map $x\in[0,L]$ to a dimensionless logarithmic coordinate by setting
+
+$$
+w(x)=\ln\frac{(x+A)(L+B)}{A(L-x+B)} .
+$$
+
+Then $w(0)=0$, $w(L)=W$. Set $w(x)=Wp(u)$ and clear the denominator after exponentiation. Collecting the $x$ terms yields the explicit distance law above. Use `expm1` at departure. The identity $1-p(u)=p(1-u)$ gives the remaining distance directly by swapping $A,B$ and using $1-u$. This preserves the short remaining distance near a very distant target.
+
+For a polynomial with zero slope and curvature at both ends, choose $p'(u)=C u^2(1-u)^2$. Its integral on $[0,1]$ is $C/30$. Normalization gives $C=30$ and integration gives the quintic. Differentiating the distance coordinate yields
+
+$$
+\begin{aligned}
+\frac{dw}{dx}&=\frac1{x+A}+\frac1{L-x+B} \\
+Q&=(x+A)(L-x+B) \\
+V&=\frac{Wk\,p'(u)\,Q}{T(L+A+B)}.
+\end{aligned}
+$$
+
+At either endpoint $p'=p''=0$. For constant command both speed and coordinate acceleration vanish there. A pilot command change, emergency cutoff or new trajectory can interrupt this smooth schedule.
+
+</details>
+
+[Warp geometry and progress law](src/flight/transit.ts) · [Flight plan scales](src/flight/universe.ts) · [Steering and stops](src/flight/mission.ts)
 
 ## Leaving the Local Group
 
 ### Andromeda and the outbound course
 
-A survey of a galaxy stays under field control. The game interpolates from the survey entry $\mathbf p_0$ to its fix $\mathbf p_1$ over 8.8 flight seconds. This also applies to selected stars without a local gravitational parameter. Let $u$ be elapsed survey time divided by 8.8 s and clipped to $[0,1]$.
-
-$$
-\begin{aligned}
-w(u)&=1-(1-u)^{1.65} \\
-\mathbf p(u)&=(1-w)\mathbf p_0+w\mathbf p_1.
-\end{aligned}
-$$
-
-Since $w'(u)=1.65(1-u)^{0.65}$, the interpolation slows toward the end. The displayed speed is the distance between consecutive samples divided by the step time. The survey supplies a designed approach to a large object. It makes no estimate of the mass distribution inside a galaxy.
+The warp leg ends at the Andromeda fix, 177,000 ly from its modeled center. For 8.8 s the ship stays there with $\mathbf v=0$ in the flat chart and $d\tau=dt$. The game does not assign a point mass to a whole galaxy. After the survey the ship aligns for the final outbound leg.
 
 ### One ship, two distance readings
 
 The last leg heads from the Andromeda survey fix toward the catalog direction of KKH98 as seen from that fix. The game's **5 Mly** limit is a sphere centered at the midpoint $\mathbf G$ of the Milky Way and Andromeda centers. It is a mission convention. Membership of the actual Local Group has no sharp spherical boundary.
 
-![A central section of the exit sphere shows the outbound route. The last two flight samples fall 110.5 light-years inside and 99.8 light-years outside the limit.](docs/maths/exit.svg)
+![The line from Andromeda toward KKH98 meets the Local Group limit. The radial gap closes smoothly from 87.4 light-years to zero in the final 0.3 seconds.](docs/maths/exit.svg)
 
 Compute the two readouts with different origins. The world coordinate origin is Earth.
 
@@ -993,10 +1529,10 @@ d_{\rm Earth}&=\lVert\mathbf r_{\rm ship}\rVert .
 \end{aligned}
 $$
 
-The simulation completes on the first field step with $d_{\rm group}\ge5$ Mly. In the default run this sample is **5,000,099.8 ly from the midpoint** and **6,242,971.4 ly from Earth**. The latter rounds to **6.243 Mly** on **NAV**.
+The standard flight ends **5,000,000 ly from the midpoint** and **6,242,869.4 ly from Earth**. The latter rounds to **6.243 Mly** on **NAV**. Notice how the curve flattens on the right. With 0.2 s left the gap to the sphere is 26.10 ly. With 0.1 s left it is only 3.29 ly, roughly one eighth as large. The quintic schedule has a cubic leading term in the time remaining. At the last instant both shift speed and acceleration reach zero.
 
 <details>
-<summary><strong>Find the outbound intersection and explain the extra 100 light-years</strong></summary>
+<summary><strong>Find the outbound intersection and schedule the stop</strong></summary>
 
 Let $\mathbf s$ be the Andromeda fix, $\mathbf n$ the unit vector from there toward KKH98, $\mathbf q=\mathbf s-\mathbf G$ and $R=5$ Mly. Express all lengths in the same units. The ray is $\mathbf s+\ell\mathbf n$ with $\ell\ge0$. At the boundary,
 
@@ -1016,15 +1552,27 @@ $$
 \ell_*=-b+\sqrt{b^2+R^2-\lVert\mathbf q\rVert^2}.
 $$
 
-Here $\lVert\mathbf q\rVert\approx1.288546$ Mly and $b\approx1.242783$ Mly. The ray crosses after about **3.745620 Mly**. The planned fix is another 100 ly along the ray. The simulation tests the actual radius after each discrete step and stops as soon as the threshold is met. The extra distance is along a slightly oblique ray, so an extra 100 ly of travel gives just under 100 ly of radial increase.
+Here $\lVert\mathbf q\rVert\approx1.289069$ Mly and $b\approx1.243402$ Mly. The ray crosses after about **3.745020 Mly**. When the ship is close to the surface and moving outward, the two terms in the root above can almost cancel. Factor the radial gap and multiply by the conjugate for $b>0$. Use the original root for $b\le 0$.
+
+$$
+\begin{aligned}
+q &= \lVert\mathbf q\rVert \\
+D &= (R-q)(R+q) \\
+\ell_* &= \frac{D}{\sqrt{b^2+D}+b}.
+\end{aligned}
+$$
+
+The flight computer uses $\ell_*$ as the transfer length. The warp schedule finishes at $t=T$ and a 1 g transfer budgets enough distance to brake all the way to rest. The same rule applies when the selected galaxy lies beyond the mission sphere. On the standard route, the last two 120 Hz samples are **0.001919 ly** and **0 ly** inside the limit.
+
+With manual warp steering, the instantaneous direction can change on every pilot step. The computer calculates the remaining distance along that direction. If the planned step crosses the sphere, it bisects the monotonically increasing distance law within the step and advances the clocks only up to the intersection. This is a mission cutoff. A smooth stop needs the guided braking profile.
 
 </details>
 
 | Flight result | Boundary readout |
 | --- | --- |
-| ![Transfer drive safe with the speed gauge at zero, peak field speed 40.86 trillion c and peak load 4.01 g.](docs/guide/summary.jpg) | ![The navigation display reports mission complete with the ship at the 5 Mly limit and 6.243 Mly from Earth.](docs/guide/exit.jpg) |
+| ![Transfer drive safe with the speed gauge at zero, peak shift 18.37 trillion c and peak load 4.01 g.](docs/guide/summary.jpg) | ![The navigation display reports mission complete with the ship at the 5 Mly limit and 6.243 Mly from Earth.](docs/guide/exit.jpg) |
 
-[Outbound geometry](src/flight/universe.ts) · [Final step and survey motion](src/flight/mission.ts) · [Full Local Group chart](docs/guide/boundary.jpg)
+[Outbound geometry](src/flight/universe.ts) · [Final step and survey motion](src/flight/mission.ts) · [Cockpit at the boundary](docs/guide/boundary.jpg)
 
 ## From space to pixels
 
@@ -1034,7 +1582,7 @@ The window and the star map use the same celestial positions. The window shows *
 
 ### The cockpit window
 
-Subtract the observer position from an object position. Apply the inverse [camera rotation](#steering-toward-a-fix) to obtain local coordinates $(X,Y,Z)$. A point in front of the camera has depth $d=-Z>0$. For viewport width $W$, height $H$, vertical field of view $\theta$ and vertical optical center $y_0$,
+Subtract the observer position from an object position. Transform the resulting direction by the appropriate [local boost](#aberration-and-doppler-shift) or [warp ray map](#light-in-the-bubble). Apply the inverse [camera rotation](#steering-toward-a-fix) to obtain local coordinates $(X,Y,Z)$. A point in front of the camera has depth $d=-Z>0$. For viewport width $W$, height $H$, vertical field of view $\theta$ and vertical optical center $y_0$,
 
 $$
 \begin{aligned}
@@ -1044,7 +1592,7 @@ y_{\rm px}&=y_0-f_{\rm px}\frac{Y}{d}.
 \end{aligned}
 $$
 
-Screen coordinates grow downward, giving the minus sign. The cockpit moves the optical center above the middle of the screen to keep the view clear of the instruments. In a 1440 × 900 viewport with the field effect off, $\tan(\theta/2)=0.63$ and the focal length is about **714.3 CSS pixels**.
+Screen coordinates grow downward, giving the minus sign. The cockpit moves the optical center above the middle of the screen to keep the view clear of the instruments. In a 1440 × 900 viewport away from the black hole with the warp effect off, $\tan(\theta/2)=0.63$ and the focal length is about **714.3 CSS pixels**. The camera widens deliberately near Sagittarius A* to keep the whole shadow in view. At eight Schwarzschild radii the tangent of the half-angle is multiplied by 1.65. This lens choice is separate from gravitational bending.
 
 <details>
 <summary><strong>Derive perspective and estimate Saturn's size in the window</strong></summary>
@@ -1061,7 +1609,7 @@ r_{\rm px}&=f_{\rm px}\tan\alpha \\
 \end{aligned}
 $$
 
-At the opening screenshot's range, $2\arcsin(60268/349887)\approx19.84^\circ$. A centered spherical globe would have image radius $f_{\rm px}\tan\alpha\approx124.9$ px. The actual artwork flattens Saturn's polar radius by a factor of 0.902 and adds rings from 1.22 to 2.32 equatorial radii.
+At the opening screenshot's range, $2\arcsin(60268/348060)\approx19.94^\circ$. A centered spherical globe would have image radius $f_{\rm px}\tan\alpha\approx125.6$ px. The actual artwork flattens Saturn's polar radius by a factor of 0.902 and adds rings from 1.22 to 2.32 equatorial radii.
 
 </details>
 
@@ -1084,7 +1632,7 @@ There is no division by depth. The map can rotate to reveal points that overlap 
 
 At roughly $5.9\times10^{19}$ km from Earth, adjacent representable 64-bit floating-point values around that **scalar magnitude** are already 8192 km apart. A single 32-bit value at the same magnitude would have a spacing of about $4.4\times10^{12}$ km. The exact spacing of each stored coordinate depends on its own size.
 
-The simulator keeps world coordinates in JavaScript numbers. For a globe, it first subtracts the observer, then places the globe center 300 rendering units away along the resulting unit direction. It scales the globe radius to $300R/D$. This preserves the ratio $R/D$ used for angular size. Galaxy disks use a similar scale at 1700 units. Stellar point data use their own parsec or megaparsec coordinates and subtract an observer in the matching units.
+The simulator keeps world coordinates in JavaScript numbers. During a gravitational encounter it retains a separate body-centered offset and evolves that small vector directly. The transfer planner also evaluates position from the nearer endpoint to reduce cancellation. For a globe, it first subtracts the observer, then places the globe center 300 rendering units away along the resulting unit direction. It scales the globe radius to $300R/D$. This preserves the ratio $R/D$ used for angular size. Galaxy disks use a similar scale at 1700 units. Stellar point data use their own parsec or megaparsec coordinates and subtract an observer in the matching units.
 
 <details>
 <summary><strong>Derive the floating-point spacing and the limit of recentering</strong></summary>
@@ -1103,7 +1651,6 @@ Subtracting the observer before reducing precision keeps more useful local detai
 </details>
 
 [Observer-relative globe and star layers](src/render/space.ts) · [Catalog shader](src/render/shaders/catalog.vert.glsl)
-
 
 ## The horizon and shadows
 
@@ -1255,53 +1802,60 @@ At $(0.5,0.5)$ the point is the average of the four corners. The mesh then assig
 
 ### Turning pressure into sound
 
-Sound comes from oscillators and filtered noise. Let $u_{\rm flow}=\operatorname{clamp}(q_{\rm kPa}/32,0,1)$ and $w=S(0.18,6,v/c)$. The airflow band-pass filter targets a frequency in hertz of
+Sound comes from oscillators and filtered noise. Let $u_{\rm flow}=\operatorname{clamp}(q_{\rm kPa}/32,0,1)$ and $w=S(0.18,6,V/c)$, where $V$ is the warp shift and zero outside warp. The airflow band-pass filter targets a frequency in hertz of
 
 $$
 f_{\rm air}=494+1042u_{\rm flow}+621w .
 $$
 
-On the pad, $f_{\rm air}=494$ Hz. Near Max Q, airflow saturates and $v/c$ is tiny, so the target is **1536 Hz**. The audio engine eases toward that value. A mechanical click combines two short filtered noise bursts with exponential decay. The audible field sounds and the streaks in the window are effects driven by simulation state.
+On the pad, $f_{\rm air}=494$ Hz. Near Max Q, airflow saturates and $w$ is zero, so the target is **1536 Hz**. The audio engine eases toward that value. A mechanical click combines two short filtered noise bursts with exponential decay. The warp sound is a cockpit cue synthesized from the drive state.
 
-[Hardware motion](src/render/hardware.ts) · [Control mapping](src/ui/controls.ts) · [Cockpit mesh](src/render/cockpit.ts) · [Tank pressure](src/flight/dynamics.ts) · [Audio synthesis](src/flight/audio.ts)
-
+[Hardware motion](src/render/hardware.ts) · [Control mapping](src/ui/controls.ts) · [Cockpit mesh](src/render/cockpit.ts) · [Tank pressure](src/flight/booster.ts) · [Audio synthesis](src/flight/audio.ts)
 
 ## Flight experiments
 
-These exercises use the cockpit controls. Start a fresh mission for each one. Use [the illustrated pilot's guide](GUIDES.md) to locate a station or follow the [three launch steps](GUIDES.md#quick-start).
+Start a fresh mission for each experiment. Use the [illustrated pilot's guide](GUIDES.md) to find the controls or follow the [quick start](GUIDES.md#quick-start).
 
-| Try this and predict the outcome | Check the result |
+| Try this from the cockpit | Check the result |
 | --- | --- |
-| On the pad, tap **ECI VEL** on **ATT**. How fast does the launch site travel around Earth's axis? | About 408 m/s. Return to **SPEED** and read 0 m/s. |
-| Launch at full throttle in **AUTO**. Watch **ENG** and later **SYS**. Will actual thrust stay at 100%? | Expect a first reduction near 32.17 kPa and a later reduction as mass falls. |
+| On the pad, press **VEL** beside **ATT**. | **LOCAL VEL** gives about 408 m/s. Switch back to **SPEED** to see zero relative to the air. |
+| Launch at full throttle in **AUTO**. Watch **ENG** and later **SYS**. | Expect a first reduction near 32.17 kPa and a later reduction as mass falls. |
 | Leave **MODE** at **STBY** and wait for **Coast**. Open **ORB**. Estimate the period from the mean of the two apsis heights plus Earth's radius. | About 88.45 mission minutes. Compare with **01:28:27**. |
-| [Select Jupiter](GUIDES.md#star-map) before launch and arm the drive. Will a height of 100 km suffice for departure? | **OCCULTED** persists until orbital motion clears the ray. |
-| During an aligned transfer, reduce throttle toward 50%. What happens to **APPROACH** for the same remaining path? | The ideal remaining time doubles at half throttle. The live value also changes while you move the control. |
-| At Saturn, read **RANGE** on **ATT** and **ALTITUDE** on **NAV**. What should the difference be before and after periapsis? | About 60,268 km on both sides. Each screen rounds its value. |
-| Finish the last leg and compare **NAV** with **MAP**. Which distance is measured from the middle of the Local Group? | The dashed 5 Mly limit uses the midpoint. **FROM EARTH** reads about 6.243 Mly. |
+| [Select Jupiter](GUIDES.md#star-map) before launch and arm the drive. | **OCCULTED** persists past 100 km until orbital motion clears the ray. |
+| During an aligned warp transfer, reduce throttle toward 50%. | The predicted remaining time doubles at half throttle for the same progress. The live value also changes while you move the control. |
+| At Saturn, read **RANGE** on **ATT** and **ALTITUDE** on **NAV**. | Their difference is about 60,268 km on either side of periapsis. |
+| On the 1 g leg open **REL → LIGHT** at turnover. | The forward ratio approaches 12.59. The rear ratio is its reciprocal. Switch to **CLOCKS** and compare the Lorentz factor with the reciprocal clock rate. |
+| Repeat with **RTE → Ross 248 → LOAD** and **DRV → WARP** before arming. | The warp chart gives equal clock increments. Local speed at the center is zero even during the fastest shift. |
+| At Sagittarius A*, compare **LAPSE** to **dτ/dt**. | Divide the first by **LORENTZ** to recover the second. The gravity delay continues growing after periapsis. |
+| Finish the last leg and compare **NAV** with **MAP**. | The dashed 5 Mly limit uses the midpoint. **FROM EARTH** reads about 6.243 Mly. |
 
 ## Reproduce the figures
 
-Use Node.js 22.18 or newer in the repository root. Install the locked dependencies with `npm ci` on a fresh checkout. Then run the following commands.
+Use Node.js 22.18 or newer in the repository root. Install the locked dependencies with `npm ci` on a fresh checkout. The checks run locally.
 
 ```sh
-node scripts/maths.mjs --check
 npm test
+node scripts/maths.mjs --check
+node scripts/warp.mjs --check
 ```
 
-The [figure script](scripts/maths.mjs) runs the actual flight model without a browser. It flies a parking orbit, a Jupiter diversion and the five-leg mission with neutral inputs and automatic timing. It prints measurements, checks several independent calculations and compares the ten SVGs against the committed files. Run `node scripts/maths.mjs` without `--check` to regenerate them after a deliberate model change.
+The [figure script](scripts/maths.mjs) runs the flight model without a browser. It flies a parking orbit, a Jupiter diversion and the six-leg mission with neutral inputs and automatic timing. It prints measurements, checks independent calculations and compares all 16 SVG files. The [ray table script](scripts/warp.mjs) reproduces the binary lookup used by the WebGL shaders. Run either script without `--check` to regenerate its files after a deliberate model change.
 
-The timing table below uses elapsed flight seconds since the start of the five-second countdown at 1×, with no pauses. **MET** begins at liftoff and follows the phase-dependent clock. A value shown in the cockpit may differ slightly because the instruments refresh less often than the simulation steps.
+The [relativity tests](tests/relativity.test.mjs) exercise boosts, local clocks, conservation laws, relativistic precession, null rays and both drive profiles. The measurements below use elapsed pilot seconds since the start of the five-second countdown at 1× with no pauses. MET and ship time start at liftoff. The cockpit refreshes less often than the solver, so your first visible sample may be slightly later.
 
-| Event | At 1× | MET |
-| --- | ---: | ---: |
-| Align at 100 km | 35.32 s | 00:02:50 |
-| Moon pass begins | 53.15 s | 00:03:08 |
-| Saturn pass begins | 90.83 s | 04:25:03 |
-| Ross 248 pass begins | 137.13 s | 23:24:45 |
-| Andromeda survey begins | 188.14 s | 25:40:42 |
-| Local Group cleared | 218.74 s | 25:41:13 |
+| Event | At 1× | MET then ship time |
+| --- | ---: | --- |
+| Align at 100 km | 35.32 s | 00:02:50<br>00:02:50 |
+| Moon pass begins | 55.39 s | 00:03:10<br>00:03:10 |
+| Saturn pass begins | 94.26 s | 04:25:17<br>04:25:17 |
+| 1 g acceleration begins | 112.23 s | 23:29:36<br>23:29:36 |
+| Ross 248 pass begins | 142.23 s | 12y 044d 02:00:23<br>4y 332d 07:28:06 |
+| Sagittarius A* pass begins | 183.03 s | 12y 044d 04:17:50<br>4y 332d 09:45:33 |
+| Andromeda survey begins | 246.10 s | 12y 044d 05:48:21<br>4y 332d 11:07:07 |
+| Local Group cleared | 276.70 s | 12y 044d 05:48:51<br>4y 332d 11:07:38 |
 
-**Figure sources.** The SVGs in [docs/maths](docs/maths) are original diagrams and plots generated from this project's geometry, equations and simulated samples. Figures 1 and 8 are geometric constructions. Figure 9 includes a schematic cross-section. Figure 10 compares mathematical response functions. The other plots use flight or coast data. The cockpit images are existing in-game captures from [the pilot's guide](GUIDES.md). [Data provenance](docs/DATA.md) and [art credits](docs/ART.md) describe the underlying catalogs, imagery and licenses.
+**Clock audit.** The last state has 382,513,731.806 s of mission time and 154,955,258.153 s aboard. The 227,558,473.653 s difference before rounding comes from 243.479 s of gravity delay and 227,558,230.174 s of motion delay in the chosen charts.
+
+**Figure sources.** The [SVG diagrams](docs/maths) are original drawings generated from the project's geometry, equations and simulated samples. The cockpit images are captures from the game. [Data provenance](docs/DATA.md) and [art credits](docs/ART.md) describe the catalogs, imagery and licenses.
 
 [Back to the Saturn example](#the-saturn-example) · [Choose a question](#choose-a-question) · [Project overview](README.md)

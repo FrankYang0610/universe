@@ -1,9 +1,8 @@
-import { earthGM, gravityOf } from './encounter.ts'
 import { Vector3 } from 'three'
-import { CABIN_KM, clamp, DEG, earth, EARTH_R, forward, LAUNCH_HDG, NORTH_POLE, PAD, RAD, smooth } from './universe.ts'
+import { CABIN_KM, clamp, DEG, EARTH_R, forward, LAUNCH_HDG, NORTH_POLE, RAD, smooth, C } from './universe.ts'
+import { EARTH_GM, G0, OMEGA, relativeVelocity, Worldline } from './spacetime.ts'
 
-// Geocentric inertial state in km and km/s. Aerodynamics and engines use SI units at the force boundary.
-export const MU = earthGM, OMEGA = 7.292115e-5, G0 = 9.80665
+// Rocket and atmospheric forces in SI. Guidance estimates radial acceleration in km/s².
 export const DRY = 15500, TANK = 109000, BOOST = 411000, CASING = 28000, INITIAL = DRY + TANK + BOOST + CASING
 const spin = NORTH_POLE.clone().multiplyScalar(OMEGA)
 const densityProfile = [[0,1.225],[5,.7361],[10,.4135],[15,.1948],[20,.08891],[25,.04008],[30,.01841],[40,.003996],[50,.001027],[60,.0003097],[70,.00008283],[80,.00001846],[90,.000003416],[100,.00000056],[120,.000000022],[150,2.08e-9],[200,2.54e-10],[300,1.92e-11],[500,5.21e-13],[800,1.17e-14]]
@@ -19,54 +18,26 @@ export function density(altitude:number) {
   return 0
 }
 
-// Both vectors must be relative to the same central body. Inclination is referred to the ICRF equator, and both apsides are heights above the body's reference radius.
-export function orbit(position:Vector3, velocity:Vector3, body=earth) {
-  const mu=gravityOf(body)
-  const r=position.length(), h=new Vector3().crossVectors(position,velocity)
-  const energy=.5*velocity.lengthSq()-mu/r
-  const eVector=new Vector3().crossVectors(velocity,h).divideScalar(mu).addScaledVector(position,-1/r)
-  const eccentricity=eVector.length(), p=h.lengthSq()/mu
-  const periapsis=p/(1+eccentricity)-body.radius, apoapsis=energy>=0?Infinity:p/(1-eccentricity)-body.radius
-  const inclination=Math.acos(clamp(h.z/Math.max(1.e-16,h.length()),-1,1))*DEG
-  const period=energy<0?Math.PI*2*Math.sqrt((-mu/(2*energy))**3/mu):Infinity
-  return { periapsis, apoapsis, inclination, eccentricity, energy, h, eVector, period, p }
-}
-
-export function ballisticPath(position:Vector3, velocity:Vector3, count=144, body=earth) {
-  const {h,eVector,p,eccentricity}=orbit(position,velocity,body)
-  if(h.lengthSq()<1e-12)return []
-  const i=eccentricity<1.e-8?position.clone().normalize():eVector.normalize()
-  const j=new Vector3().crossVectors(h.normalize(),i)
-  const start=Math.atan2(position.dot(j),position.dot(i))
-  const points:Vector3[]=[]
-  for(let n=0;n<=count;n++) {
-    const a=start+Math.PI*2*n/count, r=p/(1+eccentricity*Math.cos(a))
-    if(r<=body.radius||r>position.length()*20)break
-    points.push(i.clone().multiplyScalar(r*Math.cos(a)).addScaledVector(j,r*Math.sin(a)))
-  }
-  return points
-}
-
-export function gravitationalAcceleration(p:Vector3,mu=MU) {
-  const r=p.length()
-  return p.clone().multiplyScalar(-mu/(r*r*r))
-}
-
-export function coast(r:Vector3,v:Vector3,dt:number,mu=MU) {
-  // Velocity Verlet is time reversible, with bounded energy error on a bound orbit.
-  v.addScaledVector(gravitationalAcceleration(r,mu),dt*.5)
-  r.addScaledVector(v,dt)
-  v.addScaledVector(gravitationalAcceleration(r,mu),dt*.5)
-}
-
 export class Booster {
-  r=PAD.clone()
-  v=new Vector3().crossVectors(spin,PAD)
-  normal=PAD.clone().normalize()
+  motion:Worldline
+  normal:Vector3
   horizontal=forward(LAUNCH_HDG,0)
-  axis=new Vector3().crossVectors(this.normal,this.horizontal).normalize()
-  demand=this.normal.clone()
-  thrustAxis=this.normal.clone()
+  axis:Vector3
+  demand:Vector3
+  thrustAxis:Vector3
+  constructor(motion:Worldline) {
+    this.motion=motion
+    this.normal=motion.x.clone().normalize()
+    this.axis=this.normal.clone().cross(this.horizontal).normalize()
+    this.demand=this.normal.clone()
+    this.thrustAxis=this.normal.clone()
+  }
+  clone() {
+    const copy=Object.assign(new Booster(this.motion),this)
+    copy.motion=this.motion.clone()
+    for(const key of ['normal','horizontal','axis','demand','thrustAxis'] as const)copy[key]=this[key].clone()
+    return copy
+  }
   mainFuel=TANK
   firstFuel=BOOST
   attached=true
@@ -86,10 +57,13 @@ export class Booster {
   stageTime=-1
   targetAltitude=195
   get mass(){return DRY + this.mainFuel + (this.attached ? CASING + this.firstFuel:0)}
-  get altitude(){return this.r.length()-EARTH_R-CABIN_KM}
+  get altitude(){return this.motion.x.length()-EARTH_R-CABIN_KM}
   get propellant(){return (this.mainFuel+this.firstFuel)/(TANK+BOOST)}
   get pitch(){return Math.asin(clamp(this.thrustAxis.dot(this.normal),-1,1))*DEG}
-  get apoapsis(){return orbit(this.r,this.v).apoapsis}
+  get airVelocity(){
+    const {velocity,lapse}=this.motion.local
+    return relativeVelocity(velocity,spin.clone().cross(this.motion.x).divideScalar(lapse))
+  }
 
   // The regulated tank and vent are a simplified engineering model. Pressure is kPa, flow is kg/s and the valve latches for three seconds.
   regulate(dt:number) {
@@ -115,9 +89,9 @@ export class Booster {
     // Pitch from local horizontal. The service module keeps the cabin view near the local horizon.
     const t=this.age
     if(this.attached)return 90-3*smooth(6,16,t)-39*smooth(12,99,t)-37*smooth(62,165,t)
-    const h=this.altitude, vr=this.v.dot(this.normal)
-    const tangential=this.v.clone().addScaledVector(this.normal,-vr).length()
-    const gravity=MU/this.r.lengthSq()-tangential*tangential/this.r.length()
+    const h=this.altitude, {x,w}=this.motion, {rate}=this.motion.local
+    const vr=w.dot(this.normal)*rate, transverse=w.clone().cross(this.normal).length()
+    const gravity=rate**2*(EARTH_GM/x.lengthSq()*(1+3*(transverse/C)**2)-transverse**2/x.length())
     const available=1200/this.mass
     // Cubic terminal guidance targets zero vertical rate at the selected circularization height.
     const remaining=Math.max(32,245-(t-this.stageTime))
@@ -126,11 +100,13 @@ export class Booster {
   }
 
   update(dt:number, command:number, coupled:boolean, pitchOffset:number, yawOffset:number) {
-    this.age+=dt
-    this.normal.copy(this.r).normalize()
+    const {x,local}=this.motion
+    const proper=dt*local.rate
+    this.age+=proper
+    this.normal.copy(x).normalize()
     this.horizontal.crossVectors(this.axis,this.normal).normalize()
     const alt=this.altitude, rho=density(alt)
-    const relative=this.v.clone().sub(new Vector3().crossVectors(spin,this.r))
+    const relative=this.airVelocity
     const speed=relative.length()*1000
     this.pressure=.0005*rho*speed*speed
     const mach=speed/Math.max(292,340-4*Math.min(alt,12))
@@ -143,30 +119,26 @@ export class Booster {
     const qLimit=coupled ? 1-.46*smooth(27,39,this.pressure):1
     let demand=this.lit && !this.cutoff ? Math.min(command, qLimit, 4*G0*this.mass/(exhaust*maxFlow)):0
     if(!liftOff && this.age-this.stageTime<2.5)demand=0
-    if(!liftOff && coupled && this.v.length()>=Math.sqrt(MU/this.r.length()) && this.altitude>130) {
+    if(!liftOff && coupled && local.velocity.length()>=Math.sqrt(EARTH_GM/(x.length()-2*EARTH_GM/C**2)) && this.altitude>130) {
       this.cutoff=true
       demand=0
     }
-    this.throttle+=(demand-this.throttle)*(1-Math.exp(-dt*6.5))
+    this.throttle+=(demand-this.throttle)*(1-Math.exp(-proper*6.5))
     const fuel=liftOff?this.firstFuel:this.mainFuel
-    const burned=Math.min(fuel,this.throttle*maxFlow*dt)
+    const burned=Math.min(fuel,this.throttle*maxFlow*proper)
     const mass=this.mass-burned*.5
-    this.thrustN=burned*exhaust/dt
+    this.thrustN=burned*exhaust/proper
     if(liftOff)this.firstFuel-=burned
     else this.mainFuel-=burned
     const pitch=clamp(this.pitchProgram()+pitchOffset,-85,103)*RAD
     this.demand.copy(this.horizontal).applyAxisAngle(this.normal,-yawOffset*RAD).multiplyScalar(Math.cos(pitch)).addScaledVector(this.normal,Math.sin(pitch))
-    this.thrustAxis.lerp(this.demand,1-Math.exp(-dt*1.64)).normalize()
+    this.thrustAxis.lerp(this.demand,1-Math.exp(-proper*1.64)).normalize()
     const force=this.thrustAxis.clone().multiplyScalar(this.thrustN).addScaledVector(relative.normalize(),-this.pressure*1000*dragArea)
     this.load=force.length()/mass/G0
-    const thrust=force.divideScalar(mass*1000)
-    const half=dt*.5
-    const a=gravitationalAcceleration(this.r).add(thrust)
-    this.acceleration=a.dot(this.normal)*1000
-    this.v.addScaledVector(a,half)
-    this.r.addScaledVector(this.v,dt)
-    this.v.addScaledVector(gravitationalAcceleration(this.r).add(thrust),half)
-    this.climb=this.v.dot(this.normal)*1000
-    this.speed=this.v.clone().sub(new Vector3().crossVectors(spin,this.r)).length()
+    const before=this.motion.coordinateVelocity
+    this.motion.advance(dt,force.divideScalar(mass*1000))
+    this.acceleration=this.motion.coordinateVelocity.sub(before).dot(this.normal)*1000/dt
+    this.climb=this.motion.coordinateVelocity.dot(x.clone().normalize())*1000
+    this.speed=this.airVelocity.length()
   }
 }

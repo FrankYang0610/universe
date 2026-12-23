@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
-<title id="title">The exit test runs once per field step</title><desc id="desc">Left, the outbound aim line and the 5 million light-year mission sphere in their common plane. Right, the last sampled position inside the boundary and the first one outside, on a scale of hundreds of light-years.</desc>
+<title id="title">Braking to rest on the Local Group boundary</title><desc id="desc">The final ray from the Andromeda survey point intersects the sphere at 5 million light-years from its center. The last 0.3 seconds of the warp profile bring the distance to the boundary and the shift speed to zero.</desc>
 <rect width="960" height="480" fill="#0a1522" rx="14"/>
-<text x="30" y="44" text-anchor="start" fill="#f1f6fb" font-size="26" font-weight="700">The exit test runs once per field step</text>
-<text x="930" y="42" text-anchor="end" fill="#79cfff" font-size="17" font-weight="700">FIG. 07</text>
+<text x="30" y="44" text-anchor="start" fill="#f1f6fb" font-size="26" font-weight="700">Braking to rest on the Local Group boundary</text>
+<text x="930" y="42" text-anchor="end" fill="#79cfff" font-size="17" font-weight="700">FIG. 13</text>
 <path d="M30 66 L930 66" stroke="#2b4156" stroke-width="1.5" fill="none"/>
 <circle cx="221" cy="268" r="159" fill="#10263a" stroke="#79cfff" stroke-width="2"/>
 <path d="M62 268 L380 268" stroke="#2b4156" stroke-width="1.2" stroke-dasharray="5 5" fill="none"/>
@@ -18,16 +18,22 @@
 <text x="409.6" y="221.2" text-anchor="middle" fill="#ffc477" font-size="17" font-weight="700">Crossing</text>
 <text x="221" y="456" text-anchor="middle" fill="#b2c7da" font-size="17" font-weight="400">Central slice of the mission sphere</text>
 <path d="M473 88 L473 450" stroke="#2b4156" stroke-width="1.5" fill="none"/>
-<text x="502" y="112" text-anchor="start" fill="#f1f6fb" font-size="20" font-weight="700">Final step at the boundary</text>
-<path d="M714 188 L714 341" stroke="#ffc477" stroke-width="2" stroke-dasharray="6 5" fill="none"/>
-<text x="714" y="170" text-anchor="middle" fill="#ffc477" font-size="19" font-weight="700">5,000,000 ly</text>
-<path d="M538.4 269 L872.6 269" stroke="#72e6be" stroke-width="3" fill="none"/>
-<circle cx="538.4" cy="269" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
-<circle cx="872.6" cy="269" r="6" fill="#ffc477" stroke="#0a1522" stroke-width="2"/>
-<text x="518.4" y="227" text-anchor="start" fill="#72e6be" font-size="19" font-weight="700">Inside</text>
-<text x="895.6" y="227" text-anchor="end" fill="#ffc477" font-size="19" font-weight="700">Cleared</text>
-<text x="518.4" y="310" text-anchor="start" fill="#72e6be" font-size="20" font-weight="700">−110.5 ly</text>
-<text x="895.6" y="310" text-anchor="end" fill="#ffc477" font-size="20" font-weight="700">+99.8 ly</text>
-<text x="714" y="384" text-anchor="middle" fill="#b2c7da" font-size="18" font-weight="400">Radius minus mission limit</text>
-<text x="714" y="421" text-anchor="middle" fill="#f1f6fb" font-size="17" font-weight="400">The ship stops at the first sample outside.</text>
+<text x="502" y="109" text-anchor="start" fill="#f1f6fb" font-size="19" font-weight="700">Distance to the sphere  /  ly</text>
+<path d="M552 360 L900 360" stroke="#2b4156" stroke-width="1" fill="none"/><text x="538" y="366" text-anchor="end" fill="#b2c7da" font-size="17" font-weight="400">0</text>
+<path d="M552 302.5 L900 302.5" stroke="#2b4156" stroke-width="1" fill="none"/><text x="538" y="308.5" text-anchor="end" fill="#b2c7da" font-size="17" font-weight="400">25</text>
+<path d="M552 245 L900 245" stroke="#2b4156" stroke-width="1" fill="none"/><text x="538" y="251" text-anchor="end" fill="#b2c7da" font-size="17" font-weight="400">50</text>
+<path d="M552 187.5 L900 187.5" stroke="#2b4156" stroke-width="1" fill="none"/><text x="538" y="193.5" text-anchor="end" fill="#b2c7da" font-size="17" font-weight="400">75</text>
+<path d="M552 130 L900 130" stroke="#2b4156" stroke-width="1" fill="none"/><text x="538" y="136" text-anchor="end" fill="#b2c7da" font-size="17" font-weight="400">100</text>
+<path d="M552 130 L552 360" stroke="#2b4156" stroke-width="1" fill="none"/><text x="552" y="388" text-anchor="middle" fill="#b2c7da" font-size="17" font-weight="400">17.7</text>
+<path d="M668 130 L668 360" stroke="#2b4156" stroke-width="1" fill="none"/><text x="668" y="388" text-anchor="middle" fill="#b2c7da" font-size="17" font-weight="400">17.8</text>
+<path d="M784 130 L784 360" stroke="#2b4156" stroke-width="1" fill="none"/><text x="784" y="388" text-anchor="middle" fill="#b2c7da" font-size="17" font-weight="400">17.9</text>
+<path d="M900 130 L900 360" stroke="#2b4156" stroke-width="1" fill="none"/><text x="900" y="388" text-anchor="middle" fill="#b2c7da" font-size="17" font-weight="400">18</text>
+<path d="M552 159.1 L555.6 165.2 L559.3 171.3 L562.9 177.2 L566.5 183 L570.1 188.6 L573.8 194.2 L577.4 199.6 L581 204.9 L584.6 210.1 L588.3 215.2 L591.9 220.1 L595.5 225 L599.1 229.7 L602.7 234.3 L606.4 238.8 L610 243.2 L613.6 247.5 L617.2 251.7 L620.9 255.8 L624.5 259.8 L628.1 263.7 L631.8 267.4 L635.4 271.1 L639 274.7 L642.6 278.2 L646.3 281.6 L649.9 284.9 L653.5 288.1 L657.1 291.2 L660.8 294.2 L664.4 297.1 L668 300 L671.6 302.7 L675.2 305.4 L678.9 308 L682.5 310.5 L686.1 312.9 L689.7 315.2 L693.4 317.5 L697 319.7 L700.6 321.8 L704.3 323.8 L707.9 325.8 L711.5 327.7 L715.1 329.5 L718.8 331.3 L722.4 333 L726 334.6 L729.6 336.1 L733.3 337.6 L736.9 339 L740.5 340.4 L744.1 341.7 L747.7 342.9 L751.4 344.1 L755 345.3 L758.6 346.3 L762.2 347.3 L765.9 348.3 L769.5 349.2 L773.1 350.1 L776.8 350.9 L780.4 351.7 L784 352.4 L787.6 353.1 L791.3 353.8 L794.9 354.4 L798.5 354.9 L802.1 355.4 L805.8 355.9 L809.4 356.4 L813 356.8 L816.6 357.2 L820.2 357.5 L823.9 357.9 L827.5 358.1 L831.1 358.4 L834.7 358.6 L838.4 358.9 L842 359.1 L845.6 359.2 L849.3 359.4 L852.9 359.5 L856.5 359.6 L860.1 359.7 L863.8 359.8 L867.4 359.8 L871 359.9 L874.6 359.9 L878.3 359.9 L881.9 360 L885.5 360 L889.1 360 L892.7 360 L896.4 360 L900 360" stroke="#72e6be" stroke-width="3.5" fill="none"/>
+<circle cx="668" cy="300" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<text x="686" y="291" text-anchor="start" fill="#72e6be" font-size="18" font-weight="700">26.1 ly</text>
+<circle cx="900" cy="360" r="6" fill="#ffc477" stroke="#0a1522" stroke-width="2"/>
+<path d="M900 348 L900 311" stroke="#ffc477" stroke-width="1.6" fill="none"/>
+<text x="900" y="299" text-anchor="end" fill="#ffc477" font-size="18" font-weight="700">V = 0</text>
+<text x="726" y="422" text-anchor="middle" fill="#b2c7da" font-size="18" font-weight="400">Time since engagement  /  s</text>
+<text x="726" y="456" text-anchor="middle" fill="#f1f6fb" font-size="17" font-weight="400">Shift and acceleration both reach zero.</text>
 </svg>

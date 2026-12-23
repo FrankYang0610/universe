@@ -1,3 +1,4 @@
+varying vec3 shiftColor;
 uniform vec3 lightDir, bodyCenter, polarAxis;
 uniform float worldRadius;
 uniform sampler2D noiseMap;
@@ -17,5 +18,5 @@ void main() {
   if (r > 2.27) opacity *= .12;
   vec3 light = mix(vec3(.467,.405,.355),vec3(1.04,.985,.87),brightness);
   vec3 c = light * (1. - .83 * shadow) * (.86 + .2 * abs(dot(polarAxis, lightDir)));
-  gl_FragColor = vec4(c, opacity);
+  gl_FragColor = vec4(c*shiftColor, opacity);
 }

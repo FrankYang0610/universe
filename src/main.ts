@@ -3,7 +3,7 @@ import '@fontsource/ibm-plex-mono/latin-500.css'
 import { Mission, STEP } from './flight/mission.ts'
 import { Console, type Action } from './flight/console.ts'
 import { Sound } from './flight/audio.ts'
-import { elapsed } from './flight/universe.ts'
+import { clockStamp, elapsed, magnitude } from './flight/universe.ts'
 import { loadAssets } from './render/assets.ts'
 import { World } from './render/world.ts'
 import { Avionics } from './render/avionics.ts'
@@ -38,7 +38,7 @@ async function start() {
   const manual=el<HTMLDialogElement>('manual'),reset=el<HTMLDialogElement>('reset'),map=new Atlas(panel,art)
   const dialogs=[manual,reset,map.dialog]
   const modal=()=>dialogs.some(d=>d.open)
-  let paused=false,rate=0,last=0,debt=0,nextTick=0
+  let shipTime=false,paused=false,rate=0,last=0,debt=0,nextTick=0
   const rates=[1,2,5,10]
   const blocked=()=>paused||modal()||document.hidden
   const controls=new Controls(panel,world,hardware,blocked)
@@ -53,16 +53,25 @@ async function start() {
     control.classList.toggle('selected',enabled);control.setAttribute('aria-label',label);control.title=label
   }
   function readout(node:HTMLElement,text:string){if(node.textContent!==text)node.textContent=text}
+  el('clocks').onclick=()=>{
+    if(flight.onPad)return
+    shipTime=!shipTime
+    audio.unlock();audio.mechanical('down')
+    updateBar()
+  }
   function updateBar() {
     const phase=el('phase'),clock=el('clock')
     readout(phase,paused?'Paused':flight.title)
     const warning=String(paused||flight.phase==='lost'||flight.phase==='countdown')
     if(phase.dataset.warn!==warning)phase.dataset.warn=warning
-    readout(clock,flight.onPad?'T−'+elapsed(Math.ceil(flight.countdown)):'T+'+elapsed(flight.met))
+    readout(clock,flight.onPad?'T−'+elapsed(Math.ceil(flight.countdown)):(shipTime?'τ+':'T+')+clockStamp(shipTime?flight.motion.clocks.proper:flight.met))
+    if(el('clocks').getAttribute('aria-pressed')!==String(shipTime))el('clocks').setAttribute('aria-pressed',String(shipTime))
+    const tip=flight.onPad?'Countdown':(shipTime?'Ship proper time':'Mission coordinate time')+' · Tap to switch'
+    if(el('clocks').title!==tip)el('clocks').title=tip
     const factor=flight.clockRate*rates[rate]
     const multiplier=el('rate')
-    readout(multiplier.querySelector('span')!,Number(factor.toFixed(factor<10?1:0))+'×')
-    const description='Change simulation rate · '+rates[rate]+'×'+(flight.phase==='pass'&&flight.encounter?' with flyby acceleration':flight.burnRate>1?' with ascent acceleration':flight.clockRate>1?' with parking orbit acceleration':'')
+    readout(multiplier.querySelector('span')!,(factor<10000?Number(factor.toFixed(factor<10?1:0)):magnitude(factor,1))+'×')
+    const description='Change simulation rate · '+rates[rate]+'×'+(flight.torch&&flight.autoTime?' with sublight acceleration':flight.phase==='pass'&&flight.encounter&&flight.autoTime?' with flyby acceleration':flight.burnRate>1?' with ascent acceleration':flight.clockRate>1?' with parking orbit acceleration':'')
     if(multiplier.title!==description)multiplier.title=description
     sync('pause',paused,paused?'Resume flight':'Pause flight')
     sync('audio',audio.muted,audio.muted?'Enable audio':'Mute audio')
@@ -105,7 +114,7 @@ async function start() {
   el('restart').onclick=()=>{
     reset.close();panel.reset();world.resetView();world.power=0;controls.reset()
     flight.autoTime=accelerate.checked
-    paused=false;rate=0;debt=0
+    paused=false;shipTime=false;rate=0;debt=0
     instruments.update(world.time,true);updateBar()
   }
   if(!document.fullscreenEnabled)el('full').hidden=true

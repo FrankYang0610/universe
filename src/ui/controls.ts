@@ -39,7 +39,7 @@ export class Controls {
       const bottom=key.page!==undefined
       const cap=this.key(key.id,key.help,key.x,key.y,bottom?46:34,bottom?36:39,()=>this.push(key.id))
       cap.setAttribute('aria-label',panelNames[key.display]+' · '+key.label+' · '+key.help)
-      if(bottom&&key.label!=='MAP')this.changes.push(()=>cap.setAttribute('aria-pressed',String(key.page===p.pages[key.display])))
+      if((bottom||key.label==='LOG')&&key.label!=='MAP')this.changes.push(()=>cap.setAttribute('aria-pressed',String((key.label==='LOG'?5:key.page)===p.pages[key.display])))
     }
     guarded.forEach(([x,y],i)=>{
       const name=i?'Ignition':'Abort'
@@ -116,7 +116,7 @@ export class Controls {
 
   private knob(id:Knob,x:number,y:number,r:number) {
     const p=this.panel,trim=id!=='bus'&&id!=='mode'
-    const title=id==='mode'?'FTL selector':id==='bus'?'Power bus':id[0].toUpperCase()+id.slice(1)+' trim'
+    const title=id==='mode'?'Drive selector':id==='bus'?'Power bus':id[0].toUpperCase()+id.slice(1)+' trim'
     const name=title+' · Drag up or down, scroll or tap either side'
     const b=this.key(id,name,x,y,r*2+17,r*2+26,e=>{
       if(!e){p.dial(id,0,true);return}
@@ -168,16 +168,34 @@ export class Controls {
         this.changes.push(()=>{b.hidden=!when()||!p.powered})
       })
     }
-    line(0,['0l0','0l2','0l1','0r0'],()=>!f.ended)
+    line(0,['0l0','0l2','0l1','0r0'],()=>!f.ended&&p.pages[0]!==3&&!f.navigating)
+    line(0,['0b3','0l2','0l1','0r0'],()=>f.navigating&&p.pages[0]!==3,'burn-')
+    const custom=(display:number,id:string,hint:string,i:number,action:()=>void,shown:()=>boolean,pressed?:()=>boolean)=>{
+      const b=screen(display,id,hint,(i+.5)/4,291,.25,42,()=>{action();p.clickTone('down')})
+      this.changes.push(()=>{
+        b.hidden=!p.powered||!shown()
+        if(pressed)b.setAttribute('aria-pressed',String(pressed()))
+      })
+    }
+    const profile=()=>!f.ended&&p.pages[0]===3
+    for(const [i,option] of (['auto','torch','warp'] as const).entries()){
+      custom(0,'profile-'+option,['Use flight plan profile','Select 1 g sublight','Select Alcubierre warp'][i],i,()=>f.selectDrive(option),profile,()=>f.driveChoice===option)
+    }
+    custom(0,'profile-arm','Arm or stop drive',3,()=>p.toggleDrive(),profile,()=>f.armed||f.navigating)
     line(0,['0l0','2r1','1r3','2l0'],()=>f.ended,'end-')
     const restart=el('ctl-touch-end-0l0')
     restart.setAttribute('aria-label','Restart flight');restart.dataset.hint='Restart flight'
-    line(1,['1l0','1l5','1r2','1r3'])
+    line(1,['1l0','1l5','1r2','1r3'],()=>p.pages[1]!==4)
+    const relativity=()=>p.pages[1]===4
+    custom(1,'clocks','Compare clocks',0,()=>{p.optics=false},relativity,()=>!p.optics)
+    custom(1,'optics','Inspect frequency and aberration',1,()=>{p.optics=true},relativity,()=>p.optics)
+    custom(1,'attitude','Return to attitude',2,()=>{p.pages[1]=0},relativity)
+    custom(1,'events','Read mission events',3,()=>{p.pages[1]=5;p.warn=false},relativity)
     line(2,['2b1','2b2','2l0'],()=>p.pages[2]===0||p.pages[2]===3)
     line(2,['2l1','2l2','2l3'],()=>p.pages[2]===1)
     line(2,['2b1','2l4','2l5'],()=>p.pages[2]===2,'target-')
     route.forEach((leg,i)=>{
-      const b=screen(2,'route-'+i,'Select '+leg.target.name,.5,55+i*43,1,43,()=>{p.pick(i);p.clickTone('down')})
+      const b=screen(2,'route-'+i,'Select '+leg.target.name,.5,52+i*40,1,39,()=>{p.pick(i);p.clickTone('down')})
       this.changes.push(()=>{b.hidden=p.pages[2]!==1||!p.powered;b.setAttribute('aria-pressed',String(i===p.selected))})
     })
     const stick=screen(1,'steer','Drag to steer · Release to stop turning',.5,146,.56,218,e=>{
@@ -293,7 +311,7 @@ export class Controls {
       this.throttle.setAttribute('aria-valuenow',throttle)
       this.throttle.setAttribute('aria-valuetext',throttle+' percent')
     }
-    const signature=[f.phase,...p.pages,...p.covers,...p.battery,...p.switches,p.bus,p.mode,p.powered,p.selected,...Object.values(f.trim),this.station].join()
+    const signature=[f.phase,...p.pages,...p.covers,...p.battery,...p.switches,p.bus,p.mode,p.powered,p.selected,p.optics,f.driveChoice,f.armed,...Object.values(f.trim),this.station].join()
     if(this.root.dataset.state!==signature) {
       this.root.dataset.state=signature
       for(const change of this.changes)change()
@@ -312,11 +330,14 @@ export class Controls {
       return covers[1]?'Flip the ignition switch to launch':'Lift the red ignition guard on the right'
     }
     if(f.phase==='countdown')return 'Ignition sequence   T−'+Math.ceil(f.countdown)+'   ·   Flip to cancel'
-    if(f.waiting)return 'FTL armed  ·  Waiting for Earth clearance'
-    if(f.phase==='ascent'&&!f.armed)return 'Turn MODE to ON or select FTL'
-    if(f.phase==='hold')return f.masked?'Earth blocks course  ·  Select another fix':'Select FTL to engage'
+    if(f.waiting)return 'Drive armed  ·  Waiting for Earth clearance'
+    if(f.phase==='ascent'&&!f.armed)return 'Turn MODE to ON or select ARM'
+    if(f.phase==='hold')return f.masked?'Earth blocks course  ·  Select another fix':'Select ARM to engage'
     if(f.phase==='align')return f.assisted?'Aligning  ·  '+f.target.target.name:'Manual  ·  Steer to the cyan diamond'
-    if(f.phase==='ascent')return 'FTL armed   ·   Clearance at 100 km'
+    if(f.phase==='ascent')return 'Drive armed   ·   Clearance at 100 km'
+    if(f.phase==='pass')return f.target.target.name+'   ·   '+(f.encounter?'Geodesic pass':'Survey')
+    if(f.torch)return 'Sublight   ·   '+(f.torch.acceleration<0?'Braking':f.torch.acceleration>0?'Accelerating':'Coasting')+'   ·   '+f.target.target.name
+    if(f.warp)return 'Warp   ·   '+f.target.target.name+'   ·   '+range(f.remaining)
     return f.target.target.name+'   ·   '+range(f.remaining)+' to fix'
   }
 }

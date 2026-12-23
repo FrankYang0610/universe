@@ -13,9 +13,12 @@ void main() {
   vec3 delta = position - observer;
   float r = max(.000001, length(delta));
   vec3 d = delta / r;
-  vec3 local = mat3(viewMatrix) * d;
+  float ratio;
+  vec3 local = mat3(viewMatrix) * projectSource(d,ratio);
+  ratio /= eyeLapse;
+  float exposure=eyeGamma*max(1.,sqrt(warpRatio*.14));
   #ifdef STARS
-    float m = magnitude - 5. + 2.17147241 * log(r);
+    float m = magnitude - 5. + 2.17147241 * log(r*exposure/ratio);
     float bright = clamp((7.9 - m) / 7.8, .0, 2.);
     opacity = clamp(.105 + bright * 1.43, 0., 1.) * (1. - smoothstep(7.5,9.7,m)) * strength;
     tint = temperature(colorIndex);
@@ -30,6 +33,9 @@ void main() {
     opacity = (.24 + .58 * bright) * strength;
     tint = mix(vec3(.666,.779,1.), vec3(1.,.829,.676), fract(position.x * 100.));
   #endif
+  tint *= spectral(ratio)/pow(exposure,warpRatio>.001?1.64:1.12);
+  size/=pow(exposure,.25);
+  opacity*=smoothstep(.00001,.12,ratio);
   if (local.z >= 0. || opacity < .014 || (dot(d,earthDir) > 0. && length(cross(earthDir,d)) < earthSize)) {
     gl_Position = vec4(3.,3.,3.,1.);
     gl_PointSize = 1.;

@@ -1,3 +1,4 @@
+varying vec3 shiftColor;
 uniform sampler2D diskMap;
 uniform float opacity;
 varying vec2 tex;
@@ -19,5 +20,5 @@ void main() {
   #else
     vec3 c = texture2D(diskMap, tex).rgb;
   #endif
-  gl_FragColor = vec4(c, opacity * mask);
+  gl_FragColor = vec4(c*shiftColor, opacity * mask);
 }

@@ -2,7 +2,7 @@
 <title id="title">Waiting for a clear course to Jupiter</title><desc id="desc">In a cross-section along each line of sight, the first ray enters Earth. The later one clears the 60 km buffer after 330 mission seconds in parking orbit.</desc>
 <rect width="960" height="466" fill="#0a1522" rx="14"/>
 <text x="30" y="44" text-anchor="start" fill="#f1f6fb" font-size="26" font-weight="700">Waiting for a clear course to Jupiter</text>
-<text x="930" y="42" text-anchor="end" fill="#79cfff" font-size="17" font-weight="700">FIG. 04</text>
+<text x="930" y="42" text-anchor="end" fill="#79cfff" font-size="17" font-weight="700">FIG. 09</text>
 <path d="M30 66 L930 66" stroke="#2b4156" stroke-width="1.5" fill="none"/>
 <text x="30" y="103" text-anchor="start" fill="#f1f6fb" font-size="19" font-weight="700">Sightlines toward the fix</text>
 <path d="M480 87 L480 429" stroke="#2b4156" stroke-width="1.5" fill="none"/>

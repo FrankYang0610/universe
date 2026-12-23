@@ -1,14 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Vector3 } from 'three'
-import { ballisticPath, coast, density, INITIAL, MU, OMEGA, orbit } from '../src/flight/dynamics.ts'
-import { Encounter, gravityOf } from '../src/flight/encounter.ts'
+import { density, INITIAL } from '../src/flight/booster.ts'
+import { EARTH_GM as MU, gravityOf, OMEGA, propagate } from '../src/flight/spacetime.ts'
+import { Encounter, elements, invariants, orbitPath } from '../src/flight/geodesic.ts'
 import { Mission, neutral, STEP } from '../src/flight/mission.ts'
 import { predict, subpoint } from '../src/flight/prediction.ts'
-import { AU, bearing, C, coordinates, EARTH_R, forward, GROUP_CENTER, GROUP_RADIUS, LY, moon, PAD, route, saturn, SITE_LAT, SITE_LON, solarBodies, UP } from '../src/flight/universe.ts'
+import { AU, bearing, C, coordinates, earth, EARTH_R, forward, GROUP_CENTER, GROUP_RADIUS, LY, moon, PAD, route, saturn, SITE_LAT, SITE_LON, solarBodies, UP } from '../src/flight/universe.ts'
 
 const close=(a,b,eps=1e-8)=>assert.ok(Math.abs(a-b)<eps,'Expected '+b+' ± '+eps+', got '+a)
-const run=(f,predicate,maxTime=240,axes=neutral())=>{
+const run=(f,predicate,maxTime=310,axes=neutral())=>{
   for(let i=0;i<Math.ceil(maxTime/STEP);i++) {
     if(predicate(f))return
     f.step(STEP,axes)
@@ -31,24 +32,25 @@ test('ICRF directions, site rotation, units and navigation ranges are consistent
   assert.ok(moon.position.length()>370000&&moon.position.length()<405000)
   close(saturn.position.length()/AU,10.45,.02)
   close(route[2].target.position.length()/LY,10.33,.025)
-  close(route[3].target.position.length()/LY,2.5408e6,1000)
-  assert.ok(route[4].fix.distanceTo(GROUP_CENTER)>GROUP_RADIUS)
+  close(route[3].target.position.length()/LY,26673,30)
+  close(route[4].target.position.length()/LY,2.5408e6,1000)
+  close(route[5].fix.distanceTo(GROUP_CENTER)/GROUP_RADIUS,1,1e-15)
 })
 test('Atmosphere decreases with height and the pad rotates with Earth',()=>{
   close(density(0),1.225)
   for(let i=1;i<800;i++)assert.ok(density(i)<density(i-1))
   const f=new Mission()
   close(f.rocket.mass,INITIAL)
-  close(f.rocket.v.dot(UP),0)
-  close(f.rocket.v.length(),OMEGA*Math.hypot(PAD.x,PAD.y))
+  close(f.motion.velocity.dot(UP),0)
+  close(f.motion.velocity.length(),OMEGA*Math.hypot(PAD.x,PAD.y))
   assert.equal(f.speed,0)
 })
 test('Forecast starts at the measured launch point without advancing the flight',()=>{
-  const f=new Mission(),before=f.position.clone(),vel=f.rocket.v.clone()
+  const f=new Mission(),before=f.position.clone(),vel=f.motion.velocity.clone()
   const curve=predict(f)
   assert.ok(curve.length>80)
   close(curve[0].lat,SITE_LAT);close(curve[0].lon,SITE_LON)
-  close(f.position.distanceTo(before),0);close(f.rocket.v.distanceTo(vel),0)
+  close(f.position.distanceTo(before),0);close(f.motion.velocity.distanceTo(vel),0)
   assert.equal(f.rocket.age,0)
   f.launch()
   run(f,f=>f.met>=100)
@@ -81,25 +83,26 @@ test('Staging and closed loop guidance deliver a bound parking orbit with real c
   assert.ok(events.includes('Max Q passed'));assert.ok(events.includes('Booster separation'))
   assert.ok(f.maxQ>25&&f.maxQ<39);assert.ok(f.peakLoad<4.1)
   assert.equal(f.booster,false);assert.equal(f.rocket.firstFuel,0);assert.ok(f.rocket.mainFuel>0)
-  const o=orbit(f.position,f.rocket.v)
+  const o=elements(f.motion,earth)
   close(o.periapsis,195,2);close(o.apoapsis,215,4)
   assert.ok(o.period>5200&&o.period<5400)
-  const r=f.position.clone(), v=f.rocket.v.clone()
+  const initialState=f.motion.clone(),r=initialState.x
   advance(f,1)
   assert.ok(f.position.distanceTo(r)>7.5)
-  close(orbit(f.position,f.rocket.v).energy,o.energy,1e-8)
-  const coastPoints=ballisticPath(r,v)
+  close(elements(f.motion,earth).excess,o.excess,1e-8)
+  const coastPoints=orbitPath(initialState,earth)
   assert.equal(coastPoints.length,145)
-  close(coastPoints[0].distanceTo(coastPoints.at(-1)),0)
+  const precession=o.curve.angle(0,2*Math.PI)-2*Math.PI
+  close(coastPoints[0].distanceTo(coastPoints.at(-1)),precession*r.length(),1e-8)
   const initial=r.clone()
-  for(let i=0;i<18000;i++)coast(r,v,o.period/18000)
-  close(r.distanceTo(initial),0,.01)
-  close(orbit(r,v).energy,o.energy,1e-8)
+  for(let i=0;i<18000;i++)propagate(initialState,o.period/18000,MU)
+  close(r.distanceTo(initial),r.length()*precession,1e-7)
+  close(elements(initialState,earth).excess,o.excess,1e-8)
 })
 test('Analytic circular orbit and escape state use the same gravitational parameter',()=>{
-  const radius=EARTH_R+200,r=new Vector3(radius,0,0),v=new Vector3(0,Math.sqrt(MU/radius),0)
-  close(orbit(r,v).apoapsis,200);close(orbit(r,v).periapsis,200)
-  assert.equal(orbit(r,v.multiplyScalar(1.42)).apoapsis,Infinity)
+  const radius=EARTH_R+200,x=new Vector3(radius,0,0),w=new Vector3(0,Math.sqrt(MU/(radius-3*MU/C**2)),0)
+  close(elements({x,w},earth).apoapsis,200);close(elements({x,w},earth).periapsis,200)
+  assert.equal(elements({x,w:w.multiplyScalar(1.42)},earth).apoapsis,Infinity)
 })
 test('Changing simulation rate does not change the integrated launch within step tolerance',()=>{
   const a=new Mission(),b=new Mission()
@@ -107,24 +110,25 @@ test('Changing simulation rate does not change the integrated launch within step
   for(const f of [a,b]){f.launch();run(f,f=>f.phase==='hold',510)}
   assert.ok(b.time>a.time*5)
   close(a.altitude,b.altitude,.08)
-  close(a.rocket.v.length(),b.rocket.v.length(),.004)
+  close(a.motion.velocity.length(),b.motion.velocity.length(),.004)
 })
-test('Hyperbolic passages preserve entry position, specific energy and angular momentum',()=>{
-  for(const leg of route.slice(0,3)){
-    const body=leg.target,mu=gravityOf(body),rp=leg.fix.distanceTo(body.position)
-    const entry=leg.fix.clone().addScaledVector(body.position.clone().normalize(),-rp*2.6)
-    const arc=new Encounter(body,entry,leg.fix)
+test('Relativistic passages preserve entry, Killing energy and angular momentum in the weak and strong fields',()=>{
+  for(const leg of route.slice(0,4)){
+    const body=leg.target,mu=gravityOf(body),aim=leg.fix.clone().sub(body.position),rp=aim.length()
+    const entry=aim.clone().addScaledVector(body.position.clone().normalize(),-rp*2.6)
+    const arc=new Encounter(body,entry,aim)
     const p=arc.state(0)
-    close(p.offset.clone().add(body.position).distanceTo(entry),0,.03)
-    const energy=.5*p.v.lengthSq()-mu/p.offset.length(),moment=p.offset.clone().cross(p.v).length()
-    assert.ok(energy>0)
+    close(p.x.distanceTo(entry)/entry.length(),0,1e-12)
+    const {excess,h}=invariants(p,mu)
+    assert.ok(excess>0)
     for(let i=0;i<=100;i++){
-      const {offset,v}=arc.state(arc.duration*i/100)
-      close((.5*v.lengthSq()-mu/offset.length())/energy,1)
-      close(offset.clone().cross(v).length()/moment,1)
-      assert.ok(offset.length()>body.radius)
+      const state=arc.state(arc.duration*i/100)
+      const inv=invariants(state,mu)
+      close(inv.excess/excess,1,1e-12)
+      close(inv.h.length()/h.length(),1,1e-12)
+      assert.ok(state.x.length()>body.radius)
     }
-    close(arc.state(arc.closestTime).offset.length(),rp,.001)
+    close(arc.state(arc.closestTime).x.length(),rp,.001)
   }
 })
 test('Armed flight visits each target, coasts through gravity assists and crosses the Local Group limit',()=>{
@@ -138,23 +142,24 @@ test('Armed flight visits each target, coasts through gravity assists and crosse
     }
     return state.phase==='complete'
   })
-  assert.deepEqual([...seen],route.slice(0,4).map(l=>l.target.name))
-  assert.ok(f.peakSpeed>C);assert.ok(f.position.distanceTo(GROUP_CENTER)>=GROUP_RADIUS)
+  assert.deepEqual([...seen],route.slice(0,5).map(l=>l.target.name))
+  assert.ok(f.peakSpeed>C);close(f.position.distanceTo(GROUP_CENTER)/GROUP_RADIUS,1,1e-15)
+  close(f.position.distanceTo(route[5].fix),0)
   assert.equal(f.trail.length,f.trailTimes.length)
   assert.ok(f.trailTimes.every((s,i,t)=>!i||s>=t[i-1]))
   assert.ok(f.position.distanceTo(f.trail.at(-1))<.1)
   f.reset();assert.equal(f.phase,'pad');assert.equal(f.trail.length,0);close(f.position.distanceTo(PAD),0)
 })
-test('Stopping a transfer retains inertial velocity, changing destination and resuming are continuous',()=>{
+test('Warp cut removes the shift and a later geodesic cutoff preserves local momentum',()=>{
   const f=new Mission()
   f.launch();f.drive()
   run(f,f=>f.phase==='cruise'&&f.altitude>15000)
-  const r=f.position.clone(),v=f.rocket.v.clone()
+  const r=f.position.clone(),v=f.motion.velocity.clone()
   f.drive()
   assert.equal(f.phase,'hold')
   close(f.position.distanceTo(r),0);close(f.speed,v.length())
   advance(f,1)
-  assert.ok(f.position.distanceTo(r)>1)
+  assert.ok(f.position.distanceTo(r)>0&&f.position.distanceTo(r)<.001)
   f.selectLeg(1);assert.equal(f.target.target,saturn)
   f.drive();run(f,f=>f.phase==='pass')
   const prev=f.position.clone()
@@ -184,7 +189,7 @@ test('A masked departure remains armed until orbital motion exposes the destinat
   run(f,f=>f.phase==='hold')
   assert.ok(f.waiting&&f.masked&&f.armed)
   assert.equal(f.clockRate,120)
-  const initial=f.position.clone(),o=orbit(f.position,f.rocket.v)
+  const initial=f.position.clone(),o=elements(f.motion,earth)
   assert.ok(o.periapsis>100)
   f.drive();assert.equal(f.armed,false);assert.equal(f.clockRate,1)
   advance(f,2)
@@ -194,28 +199,28 @@ test('A masked departure remains armed until orbital motion exposes the destinat
   f.autoTime=true
   run(f,f=>f.phase==='align',30)
   assert.equal(f.masked,false)
-  close(orbit(f.position,f.rocket.v).energy,o.energy,1e-6)
+  close(elements(f.motion,earth).excess,o.excess,1e-6)
   run(f,f=>f.phase==='pass')
   assert.equal(f.focus,jupiter)
 })
 
 test('Flight controls, osculating elements and map agree on body-centred positions at each encounter',()=>{
   const f=new Mission();f.drive();f.launch()
-  for(const leg of route.slice(0,3)){
+  for(const leg of route.slice(0,4)){
     run(f,f=>f.phase==='cruise')
-    assert.ok(!f.localOrbit&&f.fieldTransit)
+    assert.ok(!f.localOrbit&&f.track)
     advance(f,1)
     close(f.flightVelocity.length()/f.speed,1)
     assert.ok(f.flightVelocity.clone().normalize().dot(f.aim.normalize())>.999)
     run(f,f=>f.phase==='pass')
-    assert.ok(f.localOrbit&&!f.fieldTransit&&f.focus===leg.target)
+    assert.ok(f.localOrbit&&!f.track&&f.focus===leg.target)
     advance(f,3)
-    const o=orbit(f.relativePosition,f.flightVelocity,f.focus)
-    close(o.eccentricity,f.encounter.eccentricity,.000002)
+    const o=elements(f.motion,f.focus)
+    close(o.curve.e,f.encounter.orbit.e,1e-10)
     close(o.periapsis,f.encounter.periapsis-f.focus.radius,.1)
     assert.equal(o.apoapsis,Infinity)
-    const path=ballisticPath(f.relativePosition,f.flightVelocity,256,f.focus)
-    close(path[0].distanceTo(f.relativePosition),0,.00001)
+    const path=orbitPath(f.motion,f.focus,256)
+    close(path[0].distanceTo(f.motion.x),0,.00001)
     assert.ok(path.every(p=>p.length()>f.focus.radius))
     run(f,f=>f.phase==='align')
   }

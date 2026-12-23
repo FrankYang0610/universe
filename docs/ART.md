@@ -43,7 +43,11 @@ The three local ground images come from [USGS National Map NAIP aerial imagery](
 | `pluto.jpg` | [NASA PIA11707](https://science.nasa.gov/photojournal/pluto-color-map/), NASA/JHUAPL/SwRI. The New Horizons mosaic has unsurveyed areas rendered as a neutral dark cap. |
 | `sun.jpg`, `mercury.jpg`, `venus_atmosphere.jpg`, `mars.jpg`, `jupiter.jpg`, `saturn.jpg`, `uranus.jpg`, `neptune.jpg`, `earth_nightmap.jpg`, `earth_clouds.jpg` | [Solar System Scope](https://www.solarsystemscope.com/textures/) by INOVE, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Source 2k JPEGs with custom rendering, illumination and cloud compositing. |
 
-The galaxy images use processed wavelengths and approximate viewing geometry. Ring transparency, shadows, stellar granulation and drive optics are procedural. Star appearances at close range are illustrative. [NASA imagery guidance](https://www.nasa.gov/nasa-brand-center/images-and-media/) applies to NASA material, with any separate contributor credits retained. No agency endorsement is implied.
+The galaxy images use processed wavelengths and approximate viewing geometry. Ring transparency, shadows and stellar granulation are procedural. The window applies [observer transformations and computed warp rays](../src/render/shaders/observer.glsl) to the sky. Brightness and tint compress a large range of shifted frequencies for display.
+
+The [Sagittarius A* rendering](../src/render/shaders/lens.glsl) is original procedural work. The gravitational lens uses [integrated null paths](../src/flight/light.ts) at the current camera radius. The background combines the existing diffuse sky with the 2MRS catalog projected from the Galactic center. The disk spans six to fifteen gravitational radii. Its tilt, emissivity, filament pattern, gas colors, exposure and camera widening are illustrative. The figure uses no telescope photograph of the hole. See [data and assumptions](DATA.md#sagittarius-a-and-local-gravity).
+
+The cockpit illustrations in the documentation are browser captures of this game. The [math diagrams](maths) are original SVGs drawn by the [figure generator](../scripts/maths.mjs) using the flight model and optical solvers. Star appearances at close range are illustrative. [NASA imagery guidance](https://www.nasa.gov/nasa-brand-center/images-and-media/) applies to NASA material, with any separate contributor credits retained. No agency endorsement is implied.
 
 ## Typography and sound
 

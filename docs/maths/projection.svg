@@ -2,7 +2,7 @@
 <title id="title">The same points in two projections</title><desc id="desc">A and B are at the same height above an optical axis. A is half as far away along the axis. It projects twice as high in perspective. In the parallel projection their screen coordinates coincide.</desc>
 <rect width="960" height="438" fill="#0a1522" rx="14"/>
 <text x="30" y="44" text-anchor="start" fill="#f1f6fb" font-size="26" font-weight="700">The same points in two projections</text>
-<text x="930" y="42" text-anchor="end" fill="#79cfff" font-size="17" font-weight="700">FIG. 08</text>
+<text x="930" y="42" text-anchor="end" fill="#79cfff" font-size="17" font-weight="700">FIG. 14</text>
 <path d="M30 66 L930 66" stroke="#2b4156" stroke-width="1.5" fill="none"/>
 <path d="M480 88 L480 405" stroke="#2b4156" stroke-width="1.5" fill="none"/>
 <text x="30" y="103" text-anchor="start" fill="#79cfff" font-size="19" font-weight="700">Window   /   perspective</text>

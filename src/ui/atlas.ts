@@ -1,6 +1,6 @@
 import { Vector3 } from 'three'
-import { AU, clamp, coordinates, earth, EPOCH, exit, GALACTIC_POLE, GROUP_CENTER, GROUP_RADIUS, LY, m31, milkyWay, moon, namedStars, nearby, PC, range, route, solarBodies, sun, type Body } from '../flight/universe.ts'
-import { ballisticPath } from '../flight/dynamics.ts'
+import { AU, clamp, coordinates, earth, EPOCH, exit, GALACTIC_POLE, GROUP_CENTER, GROUP_RADIUS, LY, m31, milkyWay, moon, namedStars, nearby, PC, range, route, sgrA, solarBodies, sun, type Body } from '../flight/universe.ts'
+import { orbitPath } from '../flight/geodesic.ts'
 import type { Console } from '../flight/console.ts'
 import type { Art } from '../render/assets.ts'
 import { el } from './controls.ts'
@@ -14,11 +14,11 @@ const scales=[
   {label:'Local Group',radius:6.32e6*LY,step:1e6*LY,source:'McConnachie  ·  Nearby galaxy distances',centre:GROUP_CENTER},
   {label:'2MRS',radius:175e6*PC,step:50e6*PC,source:'2MASS Redshift Survey  ·  cz / H₀ estimates',centre:earth.position}
 ]
-const catalog=[...solarBodies,...namedStars,...nearby,exit]
+const catalog=[...solarBodies,...namedStars,sgrA,...nearby,exit]
 const mono='"IBM Plex Mono", monospace'
 const amber='#f7be73', mint='#78edbe', cyan='#7edbff', faded='#8ba3b7'
 const short=(body:Body)=>body===exit?'Local Group exit':body.name
-const scaleFor=(b:Body)=>b===earth||b===moon?0:solarBodies.includes(b)?1:b.kind==='star'?2:b===milkyWay?3:4
+const scaleFor=(b:Body)=>b===earth||b===moon?0:solarBodies.includes(b)?1:b.kind==='star'?2:b===milkyWay||b===sgrA?3:4
 const figures=(n:number)=>n.toLocaleString('en-US')
 const row=(key:string,id:string)=>'<div><dt>'+key+'</dt><dd id="'+id+'"></dd></div>'
 type Projected={x:number,y:number,z:number}
@@ -81,7 +81,7 @@ export class Atlas {
       const term=lookup.value.trim().toLowerCase(),list=el('results')
       list.replaceChildren();list.hidden=!term
       if(!term)return
-      const results=catalog.filter(b=>b.name.toLowerCase().includes(term)||b.source.toLowerCase().startsWith(term)).sort((a,b)=>a.name.length-b.name.length)
+      const results=catalog.filter(b=>b.name.toLowerCase().includes(term)||b===sgrA&&('sgr a*'.includes(term)||'black hole'.includes(term))||b.source.toLowerCase().startsWith(term)).sort((a,b)=>a.name.length-b.name.length)
       if(!results.length)list.textContent='No named object found'
       results.slice(0,14).forEach(body=>{
         const b=document.createElement('button');b.textContent=body.name
@@ -249,12 +249,12 @@ export class Atlas {
       }
       c.globalAlpha=1
     }
-    if(f.localOrbit&&inFrame(project(f.position))&&scale<3) {
-      const arc=ballisticPath(f.relativePosition,f.rocket.v,256,f.focus)
-      line(arc.map(p=>project(p.add(f.focus.position))),'#7ad7ffa3',true)
+    if(f.focus&&f.localOrbit&&inFrame(project(f.position))&&scale<4) {
+      const center=f.focus.position,arc=orbitPath(f.motion,f.focus,256)
+      line(arc.map(p=>project(p.add(center))),'#7ad7ffa3',true)
     }
     const passing=f.phase==='pass'&&f.encounter
-    const departure=passing?passing.state(passing.duration).offset.add(passing.body.position):f.position
+    const departure=passing?passing.state(passing.duration).x.add(passing.body.position):f.position
     const destinations=f.ended?[]:f.courseOverride?(passing?[]:[f.target.fix]):route.slice(f.leg+(passing?1:0)).map(t=>t.fix)
     const plan=[departure,...destinations].map(project)
     const clip=(p:Projected)=>{
@@ -265,7 +265,7 @@ export class Atlas {
     const flown=f.trail.map(project)
     for(let i=1;i<flown.length;i++)if(inFrame(flown[i-1])||inFrame(flown[i]))line([clip(flown[i-1]),clip(flown[i])],mint,false,1.7)
     this.visible=[]
-    const candidates=new Set([selection,f.target.target,...(scale===0?[earth,moon]:scale===1?solarBodies:scale===2?[sun,...namedStars]:[milkyWay,m31,exit,...nearby])])
+    const candidates=new Set([selection,f.target.target,...(scale===0?[earth,moon]:scale===1?solarBodies:scale===2?[sun,...namedStars]:[sgrA,milkyWay,m31,exit,...nearby])])
     const labelled:{x:number,y:number,w:number}[]=[]
     const label=(p:Point,name:string,color:string,important=false)=>{
       const w=name.length*6.8+10
