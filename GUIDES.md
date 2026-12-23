@@ -1,8 +1,8 @@
 # Universe by Frank · Pilot's guide
 
-[Quick start](#quick-start) · [Full tutorial](#full-tutorial) · [Feature list](#feature-list) · [Troubleshooting](#troubleshooting)
+[Quick start](#quick-start) · [Full tutorial](#full-tutorial) · [Flyby or orbit](#flyby-or-orbit) · [Feature list](#feature-list) · [Troubleshooting](#troubleshooting)
 
-Launch from Kennedy Space Center, fly past the Moon, Saturn, Ross 248, Sagittarius A* and Andromeda, then leave the Local Group. You can fly the entire mission with a mouse or touchscreen. A guided flight takes about **4 minutes 37 seconds** at the default settings.
+Launch from Kennedy Space Center, fly past the Moon, Saturn, Ross 248, Sagittarius A* and Andromeda, then leave the Local Group. You can fly the entire mission with a mouse or touchscreen. A guided flight takes about **4 minutes 51 seconds** at the default settings.
 
 ## Quick start
 
@@ -40,9 +40,11 @@ Keep the throttle at 100% and guidance on **AUTO**. The rocket lifts off, separa
 
 **Prefer the touchscreen?** From a fresh start, choose **Engines**, tap **IGNITION** twice, then tap **ARM** once. This operates the same controls as the three steps above. [See the two button states](#launch-and-ascent).
 
+**Want to stay at the Moon?** Before launch, tap **TGT → ORBIT** on the right display. Then start the same flight. [Follow the orbital tutorial](#flyby-or-orbit) to release and continue.
+
 ## Full tutorial
 
-[Launch and ascent](#launch-and-ascent) · [Six-leg flight](#six-leg-flight) · [Drive profiles](#drive-profiles) · [Relativity](#read-the-clocks-and-the-sky) · [Galactic center](#the-galactic-center) · [Manual flight](#manual-flight) · [Change course](#change-course) · [Star map](#star-map) · [Mission completion](#mission-completion)
+[Launch and ascent](#launch-and-ascent) · [Six-leg flight](#six-leg-flight) · [Flyby or orbit](#flyby-or-orbit) · [Drive profiles](#drive-profiles) · [Relativity](#read-the-clocks-and-the-sky) · [Galactic center](#the-galactic-center) · [Manual flight](#manual-flight) · [Change course](#change-course) · [Star map](#star-map) · [Mission completion](#mission-completion)
 
 ### Launch and ascent
 
@@ -71,25 +73,25 @@ Watch **Q**, the dynamic pressure of the airflow, in kilopascals (kPa). The **Ma
 
 ### Six-leg flight
 
-The left screen changes from rocket telemetry to transfer data. **Aligning** means the ship is pointing at the aim point. **Engines → DRV** shows clearance, pointing error and charge. Keep the error under **5°** until charge reaches 100%. **AUTO** handles this on the planned route.
+The left screen changes from rocket telemetry to transfer data. **Aligning** means the ship is pointing at the planned entry. **Engines → DRV** shows clearance, pointing error and charge. Keep the error under **5°** until charge reaches 100%. **AUTO** handles this on the planned route.
 
-| Transfer to a fix | Pass a body |
+| Transfer to an encounter | Pass a body |
 | --- | --- |
-| ![Saturn transfer with a green ship, amber fix, distance to the fix and time to approach.](docs/guide/cruise.jpg) | ![Moon flyby showing the green flown path meeting the amber forecast near PE, 4,863 km above the surface.](docs/guide/lunar-pass.jpg) |
-| **SHIP** is your position. **FIX** is an aim point beside the destination. **APPROACH** estimates time to the flyby at the current throttle. | **PE** marks periapsis, the closest approach. Green shows the path flown. Amber shows the remaining arc. The timer changes from **T−** to **T+** as you pass PE. |
+| ![Saturn transfer with a green ship, amber entry marker, distance to entry and time to approach.](docs/guide/cruise.jpg) | ![Moon flyby showing the green flown path meeting the amber forecast near PE, 4,863 km above the surface.](docs/guide/lunar-pass.jpg) |
+| **SHIP** is your position. **ENTRY** marks the start of free fall. **APPROACH** gives the estimated time to that state at the current profile rate. | **PE** marks periapsis, the closest approach. Green shows the path flown. Amber shows the remaining arc. The timer changes from **T−** to **T+** as you pass PE. |
 
-The toolbar reads **Warp transit** while the bubble moves at or below light speed and **Warp cruise** when its shift exceeds **1 c**. The lunar transfer can stay below light speed. **Sublight** identifies the 1 g interstellar flight. During a **Flyby** the vessel follows a free-fall trajectory. **Survey** holds the vessel at an observation point.
+The toolbar reads **Warp transit** at or below light speed and **Warp cruise** above **1 c**. The lunar transfer stays below light speed. **Sublight** identifies the 1 g interstellar flight. During a **Flyby** the vessel follows a free-fall trajectory. **Survey** carries the ship past an observation point at a steady local speed.
 
 Use the following times to catch each pass. They are minutes and seconds since the five-second countdown began at **1×**, with full throttle, **Automatic time scaling** enabled and no pauses. They refer to your playing time. The two physical clocks run independently of this schedule.
 
-| Stop and time | What to watch |
+| Arrival and time | What to watch |
 | --- | --- |
 | 01 · Moon **0:55** | Compare altitude on the right with the predicted low point at **PE**. |
-| 02 · Saturn **1:34** | Watch the rings sweep across the window. Read the local flyby speed on the left. |
-| 03 · Ross 248 **2:22** | From **1:52** the 1 g engine accelerates and then brakes. Compare the clocks while the forward star field compresses. |
-| 04 · Sagittarius A* **3:03** | Watch for the bent image of the disk. Compare **LAPSE** with the ship clock rate near closest approach at **3:20**. |
-| 05 · Andromeda **4:06** | The ship stops at a survey point for 8.8 seconds. The **NEXT** line now names the exit. |
-| 06 · Local Group exit **4:37** | Cross the mission boundary on the outbound track toward KKH98. Look for **Group cleared**. |
+| 02 · Saturn **1:39** | Watch the rings sweep across the window. Read the local flyby speed on the left. |
+| 03 · Ross 248 **2:30** | From **2:00** the 1 g engine accelerates and then brakes. Compare the clocks while the forward star field compresses. |
+| 04 · Sagittarius A* **3:14** | Watch for the bent image of the disk. Compare **LAPSE** with the ship clock rate near closest approach at **3:28**. |
+| 05 · Andromeda **4:20** | On **NAV**, watch the arrow coast 21,120 km in 8.8 seconds at 2,400 km/s. **NEXT** names the exit. |
+| 06 · Local Group exit **4:51** | Cross the mission boundary on the outbound track toward KKH98. Look for **Group cleared**. |
 
 | Moon | Ross 248 | Andromeda |
 | --- | --- | --- |
@@ -97,7 +99,35 @@ Use the following times to catch each pass. They are minutes and seconds since t
 
 ![Saturn and its rings. The three screens report speed, attitude and the Schwarzschild flyby with its nearest point marked PE.](docs/saturn.jpg)
 
-**Read the Saturn instruments together.** The left screen shows **22.88 km/s** relative to Saturn. The center **RANGE** is **348,060 km** to its center. The right **ALTITUDE** is **287,792 km** above the reference surface. The difference gives Saturn's modeled radius. [Recover the speed from the other two screens](MATHS.md#the-saturn-example).
+**Read the Saturn instruments together.** The left screen shows **22.88 km/s** relative to Saturn. The center **RANGE** is **348,002 km** to its center. The right **ALTITUDE** is **287,734 km** above the reference surface. The difference gives Saturn's modeled radius. [Recover the speed from the other two screens](MATHS.md#the-saturn-example).
+
+### Flyby or orbit
+
+**For a first orbital flight, leave the Moon selected.** Set the arrival on the right display before engaging the drive. On a phone, select the **Nav** station. These controls operate directly on the glass.
+
+| Choose an arrival on **TGT** | Inspect the plan on **GNC → ORB** |
+| --- | --- |
+| ![The Moon target page with ORBIT selected, PE set to 4,863 km and a predicted entry speed of 498 m/s.](docs/guide/arrival.jpg) | ![The center display predicts the lunar periapsis and apoapsis heights, radial period and periapsis speed.](docs/guide/solution.jpg) |
+
+1. Tap **TGT** below the right display, or tap **TARGET** on the **NAV** page. **FLYBY** is the default. Select **ORBIT** to stay around the body. The game computes a new arrival state immediately.
+2. Use **−** or **+** beside **PE** to change the closest altitude. Each tap changes the distance from the center by a quarter of the default radius. The minimum is the route's planned radius and the maximum is three times that value. A higher setting changes the entry speed. On a bound orbit it also changes the farthest altitude and period.
+3. Start ignition, then arm the drive once. If already in space, tap **GO**. Once alignment begins the solution is locked. During the transfer, **ORB** shows the planned arrival and **NAV** displays the remaining distance. **BRAKING** means the drive is already reducing speed.
+4. Watch **NAV** switch to the encounter plane. The short cyan segment leads to the entry. The dashed amber curve is the planned free-fall path. The green arrow follows the ship, and the solid green line records the part of the current pass or orbit already flown.
+
+| **FLYBY** on approach | **ORBIT** on approach |
+| --- | --- |
+| ![The Moon transfer joins the open amber path at IN and will pass the marked PE before escaping.](docs/guide/approach.jpg) | ![The ship approaches the far side of the ellipse tangentially at AP.](docs/guide/insertion.jpg) |
+| **IN** marks entry. The rocket reaches the Moon's open path at about 1.62 km/s. After **PE** the spacecraft recedes and automatically aligns for Saturn. | **AP** marks apoapsis. The rocket reaches the bound path at about 498 m/s, moving sideways. Follow **ORBIT 1**, then **ORBIT 2**. The next leg waits for you. |
+
+| Watch the current cycle on **NAV** | Verify the orbit on **ORB** |
+| --- | --- |
+| ![The Moon is at the focus of an ellipse. The arrow has moved away from AP toward PE.](docs/guide/elliptic.jpg) | ![The Moon orbit page reports an eccentricity of one third, a 24 hour 33 minute period and positive apsis altitudes.](docs/guide/elements.jpg) |
+
+**Check the result.** With the default lunar radius, **PE** is 4,863 km above the surface and **AP** is 11,463 km. The radial period is 24 h 33 min of mission time. With automatic scaling on, successive cycles take 42 pilot seconds at 1×. At Sagittarius A* they take 64 seconds. The two charts use different orientations. **NAV** keeps a fixed direction in the orbital plane. **ORB** rotates with the current radius.
+
+**To leave orbit**, tap **GO** once or use **RELEASE**. Guidance releases the spacecraft into a coast. The toolbar changes to **Inertial** and gravity keeps acting. A standard arrival loads the next leg with **FLYBY** restored. Review **TGT**, then tap **GO** again to leave. If the local body blocks the course, keep the drive armed while the orbit carries you into view. For a custom destination, choose a new course before reengaging.
+
+**Availability.** The Moon, planets, Sun, Ross 248 and Sagittarius A* have modeled gravitational fields. For a target without a modeled mass, the ship drifts through a survey. On [the survey display](docs/guide/survey.jpg), **FROM FIX** counts up from the start of the drift and **SURVEY LEFT** counts down to the next leg. The Local Group boundary has a dedicated braking target. [Explore the arrival geometry and derivations](MATHS.md#handoff-between-a-track-and-an-encounter).
 
 ### Drive profiles
 
@@ -105,14 +135,14 @@ On **Engines → DRV**, choose the drive before alignment. **PLAN** follows the 
 
 | Choose a profile | Check a warp transfer |
 | --- | --- |
-| ![The drive page at the pad with PLAN, 1 G and WARP highlighted. The lunar flight takes 16 coordinate seconds at full demand.](docs/guide/profiles.jpg) | ![A moving bubble with a 347 c coordinate shift. The amber line marks a null point 216.8 meters ahead. The local velocity at the center is zero.](docs/guide/wall.jpg) |
+| ![The drive page at the pad with PLAN, 1 G and WARP highlighted. The lunar flight takes 16 coordinate seconds at full demand.](docs/guide/profiles.jpg) | ![A moving bubble with a 855 c coordinate shift. The amber line marks a null point 211.7 meters ahead. The local velocity at the center is zero.](docs/guide/wall.jpg) |
 
 1. **PLAN** uses warp for the Moon, Saturn, the Galactic center, Andromeda and the exit. It uses constant proper acceleration toward Ross 248. Leave it selected to experience both types of flight.
 2. **1 G** sets the forward acceleration limit to one standard gravity. **THR** scales acceleration. At zero demand the ship coasts until braking is needed. The controller reserves room for automatic 1 g braking. Long trips include a coast at 0.99 c.
-3. **WARP** follows a prescribed Alcubierre bubble. **THR** changes the rate of progress. The left page shows the shape of the wall. [See the full cockpit during warp](docs/guide/warp.jpg). **SHIFT** is the bubble's coordinate speed. **LOCAL v/c** is the speed relative to the local frame inside the bubble. At the center it reads zero. The amber line appears when a forward light ray can no longer gain ground at the marked distance.
-4. **ARM** queues departure on the pad or during ascent. In space the same control engages the selected drive. **DISARM** cancels a queued departure. **STOP** cuts a live transfer or releases a flyby to free flight.
+3. **WARP** follows a prescribed Alcubierre bubble. **THR** changes the rate of progress. The left page shows the shape of the wall. [See the full cockpit during warp](docs/guide/warp.jpg). **SHIFT** is the bubble's coordinate speed. **LOCAL v/c** is the speed relative to the local frame inside the bubble. It reads zero in mid-cruise. Watch **LOCAL DRIFT** rise as the field hands over to the receiving orbit. The amber line appears when a forward light ray can no longer gain ground at the marked distance.
+4. **ARM** queues departure on the pad or during ascent. In space the same control engages the selected drive. **DISARM** cancels a queued departure. **STOP** cuts a live transfer or releases a flyby to free flight. **RELEASE** leaves a bound orbit under free propagation.
 
-Try a direct comparison. From the pad choose **Nav → RTE → 03 ROSS 248 → LOAD**. Tap **DRV → 1 G**, read the two estimated times, then tap **WARP** and compare them. Select **PLAN** again for the standard profile. Estimates cover the planned transfer to the next injection point. They exclude launch, alignment and the pass.
+Try a direct comparison. From the pad choose **Nav → RTE → 03 ROSS 248 → LOAD**. Tap **DRV → 1 G**, read the two estimated times, then tap **WARP** and compare them. Select **PLAN** again for the standard profile. Estimates cover the planned transfer to the next entry state. They exclude launch, alignment and the pass.
 
 ### Read the clocks and the sky
 
@@ -125,7 +155,7 @@ Press **REL** below the center display. **CLOCKS** compares **MISSION / T**, the
 | ![The sublight drive in BRAKING at minus 1 g. Local speed exceeds 0.98 c.](docs/guide/braking.jpg) | ![The LIGHT page during the Ross transfer. Directions crowd toward the velocity arrow and the front frequency rises.](docs/guide/optics.jpg) |
 
 - **LOCAL v/c** gives speed divided by light speed. **LORENTZ** grows as the ship approaches light speed. **LAPSE** tells you how fast a local stationary clock runs in a static gravity field. Divide **LAPSE** by **LORENTZ** to get **dτ/dt**, ship seconds per mission second.
-- **CLOCK DIFFERENCE** is cumulative. **GRAVITY DELAY** and **MOTION DELAY** split it using the game's reference frames. On the standard 1 g leg, about **12.118 years** pass in the transfer frame and **4.907 years** on board.
+- **CLOCK DIFFERENCE** is cumulative. **GRAVITY DELAY** and **MOTION DELAY** split it using the game's reference frames. On the standard 1 g leg, about **12.117 years** pass in the transfer frame and **4.906 years** on board.
 - **LIGHT** shows how source directions and frequencies change relative to the velocity arrow. A ratio above one indicates higher frequency. **SIDE RAY** shows where a source originally 90° from forward appears. During warp this page switches to [the bubble's optical and energy readings](docs/guide/warp-light.jpg).
 - **ATTITUDE** returns to the steering sphere. **EVENTS** opens the log. If **ATT** was visible, the center screen automatically brings up **REL** at the start of the 1 g leg, during the black hole encounter and at completion.
 
@@ -139,7 +169,7 @@ On **Nav → NAV**, follow the dashed path toward **PE**. Light from the far sid
 | --- | --- |
 | ![In the strong field the lapse is about 0.935 and the clock rate about 0.864.](docs/guide/black-hole-clocks.jpg) | ![Front, rear and stationary frequency ratios including the receiver's gravitational shift.](docs/guide/receiver.jpg) |
 
-Near periapsis a stationary clock would gain about 0.935 seconds per mission second. The moving ship gains about 0.864. Over the whole 26-second playback of the pass, the difference between the two onboard time readouts grows by roughly **537 seconds**. Watch the delay counters for small changes when the years display appears steady.
+Near periapsis a stationary clock would gain about 0.935 seconds per mission second. The moving ship gains about 0.864. Over the whole 28-second playback of the pass, the difference between the two onboard time readouts grows by roughly **666 seconds**. Watch the delay counters for small changes when the years display appears steady.
 
 For an uninterrupted first flight continue to [Mission completion](#mission-completion). The exercises below are for a second flight.
 
@@ -177,9 +207,9 @@ For an uninterrupted first flight continue to [Mission completion](#mission-comp
 
 **Why are the angles different?** The first picture calls for a yaw change of −11.2° at the current pitch. That corresponds to a 9.3° angle in space. Use the signed deltas to choose which way to steer and the total error to check the lock.
 
-**To stop a transfer**, press the **GO** bezel key again or tap **STOP**. Cutting a 1 g flight preserves the ship's momentum. Cutting warp removes the shift, leaving zero velocity in the transfer frame. Cutting a flyby releases the ship into free fall at its current velocity. Near a body, gravity continues to act.
+**To stop a transfer**, press the **GO** bezel key again or tap **STOP**. A 1 g cutoff preserves the ship's momentum. A warp cutoff displays **Releasing** while the field decays over up to 1.25 seconds. Allow room to coast. Local drift survives, and near a body gravity continues to act. Releasing a flyby puts the ship into free fall at its current velocity.
 
-**Manual control in space.** During warp the nose steers the bubble. Pointing error reduces progress and an error above 38° stops the drive. Press **DIR** to recouple and plan a new track from your current position. The 1 g controller keeps acceleration on its planned line. Your steering rotates the cabin and throttle changes the burn plan. Use **STOP**, choose a new destination and press **GO** to change that track.
+**Manual control in space.** During warp the field turns toward the nose. Pointing error slows the transfer and an error above 38° starts a cutoff. Press **DIR** or **GDE** to recouple. The drive first releases the old field, then replans from your current motion. During a 1 g burn steering rotates the cabin. The drive solves for thrust and braking directions, and changing throttle updates the plan. Use **STOP**, select a new destination and press **GO** to change course.
 
 ### Change course
 
@@ -187,7 +217,7 @@ Try skipping to Ross 248. From the pad, load this course before launching. In fl
 
 | 1 · Choose a leg | 2 · Check the target and engage |
 | --- | --- |
-| ![RTE page with Ross 248 highlighted in row 03. The old 01 of 06 route remains active until LOAD is pressed.](docs/guide/route.jpg) | ![TGT page confirming Ross 248 and leg 03 of 06 with ALIGN, GO and the GO bezel key highlighted.](docs/guide/target.jpg) |
+| ![RTE page with Ross 248 highlighted in row 03. The old 01 of 06 route remains active until LOAD is pressed.](docs/guide/route.jpg) | ![TGT page confirming Ross 248 and leg 03 of 06 with ALIGN, GO and the two arrival modes.](docs/guide/target.jpg) |
 | Open **Nav → RTE** or tap **ROUTE**. Tap **03 ROSS 248**, then **LOAD**. The physical buttons **PRV**, **NXT** and **SET** do the same job. | Verify **03 / 06** and **ROSS 248**. In space, tap **ALIGN** or **DIR**, then **ARM** or **GO** once. At the pad, arm the drive and start ignition. |
 
 A highlighted row is a preview. **LOAD** changes the active leg. A standard stop keeps the rest of the itinerary, so this choice takes you on to Sagittarius A*, Andromeda and the exit. Tap **NAV** to return to the live track.
@@ -197,7 +227,7 @@ A highlighted row is a preview. **LOAD** changes the active leg. A standard stop
 **Exercise 4 · Fly to Jupiter.** Start a new flight at the pad. Open **Star map** from the toolbar or press the top-left **MAP** key on **Nav**. The simulation pauses while the chart is open.
 
 1. Search for **Jupiter** and select the result. You can also open **Solar System** and select the planet directly.
-2. Check the object's name, **Ship range** and **Source**. The chart measures range to the center. The navigation display measures distance to the offset flyby fix.
+2. Check the object's name, **Ship range** and **Source**. The chart measures range to the center. The route list uses nominal fixes. During a gravitational transfer **NAV** measures distance to the computed entry state.
 3. Tap **Set course**. Check for **DIRECT** on the right display. Tap **GO** once, start ignition and leave **AUTO** on.
 4. Expect **Orbit wait** if Earth blocks the track. Leave the drive armed while orbital motion opens a clear path. The ship will align and depart automatically.
 5. After **Flyby complete**, the ship enters **Inertial** flight. Choose a standard leg on **RTE**, tap **LOAD**, then use **DIR** and **GO** to resume the main route.
@@ -209,7 +239,7 @@ Drag the chart to rotate it. Scroll, pinch or use **+** and **−** to change ra
 | Earth blocks departure | Jupiter flyby complete |
 | --- | --- |
 | ![Warp drive still armed with clearance marked OCCULTED while Earth blocks the course.](docs/guide/occulted.jpg) | ![The ORB page now uses Jupiter's gravity and shows ESCAPE and an unbound orbit.](docs/guide/jupiter-orbit.jpg) |
-| **OCCULTED** means Earth is in the way. The drive can stay armed during ascent or in a safe parking orbit. | **ESCAPE** and **UNBOUND** are normal after this pass. The plotted open curve is the ship's local trajectory as it leaves Jupiter. |
+| **OCCULTED** means a body blocks the course. The drive can stay armed during ascent or in a safe parking orbit. | **ESCAPE** and **UNBOUND** are normal after this pass. The plotted open curve is the ship's local trajectory as it leaves Jupiter. |
 
 ### Mission completion
 
@@ -219,11 +249,11 @@ The ship completes the mission as it crosses the dashed boundary, **5 million li
 | --- | --- |
 | ![End-of-flight readouts for peak speed and load, with Restart, Aft view, Events and Map controls.](docs/guide/summary.jpg) | ![The green ship reaches the dashed Local Group limit with MISSION COMPLETE on the navigation display.](docs/guide/exit.jpg) |
 
-On the final leg, **NAV** labels the destination **LIMIT**. Guidance schedules braking so the warp shift or the 1 g drive speed reaches zero at this point. Selecting a galaxy beyond the sphere also gives you a course that ends at the limit. **PEAK SPEED** records the highest travel speed reached, including the warp shift. On the standard flight, **18.37T c** means 18.37 trillion times light speed in the prescribed warp geometry. **PEAK LOAD** records the highest launch load, about **4.01 g**.
+On the final leg, **NAV** labels the destination **LIMIT**. Guidance schedules braking so the warp shift or the 1 g drive speed reaches zero at this point. Selecting a galaxy beyond the sphere also gives you a course that ends at the limit. **PEAK SPEED** records the highest travel speed reached, including the warp shift. On the standard flight, **25.41T c** means 25.41 trillion times light speed in the prescribed warp geometry. **PEAK LOAD** records the highest launch load, about **4.01 g**.
 
 | **DRV** · Review both drives | **REL** · Compare the elapsed clocks |
 | --- | --- |
-| ![Final drive record. Peak local v/c is 0.987459 and peak warp shift is 18.37 trillion c.](docs/guide/record.jpg) | ![The full cockpit at the exit with 12.12113 years of mission time and 4.91024 years aboard.](docs/guide/boundary.jpg) |
+| ![Final drive record. Peak local v/c is 0.987457 and peak warp shift is 25.41 trillion c.](docs/guide/record.jpg) | ![The full cockpit at the exit with 12.12118 years of mission time and 4.91029 years aboard.](docs/guide/boundary.jpg) |
 
 Choose **AFT VIEW** to look back, **EVENTS** to review the flight, or **MAP** to see the full track across the Local Group. **RESTART** asks for confirmation before clearing your flight. To explore another destination, start a fresh mission.
 
@@ -238,6 +268,7 @@ Choose **AFT VIEW** to look back, **EVENTS** to review the flight, or **MAP** to
 | Two-stage launch | [Launch and ascent](#launch-and-ascent) covers ignition, automatic staging, pressure limiting and the live ground track. The flight model accounts for changing mass, thrust, drag, gravity and Earth's rotation. |
 | Orbit and free flight | [Manual flight](#manual-flight) shows how to reach orbit, read the low and high points of the orbit, change attitude and steer toward a fix. The flight computer predicts your path from the current position and velocity. |
 | Interstellar travel | [Six-leg flight](#six-leg-flight) follows an automatic route with [1 g and warp profiles](#drive-profiles), gravitational flybys and a galactic survey. |
+| Arrival guidance | [Flyby or orbit](#flyby-or-orbit) covers the selectable periapsis, approach preview, insertion at apoapsis, repeated cycles and release to coast. |
 | Relativity instruments | [Compare clocks](#read-the-clocks-and-the-sky), local velocities, frequency ratios, aberration and warp geometry. The drive record separates local speed from peak shift. |
 | Black hole | [The Galactic center](#the-galactic-center) features a [Schwarzschild flyby](docs/guide/black-hole-orbit.jpg), a [live trajectory](docs/guide/black-hole-nav.jpg), bent light rays, a rotating disk and gravity-dependent clock rates. |
 | Navigation and diversion | [Change course](#change-course) skips to another leg. The [star map](#star-map) lets you search catalogs, inspect object coordinates and fly a custom course. |
@@ -260,7 +291,7 @@ Choose **AFT VIEW** to look back, **EVENTS** to review the flight, or **MAP** to
 | Full screen | Enters or leaves full screen when supported by the browser. |
 | Window | Drag to look around. Release to return to the ship's viewing direction. |
 
-**Reduce motion** suppresses engine shake, reduces drive effects and makes station changes immediate. **Automatic time scaling** compresses ascent, an armed orbital wait, sublight journeys and gravitational flybys. Keep this enabled for a normal playthrough. With it off at 1×, a year of coordinate time takes a year to play.
+**Reduce motion** suppresses engine shake, reduces drive effects and makes station changes immediate. **Automatic time scaling** compresses ascent, an armed orbital wait, sublight journeys and gravitational encounters. The clock rate tapers into each free-fall segment and eases back down as a flyby ends. Keep this enabled for a normal playthrough. With it off at 1×, a year of coordinate time takes a year to play.
 
 ### Power and drive hardware
 
@@ -327,6 +358,7 @@ The leftmost on-screen action changes with flight phase. **THR −** and **THR +
 | Ascent | **CUTOFF** stops the engine. **RELIGHT** restarts it while propellant remains. |
 | Near-Earth coast | Below 1,500 km, a restart with upper-stage propellant selects manual flight. Use **GO** for a drive departure. |
 | Alignment, cruise or flyby | **STOP** cuts the transfer. During a distant coast, **DRIVE** requests another transfer. |
+| Captured orbit | **RELEASE** keeps the state and returns to a coast. **GO** engages the next departure. |
 | Mission complete or terminated | **RESTART** opens the reset confirmation. **AFT VIEW**, **EVENTS** and **MAP** let you review the flight. |
 
 ### GNC
@@ -345,7 +377,7 @@ The leftmost on-screen action changes with flight phase. **THR −** and **THR +
 | Bottom key | Page and readouts |
 | --- | --- |
 | [ATT](docs/guide/guidance.jpg) | Attitude sphere, target, thrust and velocity markers, range or altitude, speed, throttle, angles and trim. The sphere follows the thrust axis during launch and cabin attitude in space. |
-| [ORB](docs/guide/orbit.jpg) | Current orbit from position and velocity, including apsides, inclination, eccentricity and period. During a transfer this page shows the course, distance, speed, drive state and approach time. |
+| [ORB](docs/guide/orbit.jpg) | Current orbit from position and velocity, including apsides, inclination, eccentricity and period. In transit to a massive body it shows the [arrival solution](docs/guide/solution.jpg). |
 | [ASC](docs/guide/ascent-plot.jpg) | Recorded altitude and speed against mission time for the first 500 seconds of ascent. |
 | [VEC](docs/guide/vectors.jpg) | Position and local velocity or warp shift along the X, Y and Z axes. Check the origin in the header. Compare a warp transfer with the [Jupiter-centered view](docs/guide/jupiter-vectors.jpg). |
 | [REL](docs/guide/sublight-clocks.jpg) | Mission and ship time, clock difference, local speed, Lorentz factor, lapse and rate. Tap **LIGHT** for [frequency and angle changes](docs/guide/optics.jpg) or [warp diagnostics](docs/guide/warp-light.jpg). |
@@ -367,9 +399,9 @@ Press **LOG** on the right bezel or tap **EVENTS** for the [flight log](docs/gui
 
 | Bottom key | Page and available actions |
 | --- | --- |
-| [NAV](docs/guide/track.jpg) | Ground track, transfer plot, flyby path or mission results. Tap **ROUTE**, **TARGET** or **STAR MAP**. |
+| [NAV](docs/guide/track.jpg) | Ground track, transfer plot, approach, flyby, bound orbit or mission results. Tap **ROUTE**, **TARGET** or **STAR MAP**. |
 | [RTE](docs/guide/route.jpg) | Six-leg flight plan. Tap a row or **PREV / NEXT**, then **LOAD**. |
-| [TGT](docs/guide/target.jpg) | Target, right ascension, declination, required yaw and pitch changes, lock error or [drive inhibit](docs/guide/direct.jpg). Tap **ROUTE**, **ALIGN** or the drive action. |
+| [TGT](docs/guide/target.jpg) | **FLYBY / ORBIT**, **PE − / +**, predicted speed and turn angle or apoapsis for modeled masses. **DIR** or steering shows yaw and pitch corrections. Other targets show sky coordinates. Check lock error or the [departure inhibit](docs/guide/direct.jpg). |
 | [SKY](docs/guide/tracker.jpg) | Named stars in the viewing direction with aberration or warp deflection. Near the black hole this instrument remains a catalog reference and omits the gravitational lens. Use **STAR MAP** to select a catalog target. |
 | [MAP](docs/guide/jupiter-map.jpg) | Interactive three-dimensional chart with search, object information, source, distance and the flight plan. |
 
@@ -390,7 +422,7 @@ Select a marker, a search result or a flight-plan entry to inspect it. **Set cou
 
 **Units.** **AU** is an astronomical unit. **ly**, **kly** and **Mly** are light-years, thousands of light-years and millions of light-years. **Mpc** is a megaparsec. **c** denotes the speed of light. **Q** is dynamic pressure, **g** is acceleration relative to standard gravity, and **TR** is trim in degrees per second.
 
-The sky and map use real catalogs and a fixed Solar System snapshot from **2026-04-12 11:10 UTC**. The simulator computes powered ascent, special relativistic motion, proper time and single-body Schwarzschild flybys. The warp bubble, ideal transfer impulses, unbounded energy supply, stationary surveys, time scaling and the 5 Mly exit sphere are game conventions. See [flight equations and derivations](MATHS.md). Read [Sky and map data](docs/DATA.md) for the coordinate frame, sources and limitations.
+The sky and map use real catalogs and a fixed Solar System snapshot from **2026-04-12 11:10 UTC**. The simulator computes powered ascent, special relativistic motion, proper time, single-body Schwarzschild flybys and bound orbits. The warp bubble, endpoint transitions, ideal drives, survey drift, time scaling and 5 Mly exit sphere are game conventions. See [flight equations and derivations](MATHS.md) and [sky and map data](docs/DATA.md) for assumptions, sources and limitations.
 
 ### Optional keyboard shortcuts
 
@@ -419,13 +451,15 @@ With a knob focused, use the arrows to adjust it or **Home** to center it. On th
 | No countdown starts | Resume if paused. Check power, reset the **ABORT** switch, press **MAX** and flip the exposed ignition lever. An open guard alone leaves the ship at **Prelaunch**. |
 | **Set course** is unavailable | Select a destination at least 10,000 km away. Earth is the launch origin. After the flight ends, restart before choosing a new course. |
 | **Coast** after launch | The drive may be on standby. Load the desired course, confirm **AUTO** and press **GO** once. |
-| **Orbit wait** or **EARTH OCCULTATION** | Check **DRV**. If **ARMED**, wait for the track to clear. If the drive rejected an unsafe path and is disarmed, wait for clearance or select another target before engaging again. |
+| **Orbit wait** or **EARTH IN WAY** | Check **DRV**. If **ARMED**, wait for the track to clear. If the drive rejected an unsafe path and is disarmed, wait for clearance or select another target before engaging again. |
 | **Aligning** persists or **Course deviation** appears | Check **TGT**. Charge builds below 5° of pointing error. In cruise a deviation over 38° cuts the drive. Clear trim, tap **DIR** and engage **GO** only if the drive has cut out. |
 | The ship keeps turning | Release any held steering control and press **ZRO**. If **MANUAL** is still showing at the top right of **GNC**, tap **GUIDE** to restore **AUTO**. If only the view moved, release the window drag. |
 | The route changed but the ship is stationary | Confirm **LOAD** or **Set course**. Check that the game is running and throttle is above zero. Resume with **GO** if the drive is idle. |
 | My 1 g trip appears to take years | Turn on **Controls → Automatic time scaling**. Check that **THR** is positive. The displayed elapsed years are part of the simulation. |
 | **Stop drive before changing profile** | Tap **DRV → STOP**, choose the profile and arm again. Recheck clearance and the course. |
-| The bubble is moving but **LOCAL v/c** reads zero | This is expected at the center. Read **SHIFT** for travel rate, or choose **1 G** on the next leg for local acceleration. |
+| The bubble is moving but **LOCAL v/c** reads zero | This is expected during central cruise. Read **SHIFT** for travel rate, or choose **1 G** before the next departure. |
+| **ORBIT** keeps counting and the next leg never starts | Tap **RELEASE** or **GO** once, check the next target and press **GO** again. |
+| I cannot change **PE** | Choose an arrival before engagement. If already in transit, cut the drive, wait for the coast and replan. Survey targets and the outer limit have no orbit controls. |
 | **Terminated** | Open **EVENTS** to review the cause. Confirm **Restart flight** and retry with full throttle and automatic guidance. Ground impact, excessive dynamic pressure and a crew abort can end a launch. |
 
 [Quick start](#quick-start) · [Full tutorial](#full-tutorial) · [Feature list](#feature-list) · [Project setup](README.md) · [Imagery credits](docs/ART.md)

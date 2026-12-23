@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="541" viewBox="0 0 960 541" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="title">Two ways to reach the Moon</title><desc id="desc">The incoming direction points right in both plots. The open trajectory has a nonzero excess speed. The bound trajectory starts at apoapsis and reaches the same periapsis radius at lower speed. Dots mark equal time intervals on each trajectory.</desc>
+<rect width="960" height="541" fill="#0a1522" rx="14"/>
+<text x="30" y="44" text-anchor="start" fill="#f1f6fb" font-size="26" font-weight="700">Two ways to reach the Moon</text>
+<text x="930" y="42" text-anchor="end" fill="#79cfff" font-size="17" font-weight="700">FIG. 17</text>
+<path d="M30 66 L930 66" stroke="#2b4156" stroke-width="1.5" fill="none"/>
+<path d="M480 86 L480 505" stroke="#2b4156" stroke-width="1.5" fill="none"/>
+<text x="32" y="105" text-anchor="start" fill="#79cfff" font-size="20" font-weight="700">FLYBY   /   positive orbital energy</text>
+<text x="510" y="105" text-anchor="start" fill="#72e6be" font-size="20" font-weight="700">ORBIT   /   negative orbital energy</text>
+<text x="32" y="139" text-anchor="start" fill="#b2c7da" font-size="18" font-weight="400">Open path   •   30.52° turn</text>
+<path d="M43 214.8 L301 214.8" stroke="#b2c7da" stroke-width="1.5" stroke-dasharray="6 6" fill="none"/>
+<path d="M113 313 L113 214.8" stroke="#ffc477" stroke-width="1.6" stroke-dasharray="4 4" fill="none"/>
+<path d="M103 313 L123 313" stroke="#ffc477" stroke-width="2" fill="none"/>
+<text x="100" y="272.9" text-anchor="end" fill="#ffc477" font-size="18" font-weight="700">B</text>
+<text x="48" y="183" text-anchor="start" fill="#b2c7da" font-size="17" font-weight="400">Incoming asymptote</text>
+<circle cx="235" cy="313" r="19.7" fill="#28445f" stroke="#79cfff" stroke-width="2"/>
+<path d="M235 313 L254.7 240.6" stroke="#b2c7da" stroke-width="1.6" stroke-dasharray="4 5" fill="none"/>
+<path d="M46.4 220.6 L48.8 220.7 L51.3 220.8 L53.7 220.8 L56.2 220.9 L58.6 221 L61.1 221 L63.5 221.1 L66 221.2 L68.4 221.2 L70.9 221.3 L73.4 221.4 L75.8 221.5 L78.3 221.5 L80.8 221.6 L83.2 221.7 L85.7 221.8 L88.2 221.9 L90.7 222 L93.2 222.1 L95.7 222.2 L98.2 222.3 L100.7 222.4 L103.2 222.5 L105.7 222.6 L108.2 222.7 L110.8 222.8 L113.3 222.9 L115.8 223 L118.3 223.1 L120.9 223.3 L123.4 223.4 L126 223.5 L128.5 223.7 L131.1 223.8 L133.6 224 L136.2 224.1 L138.8 224.3 L141.4 224.4 L144 224.6 L146.5 224.8 L149.1 224.9 L151.7 225.1 L154.3 225.3 L157 225.5 L159.6 225.7 L162.2 225.9 L164.8 226.1 L167.5 226.3 L170.1 226.6 L172.8 226.8 L175.4 227.1 L178.1 227.3 L180.8 227.6 L183.5 227.9 L186.1 228.2 L188.8 228.5 L191.5 228.8 L194.2 229.1 L196.9 229.5 L199.7 229.8 L202.4 230.2 L205.1 230.6 L207.8 231 L210.6 231.4 L213.3 231.8 L216.1 232.3 L218.8 232.7 L221.6 233.2 L224.4 233.7 L227.1 234.2 L229.9 234.8 L232.6 235.4 L235.4 235.9 L238.2 236.5 L240.9 237.2 L243.7 237.8 L246.5 238.5 L249.2 239.2 L252 239.9 L254.7 240.6 L257.5 241.4 L260.2 242.2 L262.9 243 L265.7 243.8 L268.4 244.7 L271.1 245.5 L273.8 246.4 L276.5 247.3 L279.1 248.2 L281.8 249.2 L284.4 250.1 L287.1 251.1 L289.7 252.1 L292.3 253.1 L294.9 254.1 L297.5 255.1 L300 256.1 L302.6 257.2 L305.2 258.2 L307.7 259.3 L310.2 260.4 L312.7 261.4 L315.2 262.5 L317.7 263.6 L320.2 264.7 L322.6 265.8 L325.1 267 L327.5 268.1 L329.9 269.2 L332.4 270.4 L334.8 271.5 L337.2 272.6 L339.6 273.8 L341.9 274.9 L344.3 276.1 L346.7 277.2 L349 278.4 L351.4 279.6 L353.7 280.7 L356 281.9 L358.3 283.1 L360.6 284.2 L362.9 285.4 L365.2 286.6 L367.5 287.8 L369.8 288.9 L372.1 290.1 L374.4 291.3 L376.6 292.5 L378.9 293.6 L381.1 294.8 L383.4 296 L385.6 297.2 L387.8 298.4 L390.1 299.6 L392.3 300.7 L394.5 301.9 L396.7 303.1 L398.9 304.3 L401.1 305.5 L403.3 306.7 L405.5 307.9 L407.7 309 L409.9 310.2 L412.1 311.4 L414.3 312.6 L416.4 313.8 L418.6 315 L420.8 316.2 L422.9 317.3 L425.1 318.5 L427.2 319.7 L429.4 320.9 L431.5 322.1 L433.7 323.3 L435.8 324.5 L438 325.6 L440.1 326.8 L442.2 328 L444.4 329.2" stroke="#79cfff" stroke-width="3.2" fill="none"/>
+<circle cx="46.4" cy="220.6" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="79.1" cy="221.6" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="112.4" cy="222.9" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="146.5" cy="224.8" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="181.7" cy="227.7" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="217.9" cy="232.6" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="254.7" cy="240.6" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="290.6" cy="252.4" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="324.3" cy="266.6" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="356" cy="281.9" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="386.4" cy="297.6" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="415.7" cy="313.4" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="444.4" cy="329.2" r="6" fill="#79cfff" stroke="#0a1522" stroke-width="2"/>
+<circle cx="254.7" cy="240.6" r="6" fill="#ffc477" stroke="#0a1522" stroke-width="2"/>
+<text x="266.7" y="266.6" text-anchor="start" fill="#ffc477" font-size="18" font-weight="700">PE</text>
+<circle cx="46.4" cy="220.6" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<text x="235" y="360" text-anchor="middle" fill="#f1f6fb" font-size="18" font-weight="400">Moon</text>
+<path d="M338 218 L407 249" stroke="#79cfff" stroke-width="2.5" fill="none"/><path d="M399 240 L407 249 L395 249" stroke="#79cfff" stroke-width="2.5" fill="none"/>
+<circle cx="713" cy="313" r="19.7" fill="#28445f" stroke="#79cfff" stroke-width="2"/>
+<path d="M713 313 L713 388" stroke="#b2c7da" stroke-width="1.6" stroke-dasharray="4 5" fill="none"/>
+<path d="M713 163 L716.1 163 L719.2 163.2 L722.4 163.4 L725.5 163.8 L728.6 164.2 L731.7 164.8 L734.8 165.4 L737.8 166.1 L740.9 167 L743.9 167.9 L746.9 168.9 L749.9 170 L752.9 171.2 L755.8 172.6 L758.7 174 L761.6 175.5 L764.4 177.1 L767.2 178.8 L770 180.6 L772.7 182.5 L775.4 184.5 L778 186.6 L780.6 188.8 L783.1 191.1 L785.6 193.5 L788 195.9 L790.3 198.5 L792.6 201.2 L794.9 204 L797 206.8 L799.1 209.8 L801.1 212.8 L803 216 L804.8 219.2 L806.6 222.5 L808.2 225.9 L809.8 229.4 L811.2 233 L812.6 236.7 L813.8 240.5 L814.9 244.3 L815.9 248.2 L816.8 252.2 L817.5 256.3 L818.1 260.5 L818.6 264.7 L818.9 269 L819 273.3 L819 277.8 L818.9 282.2 L818.5 286.8 L818 291.3 L817.3 295.9 L816.4 300.6 L815.3 305.2 L814 309.9 L812.5 314.6 L810.7 319.3 L808.7 324 L806.5 328.6 L804.1 333.2 L801.4 337.7 L798.4 342.2 L795.2 346.6 L791.7 350.9 L788 355 L784 359.1 L779.8 362.9 L775.3 366.6 L770.6 370 L765.6 373.2 L760.4 376.2 L755 378.8 L749.4 381.2 L743.6 383.2 L737.7 384.9 L731.6 386.3 L725.5 387.2 L719.2 387.8 L713 388 L706.8 387.8 L700.5 387.2 L694.4 386.3 L688.3 384.9 L682.4 383.2 L676.6 381.2 L671 378.8 L665.6 376.2 L660.4 373.2 L655.4 370 L650.7 366.6 L646.2 362.9 L642 359.1 L638 355 L634.3 350.9 L630.8 346.6 L627.6 342.2 L624.6 337.7 L621.9 333.2 L619.5 328.6 L617.3 324 L615.3 319.3 L613.5 314.6 L612 309.9 L610.7 305.2 L609.6 300.6 L608.7 295.9 L608 291.3 L607.5 286.8 L607.1 282.2 L607 277.8 L607 273.3 L607.1 269 L607.4 264.7 L607.9 260.5 L608.5 256.3 L609.2 252.2 L610.1 248.2 L611.1 244.3 L612.2 240.5 L613.4 236.7 L614.8 233 L616.2 229.4 L617.8 225.9 L619.4 222.5 L621.2 219.2 L623 216 L624.9 212.8 L626.9 209.8 L629 206.8 L631.1 204 L633.4 201.2 L635.7 198.5 L638 195.9 L640.4 193.5 L642.9 191.1 L645.4 188.8 L648 186.6 L650.6 184.5 L653.3 182.5 L656 180.6 L658.8 178.8 L661.6 177.1 L664.4 175.5 L667.3 174 L670.2 172.6 L673.1 171.2 L676.1 170 L679.1 168.9 L682.1 167.9 L685.1 167 L688.2 166.1 L691.2 165.4 L694.3 164.8 L697.4 164.2 L700.5 163.8 L703.6 163.4 L706.8 163.2 L709.9 163 L713 163" stroke="#72e6be" stroke-width="3.2" fill="none"/>
+<circle cx="713" cy="163" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<circle cx="753.8" cy="171.7" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<circle cx="789.6" cy="197.7" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<circle cx="813.8" cy="240.5" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<circle cx="817" cy="297.5" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<circle cx="785.4" cy="357.7" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<circle cx="713" cy="388" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<circle cx="640.6" cy="357.7" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<circle cx="609" cy="297.5" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<circle cx="612.2" cy="240.5" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<circle cx="636.4" cy="197.7" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<circle cx="672.2" cy="171.7" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<circle cx="713" cy="163" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<circle cx="713" cy="388" r="6" fill="#ffc477" stroke="#0a1522" stroke-width="2"/>
+<text x="725" y="409" text-anchor="start" fill="#ffc477" font-size="18" font-weight="700">PE</text>
+<circle cx="713" cy="163" r="6" fill="#72e6be" stroke="#0a1522" stroke-width="2"/>
+<text x="713" y="274" text-anchor="middle" fill="#f1f6fb" font-size="18" font-weight="400">Moon</text>
+<path d="M712 139 L786 139" stroke="#72e6be" stroke-width="2.5" fill="none"/><path d="M775 134.1 L786 139 L775 143.9" stroke="#72e6be" stroke-width="2.5" fill="none"/>
+<text x="598" y="154" text-anchor="start" fill="#72e6be" font-size="17" font-weight="700">AP entry</text>
+<text x="240" y="466" text-anchor="middle" fill="#79cfff" font-size="19" font-weight="700">Entry   1.616 km/s</text>
+<text x="720" y="466" text-anchor="middle" fill="#72e6be" font-size="19" font-weight="700">Entry   0.498 km/s</text>
+<text x="240" y="503" text-anchor="middle" fill="#b2c7da" font-size="18" font-weight="400">B-plane offset   8641.4 km</text>
+<text x="720" y="503" text-anchor="middle" fill="#b2c7da" font-size="18" font-weight="400">Radial period   24.55 h</text>
+</svg>

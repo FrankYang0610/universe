@@ -2,15 +2,15 @@
 
 [Flight experiments](#flight-experiments) · [Choose a question](#choose-a-question) · [Reproduce the figures](#reproduce-the-figures) · [Pilot's guide](GUIDES.md)
 
-A pilot can cross 10.33 light-years in **4.91 years of ship time** while every local speed stays below light speed. A different drive can cover a much greater distance in seconds with **zero** local speed. Follow the clocks, look through the window and reconstruct both trips from their equations.
+A pilot can cross 10.33 light-years in **4.91 years of ship time** while every local speed stays below light speed. A different drive can cover a much greater distance in seconds with **zero** local speed during its central cruise. Follow the clocks, look through the window and reconstruct both trips from their equations.
 
 ## The Saturn example
 
-**Read the left screen with the other two.** In this frame the center instrument gives a range of **348,060 km**. The right instrument shows **287,792 km** of altitude and a periapsis height of **287,732 km**. Can those three numbers tell us how fast the ship is moving?
+**Read the left screen with the other two.** At the instant shown, the center instrument gives a range of **348,002 km**. The right instrument shows **287,734 km** of altitude. Switch the center instrument to **ORB** to find a periapsis height of **287,732 km** and an eccentricity of **3.80**. How fast is the ship moving?
 
-![The Saturn pass from the pilot's seat. The left gauge shows 22.88 km/s, the center gives range and the right plots a Schwarzschild flyby with eccentricity 3.80.](docs/saturn.jpg)
+![The Saturn pass from the pilot's seat. The left gauge shows 22.88 km/s, the center gives range and the right plots the path near periapsis.](docs/saturn.jpg)
 
-Subtract altitude from range to recover Saturn's reference radius, $R=60{,}268$ km. Add that to the periapsis height to get $r_p=348{,}000$ km. The navigation screen also supplies the eccentricity $e=3.80$. With the [gravitational parameter](docs/DATA.md) $\mu=37{,}940{,}584.8418$ km³/s², define two lengths and an energy constant.
+Subtract altitude from range to recover Saturn's reference radius, $R=60{,}268$ km. Add that to the periapsis height to get $r_p=348{,}000$ km. The orbit fit also supplies the eccentricity $e=3.80$. With the [gravitational parameter](docs/DATA.md) $\mu=37{,}940{,}584.8418$ km³/s², define two lengths and an energy constant.
 
 $$
 \begin{aligned}
@@ -25,11 +25,11 @@ The result is $K=305.26907$ km²/s². At the range $r$ on the center screen, a s
 $$
 \begin{aligned}
 v&=\sqrt{\frac{K+2\mu/r}{1+K/c^2}} \\
-&\simeq 22.87533\ \mathrm{km/s}.
+&\simeq 22.87613\ \mathrm{km/s}.
 \end{aligned}
 $$
 
-That rounds to **22.88 km/s**. At periapsis the unrounded speed was **22.8762 km/s**. The **T+** beside **PERIAPSIS** tells you that moment has passed. Gravity here is weak enough that a Newtonian calculation would give the same readout. Try [the same geometry at Sagittarius A*](#a-pass-by-sagittarius-a) to see what changes in a strong field.
+That rounds to **22.88 km/s**. A fraction of a pilot second later, the unrounded speed at periapsis reaches **22.8762 km/s**. Gravity here is weak enough that a Newtonian calculation gives the same readout. Try [the same geometry at Sagittarius A*](#a-pass-by-sagittarius-a) to see what changes in a strong field.
 
 ## Choose a question
 
@@ -48,6 +48,8 @@ That rounds to **22.88 km/s**. At periapsis the unrounded speed was **22.8762 km
 | [The dashed track predicts the ascent](#integration-and-prediction) | Runge–Kutta integration on a rotating Earth |
 | [The next periapsis shifts](#reading-an-orbit) | Recovering a relativistic orbit and measuring numerical error |
 | [The drive waits for Jupiter](#routes-and-clearance) | Aim points and minimum clearance |
+| [Two approaches to the same Moon](#handoff-between-a-track-and-an-encounter) | B-plane targeting, velocity matching and orbit insertion |
+| [Arrival slows without a jump](#smooth-automatic-time-scaling) | Separate playback time from physical acceleration |
 | [The shift exceeds light speed](#alcubierre-warp) | Spacetime geometry, expansion and wall energy |
 | [Light can fall behind the ship](#light-in-the-bubble) | Axial null points and a ray table for the window |
 | [The warp arrival time changes](#the-warp-flight-plan) | A distance law with smooth starts and stops |
@@ -56,7 +58,7 @@ That rounds to **22.88 km/s**. At periapsis the unrounded speed was **22.8762 km
 | [Earth curves away at the horizon](#the-horizon-and-shadows) | Ray intersections, quadratic roots and shader lighting |
 | [A switch feels mechanical](#the-responsive-cockpit) | Exponential response, bilinear interpolation, signals and sound |
 
-**Scope.** This game joins static one-body exteriors, flat interstellar tracks and a prescribed warp spacetime. Rocket stages apply finite forces. A fictional drive supplies instantaneous changes of momentum when matching transfer and encounter trajectories. The handoffs preserve position and both elapsed clocks. No fuel budget is assigned to these impulses or the 1 g interstellar engine. This choice lets the pilot compare three kinds of motion in one flight. It leaves out a global many-body spacetime, cosmological expansion, spin of the black hole and any engineering mechanism for creating a warp bubble.
+**Scope.** The simulation joins static one-body exteriors, flat interstellar transfers and a prescribed warp geometry. The planner matches position and coordinate velocity at moving boundaries. Short interpolated regions join the local clock and motion models. Rocket stages consume propellant. The ideal 1 g drive, orbit insertion and warp field have no engineered energy or fuel supply. The model omits moving ephemerides, a global many-body spacetime, cosmological expansion and black hole spin.
 
 **Reading the equations.** Bold letters are vectors. For a position $\mathbf r$, its length is $r=\lVert\mathbf r\rVert$ and its direction is $\hat{\mathbf r}=\mathbf r/r$ when $r>0$. The time variable is identified in each section. The metric signature is $(-,+,+,+)$. Trigonometric functions take radians unless a degree sign appears. Each longer derivation folds away.
 
@@ -231,7 +233,7 @@ The [nearby galaxy converter](scripts/catalog.mjs) runs the inverse relation. Fo
 
 ## Three clocks
 
-At the end of the standard flight, **276.70 pilot seconds** have passed since the countdown began. Mission time reads **12.12113 yr** and ship time reads **4.91024 yr**. Select **REL → CLOCKS** on the center instrument. Press the time at the top of the window to switch its reference between **T+** and **τ+**.
+At the end of the standard flight, **290.50 pilot seconds** have passed since the countdown began. Mission time reads **12.12118 yr** and ship time reads **4.91029 yr**. Select **REL → CLOCKS** on the center instrument. Press the time at the top of the window to switch its reference between **T+** and **τ+**.
 
 | Time | What it measures |
 | --- | --- |
@@ -241,11 +243,11 @@ At the end of the standard flight, **276.70 pilot seconds** have passed since th
 
 At 2× a 1/60 s frame contributes four pilot steps. The accumulator keeps its fractional remainder. Pausing or opening the star map freezes the flight. Hidden tabs skip advances. If your machine cannot draw four frames a second, the cap makes the flight take longer in real time.
 
-**Automatic time scaling** chooses how much coordinate time to visit per pilot step. The 1 g leg to Ross 248 takes an underlying 12.118 years even though its full-throttle playback takes 30 pilot seconds. Turn scaling off and one pilot second advances one coordinate second. The ratio $d\tau/dt$ at the same physical state is unchanged.
+**Automatic time scaling** chooses how much coordinate time to visit per pilot step. The 1 g leg to Ross 248 takes an underlying 12.117 years even though its full-throttle playback takes 30 pilot seconds. Turn scaling off and one pilot second advances one coordinate second. The ratio $d\tau/dt$ at the same physical state is unchanged.
 
 | REL on the 1 g leg | REL on the black hole pass |
 | --- | --- |
-| ![Mission and ship clocks, local speed, Lorentz factor and accumulated delays just after turnover on the Ross leg.](docs/guide/sublight-clocks.jpg) | ![Near Sagittarius A*, both the lapse and the motion reduce the clock rate. The cumulative gravity delay has risen to 146.784 seconds.](docs/guide/black-hole-clocks.jpg) |
+| ![Mission and ship clocks, local speed, Lorentz factor and accumulated delays just after turnover on the Ross leg.](docs/guide/sublight-clocks.jpg) | ![Near Sagittarius A*, both the lapse and the motion reduce the clock rate. The cumulative gravity delay has risen to 148.820 seconds.](docs/guide/black-hole-clocks.jpg) |
 
 At each event a reference observer measures a local physical speed $v$. In a static Schwarzschild exterior the reference is a stationary observer at the same radius. In flat space it is at rest in the transfer frame. In warp it moves normally to the spatial slices. With lapse $\alpha$ and Lorentz factor $\gamma$,
 
@@ -280,7 +282,7 @@ e&=(z-s)-y,\quad s\gets z .
 \end{aligned}
 $$
 
-The residual feeds roundoff back into the next step. The 1 g drive integrates proper time analytically and the encounter table integrates the small rate deficits directly.
+The residual feeds roundoff back into the next step. The 1 g drive integrates proper time analytically in flat space and the encounter table integrates the small rate deficits directly.
 
 </details>
 
@@ -302,7 +304,7 @@ w(h)={}&1+6S(0.015,0.42,h) \\
 \end{aligned}
 $$
 
-It rises from 1 to 7 and then to 13. Each powered step is divided into $\lceil w\Delta t/0.0333\rceil$ slices. At 13× this gives four slices of about 0.0271 s. In a safe, armed orbit waiting for a clear path, automatic timing advances 120 mission seconds per flight second. Massive-body encounters last 12.5 pilot seconds each, with 26 s reserved for Sagittarius A*. Warp runs directly in coordinate seconds.
+It rises from 1 to 7 and then to 13. Each powered step is divided into $\lceil w\Delta t/0.0333\rceil$ slices. At 13× this gives four slices of about 0.0271 s. In a safe, armed Earth orbit waiting for a clear path, automatic timing advances 120 mission seconds per pilot second. Warp runs directly in coordinate seconds.
 
 <details>
 <summary><strong>Derive the smooth transition from its endpoint conditions</strong></summary>
@@ -321,6 +323,63 @@ Thus $A=-2$ and $B=3$. The derivative $6u(1-u)$ vanishes at both joins. This let
 </details>
 
 [Frame accumulator](src/main.ts) · [Phase timing in `Mission.step`](src/flight/mission.ts) · [`smooth` and `clamp`](src/flight/universe.ts)
+
+### Smooth automatic time scaling
+
+A continuous velocity in kilometers per mission second can still look discontinuous on the screen. If $s$ is pilot time and $t$ is coordinate time, the apparent rate is $(d\mathbf x/dt)(dt/ds)$. The simulator changes **both factors** continuously on a guided arrival. Switching off automatic scaling makes $dt/ds=1$.
+
+For a transfer lasting $D$ coordinate seconds in $T\le D$ pilot seconds, set $u=s/T$. The base transfer clock uses
+
+$$
+\begin{aligned}
+t(s)&=s+(D-T)I_n(u) \\
+I_n(u)&=K_n\int_0^u z^n(1-z)^n\,dz \\
+K_n&=\frac{(2n+1)!}{(n!)^2}.
+\end{aligned}
+$$
+
+The normalized integral equals 0 at the start and 1 at the end. Its integrand vanishes at both ends. Consequently $dt/ds=1$ at both joins and $dt/ds\ge1$ everywhere. Larger $n$ gives finer control near the edges. We use 4, 6 or 9 as the coordinate duration crosses $10^9$ and $10^{12}$ seconds. A midflight throttle replan inherits the current rate and tapers the excess while preserving the total interval.
+
+<details>
+<summary><strong>Normalize the transfer clock and derive the flyby plateau</strong></summary>
+
+Repeated integration by parts gives $1/K_n$ for the definite integral over the unit interval. Expanding $(1-z)^n$ gives a finite sum. With $j=n+k+1$, each term is $(-1)^k\binom{n}{k}u^j/j$ before normalization. The implementation evaluates the shorter half and uses the symmetry $I_n(1-u)=1-I_n(u)$. If a pilot switches automatic scaling back on, a monotone inverse recovers the current point on this clock.
+
+A flyby instead spends most of its time at one rate $R$. Over each end interval of length $h$ the excess above 1× uses the quintic $Q(u)=10u^3-15u^4+6u^5$. Its first two derivatives vanish at both joins. Since $\int_0^1Q(u)\,du=1/2$, the two ramps together contribute one full interval of excess rate.
+
+$$
+\begin{aligned}
+D&=T+(R-1)(T-h) \\
+R&=\frac{D-h}{T-h}.
+\end{aligned}
+$$
+
+The normal ramp is 1.35 pilot seconds. Flybys take 16 pilot seconds, or 28 at Sagittarius A*. **ORBIT** ramps up once and then keeps going, with one radial cycle every 42 pilot seconds, or 64 at Sagittarius A*. The first cycle includes an extra fraction of a second for the initial ramp. On release the clock returns to 1× as the vehicle continues to coast. No change of playback rate changes the geodesic or the ratio of ship time to coordinate time at the same event.
+
+</details>
+
+<details>
+<summary><strong>Give a very short approach enough time to see the target</strong></summary>
+
+A direct 1 g transfer to Sagittarius A* can compress the final approach to less than one pilot second. To keep the body in view, find the coordinate time $A$ still to fly when the remaining transfer displacement is $5r_p$. The planner searches backward along the actual final burn. Let $h$ be the smaller of 6 pilot seconds and $0.28T$. If the unadjusted approach would be shorter than $h$, set $B=2(A-h)$ and $S=D-T-B$. Apply the change only if $0<B<0.75(D-T)$.
+
+With the argument of each $I$ clipped to $[0,1]$, use two overlapping terms.
+
+$$
+\begin{aligned}
+u_1&=s/(T-h) \\
+u_2&=(s-T+2h)/(2h) \\
+t(s)&=s+S I_n(u_1)+B I_3(u_2).
+\end{aligned}
+$$
+
+At $s=T-h$ the first integral has reached 1 and the second is halfway through its interval. The coordinate time left is $h+B/2=A$. At $s=T$ both terms have reached 1, so $t(T)=D$. Neither term can make the clock run backward and both derivatives vanish at the outer endpoints. A replan first reserves the integral of the incoming rate taper. Turning time scaling off bypasses the schedule.
+
+The resulting **APPROACH** or **INSERTION** view begins inside $4r_p$ of the planned entry. In the default 1 g Ross 248 flight it lasts about 5.5 pilot seconds. The change stretches the view of the approach while preserving the total 30 pilot seconds and the physical solution.
+
+</details>
+
+[Playback and inverse clock](src/flight/playback.ts)
 
 ## Special relativity
 
@@ -371,7 +430,7 @@ Set $\mathbf u$ to the local velocity of Earth's rotating atmosphere. When both 
 
 ### Constant proper acceleration
 
-The ideal interstellar drive supplies up to $g=0.00980665$ km/s² of acceleration as felt aboard. With signed proper acceleration $a$ along a fixed line, the specific momentum obeys $dq/dt=a$. The controller plans the exact braking distance before it accelerates.
+The ideal interstellar drive supplies up to $g=0.00980665$ km/s² of acceleration as felt aboard. With signed proper acceleration $a$ along a fixed line, the specific momentum obeys $dq/dt=a$. The one-dimensional result below is a reference case for the vector solver.
 
 ![On the left the Ross 248 track stays inside a light cone. On the right the speed rises as the fraction of mission time recorded by the ship falls.](docs/maths/worldline.svg)
 
@@ -389,11 +448,11 @@ For $a=0$, $\Delta\tau=\Delta t/\gamma_0$. At full throttle, a rest-to-rest leg 
 
 | Ross 248, default flight | Computed value |
 | --- | ---: |
-| Injection-to-injection distance | 10.334485 ly |
-| Coordinate time, both burns | 12.118014 yr |
-| Proper time, both burns | 4.907138 yr |
+| Departure-to-entry distance | 10.334485 ly |
+| Coordinate time, both burns | 12.116992 yr |
+| Proper time, both burns | 4.906116 yr |
 | Peak $\gamma$ | 6.334120 |
-| Peak local speed | 0.987459 c |
+| Peak local speed | 0.987457 c |
 | Ship seconds per coordinate second at peak | 0.157875 |
 
 <details>
@@ -438,24 +497,62 @@ For $|z|<10^{-3}$ the code uses $A\simeq z^2/3+z^4/5+z^6/7$, including $A=0$ on 
 
 </details>
 
-<details>
-<summary><strong>Find the turnover when the pilot changes throttle</strong></summary>
+### A transfer between two moving states
 
-Write $\delta=\gamma-1=q^2/[c^2(\gamma+1)]$. Braking at $-g$ from $q_0$ to rest requires $D_0=c^2\delta_0/g$. With remaining length $L$ and new positive acceleration $a$, add the ramp and braking distances.
+The scalar calculation above gives a useful check. The actual flight leaves Saturn at about 19.57 km/s and must reach Ross 248 with a different speed **and direction**. The solver works with three-component specific momentum $\mathbf q=\gamma\mathbf v$. Here $\mathbf v$ is the transfer coordinate derivative. In the flat section it is also the local physical velocity. The target is the [entry state of the encounter](#handoff-between-a-track-and-an-encounter).
+
+The planner varies a trial peak vector $\mathbf q_p$. It integrates the burn from $\mathbf q_0$ to $\mathbf q_p$, a possible coast, and the braking segment to $\mathbf q_1$. The residual $\mathbf R$ is the sum of the three integrated displacements minus the required vector $\mathbf D$. A damped Newton iteration estimates its three Jacobian columns by central differences and solves for the correction. A trial step is halved when it increases the miss. An invalid solution inhibits engagement.
 
 $$
 \begin{aligned}
-L&=\frac{c^2(\delta_p-\delta_0)}{a}
-+\frac{c^2\delta_p}{g} \\
-\delta_p&=\delta_0+\frac{a(L-D_0)}{c^2(1+a/g)} .
+\mathbf R={}&\Delta\mathbf x_{\rm burn}+\Delta\mathbf x_{\rm coast}\\
+&+\Delta\mathbf x_{\rm brake}-\mathbf D .
 \end{aligned}
 $$
 
-Cap $\delta_p$ at $\gamma(0.99)-1$. Recover $q_p=c\sqrt{\delta_p(2+\delta_p)}$. Any distance remaining after both burns becomes a coast at $q_p/\gamma_p$. Zero throttle coasts until braking must begin. Zero throttle at rest gives an indefinite wait. Braking retains the full 1 g capacity. A throttle change replans from the current momentum and distance. **STOP** exits the drive and preserves sublight velocity for free flight.
+At the 0.99 c limit, the trial magnitude beyond the cap controls coast duration. A throttle change before braking restarts this calculation with the current position and momentum. At zero throttle the planner can coast and reserve the terminal maneuver. Braking has priority once it begins. The default leg has no speed-limited coast. The two burns take **6.058972 yr** and **6.058021 yr**. Their difference comes from matching the endpoint velocities.
+
+<details>
+<summary><strong>Integrate a non-collinear burn with bounded proper acceleration</strong></summary>
+
+Parameterize a burn with a constant vector $\mathbf b=d\mathbf q/dt$. Then $\mathbf q(t)=\mathbf q_0+t\mathbf b$. The four-velocity is $U=(c\gamma,\mathbf q)$, so the four-acceleration is $A=\gamma\,dU/dt$. Its time component is $\mathbf q\cdot\mathbf b/c$ and its spatial component is $\gamma\mathbf b$. With the $(-,+,+,+)$ convention,
+
+$$
+\begin{aligned}
+a^2&=\gamma^2\lVert\mathbf b\rVert^2-
+(\mathbf q\cdot\mathbf b)^2/c^2 \\
+&=\lVert\mathbf b\rVert^2+\lVert\mathbf q\times\mathbf b\rVert^2/c^2 .
+\end{aligned}
+$$
+
+Because $\mathbf q\times\mathbf b$ is constant, each segment has constant proper acceleration magnitude. For $\Delta\mathbf q=\mathbf q_1-\mathbf q_0$, choose the duration
+
+$$
+\begin{aligned}
+W&=\lVert\mathbf q_0\times\Delta\mathbf q\rVert/c \\
+\Delta t&=\sqrt{\lVert\Delta\mathbf q\rVert^2+W^2}/a .
+\end{aligned}
+$$
+
+Split $\mathbf q$ into a component along $\Delta\mathbf q$ and a constant transverse vector $\mathbf q_\perp$. The integral of the parallel velocity follows from $d\gamma/dt=(\mathbf q\cdot\mathbf b)/(\gamma c^2)$. The transverse displacement is simply $\mathbf q_\perp\Delta\tau$. For the proper-time integral, substitute $q_\parallel=\sqrt{c^2+\lVert\mathbf q_\perp\rVert^2}\sinh\eta$. The half-angle identity from the scalar case still applies.
+
+$$
+\begin{aligned}
+S&=\gamma_0+\gamma_1 \\
+z&=\lVert\Delta\mathbf q\rVert/(cS) \\
+A_z&=\operatorname{atanh}(z)/z-1 \\
+\Delta\tau&=2\Delta t(1+A_z)/S \\
+\Delta\mathbf x&=\frac{\Delta t}{S}(\mathbf q_0+\mathbf q_1+2A_z\mathbf q_\perp).
+\end{aligned}
+$$
+
+At zero increment take $A_z=0$. These formulas give ordinary uniform drift. Tests independently integrate $\mathbf q/\gamma$ with Simpson quadrature and check the four-acceleration norm. The production calculation samples the final segment backward from the target to retain the last few kilometers accurately.
 
 </details>
 
-[Drive planner and exact segment integrals](src/flight/transit.ts) · [Velocities and boosts](src/flight/spacetime.ts)
+**Local overlap.** The analytic solution is a flat-spacetime thrust model. At each endpoint a short region, at most 40% of the endpoint radius or 20% of the transfer length, fades the local gravity parameter with the cubic transition. The planner preserves the coordinate velocity there and converts it back to the local frame. The clock adds the gravity delay and the difference between curved and flat motion delays to the exact flat integral. The 1 g bound refers to the ideal flat-space drive calculation. These overlaps approximate the change of chart and do not integrate a self-consistent thrust field in a many-body spacetime.
+
+[Vector drive planner and exact integrals](src/flight/burn.ts) · [Velocities and boosts](src/flight/spacetime.ts) · [Independent quadrature](tests/trajectory.test.mjs)
 
 ### Aberration and Doppler shift
 
@@ -620,7 +717,7 @@ B&=6+2e\cos\chi \\
 \end{aligned}
 $$
 
-A bound orbit has $0\le e<1$. An open flyby uses $e>1$ over the range where the radius stays positive. Ordinary planned passes use $e=3.8$. The Sagittarius A* pass uses $e=1.4$. The pilot selects the target. The game supplies the injection state.
+A bound orbit has $0\le e<1$. An open flyby uses $e>1$ over the range where the radius stays positive. Ordinary planned passes use $e=3.8$. The Sagittarius A* pass uses $e=1.4$. The pilot can select a bound arrival with $e=1/3$ or an open pass. Both are solved before departure.
 
 ![The Saturn trajectory in its own orbital plane. Equal time markers separate near the closest approach at 348,000 km.](docs/maths/flyby.svg)
 
@@ -672,7 +769,7 @@ dr/d\tau&=H e\sin\chi/(P J).
 \end{aligned}
 $$
 
-At the injection distance $r_i$, choose the inbound root $\chi_i=-\arccos[(P/r_i-1)/e]$. The outbound endpoint uses the positive root at $1.65r_p$. The [encounter table](src/flight/geodesic.ts) integrates the angle, coordinate time and two clock delays in 1,024 panels. For each integrand $g$ the panel rule is
+For a flyby set $r_i=2.8r_p$ and choose the inbound root $\chi_i=-\arccos[(P/r_i-1)/e]$. The outbound endpoint uses the positive root at the same radius. A bound trajectory covers $[-\pi,\pi]$. The [encounter table](src/flight/geodesic.ts) integrates the angle, coordinate time and two clock delays in 1,024 panels. For each integrand $g$ the panel rule is
 
 $$
 \begin{aligned}
@@ -690,7 +787,7 @@ $$
 \mathbf w=\dot r\,\mathbf n+(H/r)\mathbf t .
 $$
 
-The plane contains the entry offset and the projected direction to the aim offset. Rotating the entry radius by the integrated azimuth to $\chi=0$ fixes the periapsis direction. The actual closest point can differ from the planning fix even at the same radius. The tests also integrate the original vector equation independently to check the table.
+The incoming direction and the perpendicular projection of the nominal offset define the plane. The [asymptotic angle or apoapsis condition](#handoff-between-a-track-and-an-encounter) fixes the orientation of its periapsis. The tests integrate the original vector equation independently to check the table.
 
 </details>
 
@@ -702,15 +799,15 @@ The fourth route entry targets the Galactic center. The game takes a mass of **4
 
 At this mass $r_s$ is about **12,261,894 km**. The plan takes the ship to $r_p=8r_s=16m$. That is about 98.10 million km from the center. The local speed reaches **114,918 km/s**. The ship clock ticks just **0.863961 s** per coordinate second at periapsis.
 
-![Over almost 90 coordinate minutes the two rate factors decline and recover. The gravity and motion delays continue growing throughout.](docs/maths/dilation.svg)
+![Over about 121 coordinate minutes the two rate factors decline and recover. The gravity and motion delays continue growing throughout.](docs/maths/dilation.svg)
 
 | During the pass | Result |
 | --- | ---: |
-| Coordinate duration | 5,393.581 s |
-| Proper duration | 4,856.757 s |
-| Delay assigned to gravity | 243.359 s |
-| Delay assigned to motion | 293.465 s |
-| Flight playback with automatic timing | 26 s |
+| Coordinate duration | 7,259.830 s |
+| Proper duration | 6,593.383 s |
+| Delay assigned to gravity | 297.892 s |
+| Delay assigned to motion | 368.555 s |
+| Flight playback with automatic timing | 28 s |
 
 The graph starts its counters at entry. **REL** keeps its counters running from liftoff, so it includes previous legs. The clock-rate curve rises again after periapsis while accumulated delays keep increasing.
 
@@ -1011,7 +1108,7 @@ $$
 \end{aligned}
 $$
 
-**DELTA YAW** and **DELTA PITCH** show the signed changes in the two angles. **LOCK ERROR** is the angle between the two directions in space. During alignment the target is the fix. During an encounter the guidance aims at the aberrated center direction. For the unit direction $\hat{\mathbf d}$,
+**DELTA YAW** and **DELTA PITCH** show the signed changes in the two angles. **LOCK ERROR** is the angle between the two directions in space. During alignment the target is the planned entry point. On final approach the controller progressively shifts its aim toward the aberrated center direction. The view stays on that center during free fall. For the unit direction $\hat{\mathbf d}$,
 
 $$
 \epsilon=\arccos\left(\operatorname{clamp}(\mathbf f\cdot\hat{\mathbf d},-1,1)\right).
@@ -1036,7 +1133,7 @@ $$
 
 With both pitches near $33.5^\circ$ and a yaw difference of $11.2^\circ$, this gives $\epsilon\approx9.34^\circ$. Near a pole, a large yaw change can move the direction very little. For small differences in radians, $\epsilon^2\approx(\Delta\beta)^2+\cos^2\!\beta\,(\Delta\psi)^2$.
 
-The signed angle helper wraps errors into $[-180^\circ,180^\circ)$. Turning from $359^\circ$ to $1^\circ$ therefore asks for $+2^\circ$. Automatic control multiplies the signed error by 2.95 s⁻¹, or 6 s⁻¹ during a pass, then caps the pitch and yaw rates at 22°/s in ascent or 42°/s otherwise. Manual inputs add trim and approach their target rates smoothly.
+The signed angle helper wraps errors into $[-180^\circ,180^\circ)$. Turning from $359^\circ$ to $1^\circ$ therefore asks for $+2^\circ$. Automatic control multiplies the signed error by 2.95 s⁻¹, or 6 s⁻¹ during final approach, a pass or a bound orbit, then caps the pitch and yaw rates at 22°/s in ascent or 42°/s otherwise. Manual inputs add trim and approach their target rates smoothly.
 
 </details>
 
@@ -1224,7 +1321,7 @@ At 200 km above the reference Earth this gives 7.7885 km/s. The automatic upper 
 
 ### A body and a fix are different points
 
-The star map reports the distance to an object's **center**. The flight plan measures distance to a **fix** chosen beside the body. At the pad the Moon is about 386,202 km from the pilot and the lunar fix is about 386,258 km away. The fix itself is **6600 km from the lunar center**. A lateral offset changes the line-of-sight distance only slightly.
+The star map reports the distance to an object's **center**. The flight plan measures distance to a **fix** chosen beside the body. At the pad the Moon is about 386,202 km from the pilot and the lunar fix is about 386,258 km away. The fix itself is **6600 km from the lunar center**. On **RTE** this nominal fix supplies a repeatable distance estimate. For a body with a modeled mass, the planner turns its offset into an orbit. **NAV** then measures the remaining distance to the entry state.
 
 For a center $\mathbf c$, planned departure point $\mathbf p$ and reference up direction $\hat{\mathbf U}$, the standard route constructs a perpendicular plane. Here $\operatorname{unit}(\mathbf z)=\mathbf z/\lVert\mathbf z\rVert$ for a nonzero vector.
 
@@ -1256,11 +1353,11 @@ At $d=386201.75$ km and $D=6600$ km, the extra distance is only **56.39 km**. Th
 
 ### Earth in the way
 
-An armed drive normally becomes available at **100 km above the pad**. There is a second geometric test. The entire straight segment from the ship to the fix has to clear a sphere of radius $R_E+60$ km. A high vehicle can still have a blocked course.
+An armed drive normally becomes available at **100 km above the pad**. There is a second geometric test. The entire straight segment from the ship to the computed entry point has to clear a sphere of radius $R_E+60$ km. A high vehicle can still have a blocked course.
 
 ![As the ship orbits, the minimum height along the Jupiter course rises from 650 km below Earth's surface to just above the 60 km safety buffer.](docs/maths/clearance.svg)
 
-Let $\mathbf p$ be the geocentric ship position and $\mathbf d=\mathbf f_{\rm fix}-\mathbf p$. The closest point to Earth's center on the finite segment has parameter $u_*$.
+Let $\mathbf p$ be the geocentric ship position and $\mathbf d=\mathbf x_{\rm entry}-\mathbf p$. The closest point to Earth's center on the finite segment has parameter $u_*$.
 
 $$
 \begin{aligned}
@@ -1269,7 +1366,9 @@ h_{\min}&=\lVert\mathbf p+u_*\mathbf d\rVert-R_E .
 \end{aligned}
 $$
 
-For a direct Jupiter departure, [DRV shows OCCULTED](docs/guide/occulted.jpg) even with the vehicle safely in orbit. At the start of the wait $h_{\min}\approx-650.47$ km. After 329 mission seconds it is **59.66 km**. At 330 s it reaches **60.95 km** and the drive can start aligning. At the 120× waiting rate these 330 s take **2.75 flight seconds**.
+For a direct Jupiter departure, [DRV shows OCCULTED](docs/guide/occulted.jpg) even with the vehicle safely in orbit. At the start of the wait the line passes about 650 km beneath the surface. After 329 mission seconds it is **59.72 km**. At 330 s it reaches **61.01 km** and the drive can start aligning. At the 120× waiting rate these 330 s take **2.75 flight seconds**.
+
+On departure from another gravitating body the same segment test allows a 4% radial margin. When the local body blocks the route, the ship waits in free fall for an opening. This is a local line-of-sight screen. It gives no guarantee of clearance from intervening third bodies along an entire curved transfer.
 
 <details>
 <summary><strong>Minimize the distance on the segment and explain the clamp</strong></summary>
@@ -1292,23 +1391,103 @@ For distinct endpoints $F''=2\lVert\mathbf d\rVert^2>0$. Setting $F'=0$ gives th
 
 ### Handoff between a track and an encounter
 
-A selected fix $\mathbf f$ determines a steering direction $\hat{\mathbf d}$. Let $\mathbf o=\mathbf f-\mathbf c$ be the offset from the target center, and let $D$ be the current distance to the fix. For a body with a modeled gravitational parameter, the [track constructor](src/flight/transit.ts) hands off to free fall before the nominal fix.
+**Try two arrivals at the Moon.** Use **TGT → FLYBY**, then repeat from the pad with **TGT → ORBIT**. Both paths reach the same default periapsis radius, 6,600 km. The flyby enters at 1.616 km/s and leaves again. The bound solution enters at 0.498 km/s at its farthest point. At that instant the radial speed vanishes, yet the transverse speed carries the spacecraft around the Moon.
+
+![The lunar B-plane offset and open trajectory beside the ellipse entered tangentially at apoapsis.](docs/maths/arrival.svg)
+
+A trajectory joins **states**. A position match alone permits a velocity jump, which would require an impulse. The [ESA GODOT trajectory guide](https://godot.io.esa.int/docs/guides/cosmos/trajectory.html) describes propagation arcs, maneuver models and matching points. [JPL's lunar trajectory design methods](https://descanso.jpl.nasa.gov/monograph/series12/LunarTraj--03Chapter2Methodology.pdf#page=32) show how corrections can reduce a velocity discontinuity at an interior point. Here the planner solves a smaller boundary-value problem. It constructs the receiving orbit first, then uses its entry state as the terminal constraint for the drive.
+
+For the switch at $t_b$, use a common nonrotating basis, a common origin after translation and the mission coordinate time $t$. A superscript $-$ denotes the end of the transfer and $+$ the start of free fall.
 
 $$
 \begin{aligned}
-s&=\min(2.6\lVert\mathbf o\rVert,0.65D) \\
-\mathbf x_i&=\mathbf o-s\hat{\mathbf d} \\
-r_p&=\min(\lVert\mathbf o\rVert,0.985\lVert\mathbf x_i\rVert).
+\mathbf x(t_b^-)&=\mathbf x(t_b^+) \\
+\frac{d\mathbf x}{dt}(t_b^-)&=\frac{d\mathbf x}{dt}(t_b^+) \\
+\tau(t_b^-)&=\tau(t_b^+).
 \end{aligned}
 $$
 
-Here $\mathbf x_i$ is the body-centered entry point. A periapsis at or beneath the surface is rejected. This construction explains the remaining **TO FIX** distance when the navigation display changes to the encounter plot. A fictional matching impulse sets the ship's four-velocity for the [computed encounter](#turning-points-and-the-shape-of-a-flyby). For a survey with no central mass, the track ends at the fix and station keeping lasts 8.8 s.
+These conditions give a continuously differentiable position curve, often called $C^1$ continuity. The metric and residual local motion also approach their receiving values, so the ship clock keeps its rate. The 1 g planner can change its thrust direction at turnover and cut thrust at entry. That allows a finite jump in acceleration.
 
-The standard plan chooses 1 g for the third transfer and warp for the other five. The **DRV** page can override the next leg. Both approaches use the same clearance and alignment checks. Aim within $5^\circ$ to increase the charge at 0.55 per pilot second. Outside that cone the charge falls at 0.35 per pilot second. From empty, a steady lock takes about 1.82 s. A deviation beyond $38^\circ$ during transfer cuts the drive.
+#### Flyby targeting
+
+The [JPL B-plane](https://cneos.jpl.nasa.gov/glossary/b_plane.html) is perpendicular to the incoming asymptote. Let $\hat{\mathbf S}$ point from departure toward the target center. Let $\mathbf o$ be the nominal offset of the fix from that center. The **−** and **+** controls adjust $k$ from 1 to 3 in steps of 0.25. They scale a radius measured from the center. **PE** reports height above the surface.
+
+$$
+\begin{aligned}
+r_p&=k\lVert\mathbf o\rVert \\
+\hat{\mathbf B}&=\operatorname{unit}\bigl(\mathbf o-\hat{\mathbf S}(\mathbf o\cdot\hat{\mathbf S})\bigr) \\
+B&=H/\sqrt K,\qquad v_\infty=\sqrt K/E .
+\end{aligned}
+$$
+
+Here $H$ is specific angular momentum, $E$ is the conserved dimensionless energy and $K=c^2(E^2-1)$. The incoming **asymptote** characterizes the receiving flyby. The powered approach only has to meet the state on that flyby at a finite radius. The nominal fix sets a side and a scale. The B-vector length, the entry radius and the periapsis radius are three different measurements.
+
+<details>
+<summary><strong>Derive the impact parameter, turning angle and orientation</strong></summary>
+
+Far from the mass, $\lVert d\mathbf x/d\tau\rVert\to\sqrt K$ and $dt/d\tau\to E$. The perpendicular lever arm of the limiting line is $B$, so $H=B\sqrt K$. The angular momentum points along $\hat{\mathbf B}\times\hat{\mathbf S}$. At infinity $1+e\cos\chi=0$. Use the relativistic azimuth integral from the [radial solution](#turning-points-and-the-shape-of-a-flyby).
+
+$$
+\begin{aligned}
+\chi_\infty&=\arccos(-1/e) \\
+U(\chi)&=1-(6+2e\cos\chi)m/P \\
+\Phi&=\int_0^{\chi_\infty}\frac{d\chi}{\sqrt{U(\chi)}} \\
+\delta&=2\Phi-\pi .
+\end{aligned}
+$$
+
+The radial direction at the incoming limit is $-\hat{\mathbf S}$ and the positive tangent is $\hat{\mathbf B}$. Rotate that pair forward through $\Phi$ to fix the periapsis basis.
+
+$$
+\begin{aligned}
+\hat{\mathbf R}_p&=-\hat{\mathbf S}\cos\Phi+\hat{\mathbf B}\sin\Phi \\
+\hat{\mathbf T}_p&=\hat{\mathbf S}\sin\Phi+\hat{\mathbf B}\cos\Phi .
+\end{aligned}
+$$
+
+When $m/P$ is small, $\delta\to2\arcsin(1/e)$ and $B/r_p\to\sqrt{(e+1)/(e-1)}$. For the lunar pass this predicts **30.515°** and **8,641.4 km**. For Sagittarius A* the full integral gives **119.326°**. The deflection describes the asymptotes, which extend beyond the displayed segment. The model freezes the body's position, so there is no gain in heliocentric energy from a moving planet. [NASA's gravity-assist explanation](https://science.nasa.gov/learn/basics-of-space-flight/primer/) describes that additional effect.
+
+</details>
+
+#### Orbit insertion
+
+A spacecraft arriving on an unpowered positive-energy orbit will escape. [NASA's encounter guide](https://science.nasa.gov/learn/basics-of-space-flight/chapter16-1/) explains why an orbiter must shed energy. The simulator allows the ideal drive to do that work **before** it disengages. Selecting **ORBIT** chooses a different boundary condition from the beginning. A pilot cannot convert a flyby into a bound orbit by relabeling the state at entry.
+
+We choose $e=1/3$, so $P=r_p(1+e)$ and $r_a=P/(1-e)=2r_p$. At entry the radius points along $\hat{\mathbf B}$ and the tangent along $\hat{\mathbf S}$. The radial derivative is zero, the transverse proper derivative is $H/r_a$ and the coordinate derivative is $(d\tau/dt)\mathbf w$. The resulting $K$ is negative. For the Moon this gives a radial period of **24 h 33 min 11 s** and a periapsis speed of **0.995 km/s**.
+
+<details>
+<summary><strong>Continue through the next apoapsis without resetting the orbit</strong></summary>
+
+One radial cycle goes from $\chi=-\pi$ to $+\pi$. Its duration $D$ is the integral of $dt/d\chi$. Take $U(\chi)=1-(6+2e\cos\chi)m/P$. The accumulated azimuth exceeds one full turn by
+
+$$
+\Delta\omega=\int_{-\pi}^{\pi}\frac{d\chi}{\sqrt{U(\chi)}}-2\pi .
+$$
+
+Expand $(1-x)^{-1/2}=1+x/2+O(x^2)$. The cosine term integrates to zero over a full period. The leading advance is $6\pi m/P$. The full integral gives about **64.78°** per radial cycle at the default Sagittarius A* orbit. At 1.25 times the default periapsis radius the result is **49.01°**. The [trajectory tests](tests/trajectory.test.mjs) also integrate the equations of motion independently and measure the angle between successive apoapsis vectors.
+
+For $N=\lfloor t/D\rfloor$, look up the state at $t-ND$, rotate it through $N\Delta\omega$ and add $N$ full cycles of clock delay. This keeps the path and clocks continuous across the table boundary. **GO** releases the spacecraft to ordinary free propagation with that same position and momentum. A subsequent **GO** starts the next transfer when the path is clear.
+
+</details>
+
+For the four standard flybys, compare the entry and periapsis speeds in km/s with the full pass duration in coordinate seconds.
+
+| Body | Entry → PE | Time |
+| --- | ---: | ---: |
+| Moon | 1.616 → 1.888 | 21,227 |
+| Saturn | 19.574 → 22.876 | 92,388 |
+| Ross 248 | 305.414 → 356.937 | 11,060 |
+| Sgr A* | 78,518 → 114,918 | 7,260 |
+
+The standard plan chooses 1 g for the third transfer and warp for the other five. **DRV** overrides one leg. Both drives require clearance and alignment. Aim within $5^\circ$ to increase the charge at 0.55 per pilot second. Outside the cone the charge falls at 0.35 per pilot second. A steady lock from empty takes about 1.82 s. Manual deviation beyond $38^\circ$ commands a cutoff. Warp takes a finite interval to release.
+
+[Endpoint constraints](src/flight/trajectory.ts) · [Geodesic table](src/flight/geodesic.ts) · [Arrival controls](GUIDES.md#flyby-or-orbit)
+
 
 ## Alcubierre warp
 
-On the Saturn transfer, open **DRV** and **REL → LIGHT** together. In the image below the shift is about **347 c**, the bridge has zero velocity relative to the local normal observer and the forward null point sits **216.8 m** ahead. Both clocks advance at equal rates for the duration of this leg. The previously accumulated difference remains.
+On the Saturn transfer, open **DRV** and **REL → LIGHT** together. In the image below the shift is about **855 c**, the bridge has zero velocity relative to the local normal observer and the forward null point sits **211.7 m** ahead. Both clocks advance at equal rates in this central part of the leg. They can differ during local departure and arrival.
 
 ![Warp flight toward Saturn. The left graph shows the bubble and forward null point. The center reports speed, expansion and wall energy. The right screen follows the track to Saturn.](docs/guide/warp.jpg)
 
@@ -1318,7 +1497,9 @@ $$
 ds^2=-c^2dt^2+\lVert d\mathbf x-\mathbf V f(\rho)\,dt\rVert^2 .
 $$
 
-The lapse is one and each spatial slice is flat. The normal observers move with coordinate velocity $\mathbf V f$. The bridge follows $\mathbf x=\mathbf X(t)$ where $f(0)=1$. Substitute $d\mathbf x=\mathbf Vdt$ and the spatial term vanishes. This gives $ds^2=-c^2dt^2$ and $d\tau=dt$ even when $V>c$. The Lorentz factor always uses the local velocity relative to those observers.
+The lapse is one and each spatial slice is flat. The normal observers move with coordinate velocity $\mathbf V f$. During central cruise the bridge follows $\mathbf x=\mathbf X(t)$ where $f(0)=1$. Substitute $d\mathbf x=\mathbf Vdt$ and the spatial term vanishes. This gives $ds^2=-c^2dt^2$ and $d\tau=dt$ even when $V>c$. The Lorentz factor always uses the local velocity relative to those observers.
+
+At the edges the simulator adds a local velocity and interpolates the endpoint field. Its optical model composes the frozen-field ray mapping with a local Lorentz boost. The sky shader reverses the order to sample a source for each pixel. This approximation omits the full time-dependent propagation of light through the changing geometry.
 
 **Physical limitation.** The game specifies $\mathbf X(t)$ and the shape of the wall. The equations imply a negative energy density in parts of that wall. The simulation displays the required density. It supplies no matter source, construction mechanism or causal control of the front from the bridge. This is a fictional drive with a calculable geometry. See [Alcubierre and Lobo on warp-drive constraints](https://arxiv.org/abs/2103.05610).
 
@@ -1459,65 +1640,143 @@ The [null-ray solver](src/flight/warpLight.ts) tabulates 385 angular samples at 
 
 ## The warp flight plan
 
-The metric permits a prescribed center trajectory. The game chooses one with gentle endpoints, a rapid middle and a finite arrival time. In the Saturn leg the center covers **1,561,861,061 km** in **22 s** at full demand. Its peak coordinate speed is about **2,148.57 c** after **12.092 s**. At no time is that shift passed to a local Lorentz boost.
+On the Saturn leg, **TRACK** shows the magnitude of the local velocity plus the shift, combined as vectors. **DRV** separates **SHIFT** from **LOCAL DRIFT**. Watch those values in the last second. The field dies away while the spacecraft moves into free fall at **19.574 km/s**. This composite readout separates into a local speed and a shift on **DRV**. For the actual position derivative the planner combines the shift with the coordinate derivative $\mathbf w\,d\tau/dt$. The two definitions agree in flat space. The switch to **FLYBY** preserves both the local speed and the coordinate velocity.
 
-![Distance and shift speed against coordinate seconds on the Saturn transfer. The shift vanishes at the endpoints and peaks slightly after halfway in time.](docs/maths/transfer.svg)
+![Actual integration samples around the Saturn handoff. The gold warp shift decays and the blue local motion rises. Their vector sum reaches the green geodesic speed.](docs/maths/handoff.svg)
 
-Let $L$ be the distance to injection and $A,B$ the positive departure and arrival scales in the flight plan, each capped at $L$. For elapsed drive time $s$ out of $T$, set $u=s/T$. The dimensionless progress polynomial $p$ and total logarithmic span $W$ are
+### Match the two moving endpoints
+
+Let $\mathbf x_j,\mathbf v_j,\mathbf a_j$ be the position, coordinate velocity and coordinate acceleration from each endpoint's local solution. Use $j=0$ for departure and $j=1$ for arrival. Each endpoint has a short window of duration $d$, normally 1.6 s. A signed time $s$ points forward from departure or backward from arrival. Set $u=\min(1,|s|/d)$ and define
 
 $$
 \begin{aligned}
-p(u)&=10u^3-15u^4+6u^5 \\
-W&=\ln\frac{(A+L)(B+L)}{AB}.
+F(u)&=(1-u)^3(1+3u+6u^2) \\
+G(u)&=(1-u)^3(1+3u) \\
+\mathbf J'_j(s)&=\mathbf v_j F(u)+s\mathbf a_j G(u).
 \end{aligned}
 $$
 
-Given $\Delta=\exp(Wp)-1$, the exact track distance is
-
-$$
-x=\frac{A(L+B)\Delta}{L+A+B+A\Delta}.
-$$
-
-The drive clock runs at $ds/dt=k$, where $k$ equals throttle multiplied by $1-0.93S(5,36,\epsilon)$ for pointing error $\epsilon$ in degrees. At fixed $k>0$ the displayed approach time is $(T-s)/k$. With zero throttle or manual deflection, there is no finite prediction displayed. Manual steering displaces the bubble along the nose direction. Recoupling constructs a new track from the current position.
+At $s=0$ the local contribution has the required velocity and acceleration. At $|s|=d$ it has faded to zero. Integrate from zero to obtain the displacement $\mathbf J_j(s)$. Plan the translation between $\mathbf x_0+\mathbf J_0(d)$ and $\mathbf x_1+\mathbf J_1(-d)$. Denote this corrected length by $L$ and its direction by $\hat{\mathbf n}$.
 
 <details>
-<summary><strong>Derive the distance and its analytic velocity, including the endpoint conditions</strong></summary>
+<summary><strong>Integrate the local motion and verify the joins</strong></summary>
 
-Map $x\in[0,L]$ to a dimensionless logarithmic coordinate by setting
-
-$$
-w(x)=\ln\frac{(x+A)(L+B)}{A(L-x+B)} .
-$$
-
-Then $w(0)=0$, $w(L)=W$. Set $w(x)=Wp(u)$ and clear the denominator after exponentiation. Collecting the $x$ terms yields the explicit distance law above. Use `expm1` at departure. The identity $1-p(u)=p(1-u)$ gives the remaining distance directly by swapping $A,B$ and using $1-u$. This preserves the short remaining distance near a very distant target.
-
-For a polynomial with zero slope and curvature at both ends, choose $p'(u)=C u^2(1-u)^2$. Its integral on $[0,1]$ is $C/30$. Normalization gives $C=30$ and integration gives the quintic. Differentiating the distance coordinate yields
+With $s$ clipped to $[-d,d]$, the primitive is
 
 $$
 \begin{aligned}
-\frac{dw}{dx}&=\frac1{x+A}+\frac1{L-x+B} \\
-Q&=(x+A)(L-x+B) \\
-V&=\frac{Wk\,p'(u)\,Q}{T(L+A+B)}.
+A&=1-2.5u^3+3u^4-u^5 \\
+B&=0.5-1.5u^2+1.6u^3-0.5u^4 \\
+\mathbf J_j&=s\mathbf v_j A+s^2\mathbf a_j B .
 \end{aligned}
 $$
 
-At either endpoint $p'=p''=0$. For constant command both speed and coordinate acceleration vanish there. A pilot command change, emergency cutoff or new trajectory can interrupt this smooth schedule.
+Differentiate on either side of zero using $s\,du/ds=u$. This gives $\mathbf J'_j$ above. If $l$ is the distance translated by the shift, the two equivalent interior representations of the ship position are
+
+$$
+\begin{aligned}
+\mathbf x_{\rm early}&=\mathbf x_0+\mathbf J_0(t)+l\hat{\mathbf n} \\
+\mathbf x_{\rm late}&=\mathbf x_1+\mathbf J_1(t-T) \\
+&\quad -(L-l)\hat{\mathbf n}.
+\end{aligned}
+$$
+
+The two expressions agree where the primitives are constant by definition of the corrected axis. We use the closer endpoint for numerical accuracy. If the shift speed and its derivative vanish at the edges, the total position, velocity and coordinate acceleration match the free-fall limits there. The window is capped at 15% of the leg and at $D/[6(\lVert\mathbf v_0\rVert+\lVert\mathbf v_1\rVert)]$ for endpoint separation $D$, with a 1 km/s floor on the denominator.
+
+For a static exterior, $\lambda=d\tau/dt=\alpha^2/E$ and $\mathbf v=\lambda\mathbf w$. Differentiating that product gives
+
+$$
+\mathbf a=\lambda^2\frac{d\mathbf w}{d\tau}+
+\frac{2\mu(\mathbf v\cdot\hat{\mathbf r})}{r^2c^2\alpha^2}\mathbf v .
+$$
+
+The first term uses the [Schwarzschild geodesic acceleration](#free-fall-and-commanded-thrust). Positions stay body-relative while the field is active. In the overlap the game scales $\mu$ by $F$ and converts the residual coordinate derivative into the local static frame before computing the clock rate. It accumulates those rates by trapezoidal integration. This is an interpolation between two models. It does not solve Einstein's field equations for a moving bubble in a curved exterior.
 
 </details>
 
-[Warp geometry and progress law](src/flight/transit.ts) · [Flight plan scales](src/flight/universe.ts) · [Steering and stops](src/flight/mission.ts)
+### Resolve both the long cruise and the last kilometer
+
+A linear distance axis gives little time to see a planet arrive. A purely logarithmic axis can crowd almost the entire crossing into a brief peak. The planner uses a linear fraction $w=0.54$ and a logarithmic fraction $1-w$. The positive scales $A,B$ set the resolution near each endpoint. At full throttle $u=t/T$ for the scheduled duration $T$.
+
+$$
+\begin{aligned}
+H&=\ln(1+L/A) \\
+&\quad +\ln(1+L/B) \\
+g(l)&=\ln(1+l/A) \\
+&\quad +\ln\frac{L+B}{L-l+B} \\
+Y(l)&=w\frac lL+(1-w)\frac{g(l)}{H} \\
+Y(l(t))&=35u^4-84u^5 \\
+&\quad +70u^6-20u^7 .
+\end{aligned}
+$$
+
+![Distance and shift speed between the Moon and Saturn. A broad cruise peaks at 854.81 c near eleven seconds.](docs/maths/transfer.svg)
+
+The standard Saturn run has $L=1{,}561{,}881{,}287$ km, $A=1413.27$ km, $B=1355.89$ km and $H=27.872444$. The peak shift occurs about 11 seconds into the 22 s transfer. The scale lengths are capped by the route values, the corrected length and the endpoint rules $1200+6T\lVert\mathbf v_0\rVert$ and $64+3T\lVert\mathbf v_1\rVert$ in kilometers. These are game design parameters.
+
+<details>
+<summary><strong>Derive the speed bound and invert the distance law</strong></summary>
+
+Choose $p'(u)=C_0 u^3(1-u)^3$. Integration on $[0,1]$ gives $C_0/140$, so normalization fixes $C_0=140$. Integrating once more from 0 to $u$ yields the polynomial above. Its first three derivatives vanish at each endpoint. Differentiating $Y(l(t))=p(u)$ gives
+
+$$
+\begin{aligned}
+g'(l)&=\frac{L+A+B}{(l+A)(L-l+B)} \\
+Y'(l)&=\frac wL+\frac{1-w}{H}g'(l) \\
+V&=\frac{140u^3(1-u)^3}{T Y'(l)} .
+\end{aligned}
+$$
+
+Since $u(1-u)\le1/4$ and $Y'\ge w/L$, the speed satisfies $0\le V\le 2.1875L/(wT)$. The derivative is positive, so exactly one distance corresponds to each progress value. Let $q=g(l)/H$ and $\Delta=\exp(Hq)-1$. Solving for $l$ gives
+
+$$
+l(q)=\frac{A(L+B)\Delta}{L+A+B+A\Delta}.
+$$
+
+Use a bracketed Newton iteration for $(1-w)q+w\,l(q)/L-p(u)=0$, with bisection for any unsafe step. The code evaluates $\Delta$ with `expm1`. For the remaining distance it exchanges $A,B$ and uses the reflected time. Near arrival this avoids subtracting a distance of a few millimeters from millions of light-years.
+
+</details>
+
+<details>
+<summary><strong>Slow the angular sweep during a tangential capture</strong></summary>
+
+An orbit entry is nearly perpendicular to the radius. Even when distance changes smoothly, the target can move rapidly across the window. For a straight approach tangent to an apoapsis circle of radius $r_a$, the angle still to turn at distance $d$ from the tangent point is $\arctan(d/r_a)$. Its derivative with respect to distance is $r_a/(r_a^2+d^2)$.
+
+For a warp capture take $\Theta=\arctan(L/r_a)$ and $\eta=0.285$. The new progress variable reserves a fraction for this angle, keeping the same linear weight and reducing the logarithmic weight.
+
+$$
+\begin{aligned}
+Z(l)&=1-\frac{\arctan((L-l)/r_a)}{\Theta}\\
+Y_{\rm cap}(l)&=w\,l/L+\eta Z(l)\\
+&\quad +(1-w-\eta)g(l)/H .
+\end{aligned}
+$$
+
+This derivative stays positive and retains the lower bound $w/L$. The same speed bound and endpoint conditions hold. The angle is a timing proxy for the geometric approach. Actual pointing follows the source direction transformed through the [warp optics table](#light-in-the-bubble) and the local observer boost. In the tests the body stays within 15° of the viewing direction throughout the last four periapsis radii of each standard orbit insertion with either drive.
+
+</details>
+
+**Throttle and steering.** Throttle scales the advance of the profile clock. Guidance filters the command and fades its effect near the two local windows so the matched boundary velocities remain valid. **APPROACH** is a forecast using the current profile rate. During manual steering the shift slews toward the stick direction and local momentum propagates freely. The precomputed arrival is then invalid. **GDE** releases the old field and solves again from the current state.
+
+**Cutoff.** Suppose the shift at cutoff is $\mathbf V_0$. Over a short interval $h$ the release follows $\mathbf V_0(1-3u^2+2u^3)$ for $u=t/h$. Integrating gives $\Delta\mathbf x=h\mathbf V_0(u-u^3+u^4/2)$. A full release adds $h\mathbf V_0/2$ to the independent drift. The normal cap is 1.25 s. The controller can shorten it to protect an endpoint or the mission boundary. A manual cutoff at 100 km/s with the full interval therefore adds 62.5 km of travel.
+
+[Warp schedule](src/flight/transit.ts) · [Local polynomials](src/flight/trajectory.ts) · [Cutoff and reacquisition](src/flight/mission.ts) · [Continuity tests](tests/trajectory.test.mjs)
 
 ## Leaving the Local Group
 
 ### Andromeda and the outbound course
 
-The warp leg ends at the Andromeda fix, 177,000 ly from its modeled center. For 8.8 s the ship stays there with $\mathbf v=0$ in the flat chart and $d\tau=dt$. The game does not assign a point mass to a whole galaxy. After the survey the ship aligns for the final outbound leg.
+The warp leg reaches the Andromeda fix, 177,000 ly from its modeled center, at a prescribed tangent speed of 2,400 km/s. For 8.8 s the ship drifts inertially with $d\tau=dt\sqrt{1-v^2/c^2}$. That covers 21,120 km in the survey interval. No point mass is assigned to the entire galaxy. For a catalog star without a mass in the flight model the corresponding survey speed is 60 km/s. These two speeds are game parameters.
+
+![Andromeda survey track with a 2,400 km/s drift, 7,440 km passed and 5.70 seconds remaining.](docs/guide/survey.jpg)
+
+**Read the distance locally.** In this frame, $8.80-5.70=3.10$ seconds have elapsed. At 2,400 km/s, the ship has covered 7,440 km. A single $1/120$ s pilot step advances the ship by 20 km. At this distance from Earth the spacing between adjacent floating-point coordinates along a large axis can exceed that step. The navigation display uses $s=v\,\Delta t$ from the fix, and the world position uses the same displacement from the stored survey origin.
 
 ### One ship, two distance readings
 
-The last leg heads from the Andromeda survey fix toward the catalog direction of KKH98 as seen from that fix. The game's **5 Mly** limit is a sphere centered at the midpoint $\mathbf G$ of the Milky Way and Andromeda centers. It is a mission convention. Membership of the actual Local Group has no sharp spherical boundary.
+The last leg aims for the intersection calculated from the Andromeda survey fix toward the catalog direction of KKH98 as seen from that fix. The game's **5 Mly** limit is a sphere centered at the midpoint $\mathbf G$ of the Milky Way and Andromeda centers. It is a mission convention. Membership of the actual Local Group has no sharp spherical boundary.
 
-![The line from Andromeda toward KKH98 meets the Local Group limit. The radial gap closes smoothly from 87.4 light-years to zero in the final 0.3 seconds.](docs/maths/exit.svg)
+![The ray from Andromeda toward KKH98 meets the Local Group limit. The last two seconds bring the remaining shift distance from about 58 km to zero.](docs/maths/exit.svg)
 
 Compute the two readouts with different origins. The world coordinate origin is Earth.
 
@@ -1529,7 +1788,7 @@ d_{\rm Earth}&=\lVert\mathbf r_{\rm ship}\rVert .
 \end{aligned}
 $$
 
-The standard flight ends **5,000,000 ly from the midpoint** and **6,242,869.4 ly from Earth**. The latter rounds to **6.243 Mly** on **NAV**. Notice how the curve flattens on the right. With 0.2 s left the gap to the sphere is 26.10 ly. With 0.1 s left it is only 3.29 ly, roughly one eighth as large. The quintic schedule has a cubic leading term in the time remaining. At the last instant both shift speed and acceleration reach zero.
+The standard flight ends **5,000,000 ly from the midpoint** and **6,242,869.4 ly from Earth**. The latter rounds to **6.243 Mly** on **NAV**. With 0.2 s left the remaining shift distance is 5.304 m. With 0.1 s left it is 0.336 m, about one sixteenth as large. The leading term in the time remaining is fourth order. At the endpoint the shift and its first two time derivatives vanish.
 
 <details>
 <summary><strong>Find the outbound intersection and schedule the stop</strong></summary>
@@ -1562,15 +1821,15 @@ D &= (R-q)(R+q) \\
 \end{aligned}
 $$
 
-The flight computer uses $\ell_*$ as the transfer length. The warp schedule finishes at $t=T$ and a 1 g transfer budgets enough distance to brake all the way to rest. The same rule applies when the selected galaxy lies beyond the mission sphere. On the standard route, the last two 120 Hz samples are **0.001919 ly** and **0 ly** inside the limit.
+The intersection sets the target. The standard path starts from the actual drifting ship and corrects for its endpoint motion. A 1 g transfer budgets enough distance to brake all the way to rest. A custom course beyond the sphere also ends on its boundary. One pilot tick before the default warp arrival, the internal distance still to travel is about **0.0164 mm** and the shift is **7.87 mm/s**. An absolute galaxy-scale coordinate cannot resolve that gap. The planner uses its local remaining distance and waits for the profile to finish.
 
-With manual warp steering, the instantaneous direction can change on every pilot step. The computer calculates the remaining distance along that direction. If the planned step crosses the sphere, it bisects the monotonically increasing distance law within the step and advances the clocks only up to the intersection. This is a mission cutoff. A smooth stop needs the guided braking profile.
+With manual warp steering, the instantaneous direction can change at every pilot step. The controller forecasts a release along the mean velocity $\mathbf v_{\rm drift}+\mathbf V/2$. When the boundary enters that stopping interval it tapers the shift to zero. A crossing inside a single manual step has a final safeguard. The integrator bisects the distance law and advances the clocks only up to the intersection.
 
 </details>
 
 | Flight result | Boundary readout |
 | --- | --- |
-| ![Transfer drive safe with the speed gauge at zero, peak shift 18.37 trillion c and peak load 4.01 g.](docs/guide/summary.jpg) | ![The navigation display reports mission complete with the ship at the 5 Mly limit and 6.243 Mly from Earth.](docs/guide/exit.jpg) |
+| ![Transfer drive safe with the speed gauge at zero, peak shift 25.41 trillion c and peak load 4.01 g.](docs/guide/summary.jpg) | ![The navigation display reports mission complete with the ship at the 5 Mly limit and 6.243 Mly from Earth.](docs/guide/exit.jpg) |
 
 [Outbound geometry](src/flight/universe.ts) · [Final step and survey motion](src/flight/mission.ts) · [Cockpit at the boundary](docs/guide/boundary.jpg)
 
@@ -1632,7 +1891,7 @@ There is no division by depth. The map can rotate to reveal points that overlap 
 
 At roughly $5.9\times10^{19}$ km from Earth, adjacent representable 64-bit floating-point values around that **scalar magnitude** are already 8192 km apart. A single 32-bit value at the same magnitude would have a spacing of about $4.4\times10^{12}$ km. The exact spacing of each stored coordinate depends on its own size.
 
-The simulator keeps world coordinates in JavaScript numbers. During a gravitational encounter it retains a separate body-centered offset and evolves that small vector directly. The transfer planner also evaluates position from the nearer endpoint to reduce cancellation. For a globe, it first subtracts the observer, then places the globe center 300 rendering units away along the resulting unit direction. It scales the globe radius to $300R/D$. This preserves the ratio $R/D$ used for angular size. Galaxy disks use a similar scale at 1700 units. Stellar point data use their own parsec or megaparsec coordinates and subtract an observer in the matching units.
+The simulator keeps world coordinates in JavaScript numbers. During a gravitational encounter it retains a separate body-centered offset and evolves that small vector directly. The transfer planner also evaluates position from the nearer endpoint to reduce cancellation. For a globe, it first subtracts the observer, then places the globe center 300 rendering units away along the resulting unit direction. It scales the globe radius to $300R/D$. This preserves the ratio $R/D$ used for angular size. Galaxy disks use a similar scale at 1700 units. Stellar point data use their own parsec or megaparsec coordinates and subtract an observer in the matching units. In inertial flight the integrator carries sub-resolution coordinate increments forward, using the same compensated addition idea as the clocks.
 
 <details>
 <summary><strong>Derive the floating-point spacing and the limit of recentering</strong></summary>
@@ -1822,10 +2081,11 @@ Start a fresh mission for each experiment. Use the [illustrated pilot's guide](G
 | Launch at full throttle in **AUTO**. Watch **ENG** and later **SYS**. | Expect a first reduction near 32.17 kPa and a later reduction as mass falls. |
 | Leave **MODE** at **STBY** and wait for **Coast**. Open **ORB**. Estimate the period from the mean of the two apsis heights plus Earth's radius. | About 88.45 mission minutes. Compare with **01:28:27**. |
 | [Select Jupiter](GUIDES.md#star-map) before launch and arm the drive. | **OCCULTED** persists past 100 km until orbital motion clears the ray. |
-| During an aligned warp transfer, reduce throttle toward 50%. | The predicted remaining time doubles at half throttle for the same progress. The live value also changes while you move the control. |
+| During an aligned warp transfer, reduce throttle toward 50%. | Away from the two endpoint windows the remaining time estimate grows as the profile rate falls. |
+| Select **TGT → ORBIT** before the Moon transfer. Check **NAV** and **ORB** at the next apoapsis. | The Moon remains at one focus. Radial velocity reaches zero while transverse velocity stays near 498 m/s. Tap **GO** once to coast and again to depart. |
 | At Saturn, read **RANGE** on **ATT** and **ALTITUDE** on **NAV**. | Their difference is about 60,268 km on either side of periapsis. |
 | On the 1 g leg open **REL → LIGHT** at turnover. | The forward ratio approaches 12.59. The rear ratio is its reciprocal. Switch to **CLOCKS** and compare the Lorentz factor with the reciprocal clock rate. |
-| Repeat with **RTE → Ross 248 → LOAD** and **DRV → WARP** before arming. | The warp chart gives equal clock increments. Local speed at the center is zero even during the fastest shift. |
+| Repeat with **RTE → Ross 248 → LOAD** and **DRV → WARP** before arming. | The central cruise gives equal clock increments. Local speed at the center is zero even during the fastest shift. |
 | At Sagittarius A*, compare **LAPSE** to **dτ/dt**. | Divide the first by **LORENTZ** to recover the second. The gravity delay continues growing after periapsis. |
 | Finish the last leg and compare **NAV** with **MAP**. | The dashed 5 Mly limit uses the midpoint. **FROM EARTH** reads about 6.243 Mly. |
 
@@ -1839,22 +2099,22 @@ node scripts/maths.mjs --check
 node scripts/warp.mjs --check
 ```
 
-The [figure script](scripts/maths.mjs) runs the flight model without a browser. It flies a parking orbit, a Jupiter diversion and the six-leg mission with neutral inputs and automatic timing. It prints measurements, checks independent calculations and compares all 16 SVG files. The [ray table script](scripts/warp.mjs) reproduces the binary lookup used by the WebGL shaders. Run either script without `--check` to regenerate its files after a deliberate model change.
+The [figure script](scripts/maths.mjs) runs the flight model without a browser. It flies a parking orbit, a Jupiter diversion and the six-leg mission with neutral inputs and automatic timing. It prints measurements, checks independent calculations and compares all 18 SVG files. The [ray table script](scripts/warp.mjs) reproduces the binary lookup used by the WebGL shaders. Run either script without `--check` to regenerate its files after a deliberate model change.
 
-The [relativity tests](tests/relativity.test.mjs) exercise boosts, local clocks, conservation laws, relativistic precession, null rays and both drive profiles. The measurements below use elapsed pilot seconds since the start of the five-second countdown at 1× with no pauses. MET and ship time start at liftoff. The cockpit refreshes less often than the solver, so your first visible sample may be slightly later.
+The [trajectory tests](tests/trajectory.test.mjs) verify endpoint derivatives, independent quadrature, multi-orbit precession, the playback clock, manual cutoff and velocity continuity along the route. The [relativity tests](tests/relativity.test.mjs) exercise boosts, local clocks, conservation laws, relativistic precession, null rays and both drive profiles. The measurements below use elapsed pilot seconds since the start of the five-second countdown at 1× with no pauses. MET and ship time start at liftoff. The cockpit refreshes less often than the solver, so your first visible sample may be slightly later.
 
-| Event | At 1× | MET then ship time |
+| Event | 1× | MET then ship |
 | --- | ---: | --- |
 | Align at 100 km | 35.32 s | 00:02:50<br>00:02:50 |
-| Moon pass begins | 55.39 s | 00:03:10<br>00:03:10 |
-| Saturn pass begins | 94.26 s | 04:25:17<br>04:25:17 |
-| 1 g acceleration begins | 112.23 s | 23:29:36<br>23:29:36 |
-| Ross 248 pass begins | 142.23 s | 12y 044d 02:00:23<br>4y 332d 07:28:06 |
-| Sagittarius A* pass begins | 183.03 s | 12y 044d 04:17:50<br>4y 332d 09:45:33 |
-| Andromeda survey begins | 246.10 s | 12y 044d 05:48:21<br>4y 332d 11:07:07 |
-| Local Group cleared | 276.70 s | 12y 044d 05:48:51<br>4y 332d 11:07:38 |
+| Moon pass begins | 55.42 s | 00:03:15<br>00:03:15 |
+| Saturn pass begins | 98.56 s | 05:57:30<br>05:57:30 |
+| 1 g burn starts | 119.58 s | 31:37:23<br>31:37:23 |
+| Ross 248 pass begins | 149.58 s | 12y 044d 01:10:42<br>4y 332d 06:38:13 |
+| Sgr A* pass begins | 193.95 s | 12y 044d 04:15:31<br>4y 332d 09:43:01 |
+| M31 survey starts | 259.90 s | 12y 044d 06:17:08<br>4y 332d 11:33:32 |
+| Local Group cleared | 290.50 s | 12y 044d 06:17:39<br>4y 332d 11:34:03 |
 
-**Clock audit.** The last state has 382,513,731.806 s of mission time and 154,955,258.153 s aboard. The 227,558,473.653 s difference before rounding comes from 243.479 s of gravity delay and 227,558,230.174 s of motion delay in the chosen charts.
+**Clock audit.** The last state has 382,515,459.390 s of mission time and 154,956,843.160 s aboard. The 227,558,616.231 s difference before rounding comes from 298.019 s of gravity delay and 227,558,318.212 s of motion delay in the chosen charts.
 
 **Figure sources.** The [SVG diagrams](docs/maths) are original drawings generated from the project's geometry, equations and simulated samples. The cockpit images are captures from the game. [Data provenance](docs/DATA.md) and [art credits](docs/ART.md) describe the catalogs, imagery and licenses.
 
