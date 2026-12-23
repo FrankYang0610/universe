@@ -161,8 +161,7 @@ The position is $`\mathbf r_0=(R_E+h_c)\hat{\mathbf U}`$. The cross product of t
 
 $`\displaystyle
 \begin{aligned}
-\hat{\mathbf E}
-&=\frac{\hat{\mathbf Z}\times\hat{\mathbf U}}{\lVert\hat{\mathbf Z}\times\hat{\mathbf U}\rVert} \\[2pt]
+\hat{\mathbf E}&=\frac{\hat{\mathbf Z}\times\hat{\mathbf U}}{\lVert\hat{\mathbf Z}\times\hat{\mathbf U}\rVert} \\[2pt]
 \hat{\mathbf N}&=\hat{\mathbf U}\times\hat{\mathbf E}
 \end{aligned}`$
 
@@ -322,13 +321,10 @@ S(a,b,x)&=3u^2-2u^3
 \end{aligned}
 ```
 
-During automatic ascent the multiplier for height $`h`$ in km above the pad is
+During automatic ascent, let $`h`$ be the height in kilometers above the pad. Both transitions depend on height, so write $`S_{a,b}=S(a,b,h)`$. The time multiplier is
 
 ```math
-\begin{aligned}
-w(h)={}&1+6S(0.015,0.42,h) \\[2pt]
-&+6S(80,148,h).
-\end{aligned}
+w(h)=1+6S_{0.015,0.42}+6S_{80,148}.
 ```
 
 It rises from 1 to 7 and then to 13. Each powered step is divided into $`\lceil w\Delta t/0.0333\rceil`$ slices. At 13× this gives four slices of about 0.0271 s. In a safe, armed Earth orbit waiting for a clear path, automatic timing advances 120 mission seconds per pilot second. Warp runs directly in coordinate seconds.
@@ -529,8 +525,7 @@ Cancel $`q_1-q_0=a\Delta t`$ to obtain the stable distance equation above. Prope
 <div align="center">
 
 $`\displaystyle
-\tanh\frac{\eta_1-\eta_0}{2}=
-\frac{q_1-q_0}{c(\gamma_1+\gamma_0)} .`$
+\tanh\frac{\eta_1-\eta_0}{2}=\frac{q_1-q_0}{c(\gamma_1+\gamma_0)} .`$
 
 </div>
 
@@ -541,8 +536,7 @@ The proof follows by expanding the difference of the two hyperbolic sines and th
 $`\displaystyle
 \begin{aligned}
 A&=\mathrm{atanh}(z)/z-1 \\[2pt]
-\frac{\Delta t-\Delta\tau}{\Delta t}
-&=\frac{\delta_0+\delta_1-2A}{\gamma_0+\gamma_1}.
+\frac{\Delta t-\Delta\tau}{\Delta t}&=\frac{\delta_0+\delta_1-2A}{\gamma_0+\gamma_1}.
 \end{aligned}`$
 
 </div>
@@ -558,10 +552,7 @@ The scalar calculation above gives a useful check. The actual flight leaves Satu
 The planner varies a trial peak vector $`\mathbf q_p`$. It integrates the burn from $`\mathbf q_0`$ to $`\mathbf q_p`$, a possible coast, and the braking segment to $`\mathbf q_1`$. The residual $`\mathbf R`$ is the sum of the three integrated displacements minus the required vector $`\mathbf D`$. A damped Newton iteration estimates its three Jacobian columns by central differences and solves for the correction. A trial step is halved when it increases the miss. An invalid solution inhibits engagement.
 
 ```math
-\begin{aligned}
-\mathbf R={}&\Delta\mathbf x_{\rm burn}+\Delta\mathbf x_{\rm coast}\\[2pt]
-&+\Delta\mathbf x_{\rm brake}-\mathbf D .
-\end{aligned}
+\mathbf R=\Delta\mathbf x_{\rm burn}+\Delta\mathbf x_{\rm coast}+\Delta\mathbf x_{\rm brake}-\mathbf D .
 ```
 
 At the 0.99 c limit, the trial magnitude beyond the cap controls coast duration. A throttle change before braking restarts this calculation with the current position and momentum. At zero throttle the planner can coast and reserve the terminal maneuver. Braking has priority once it begins. The default leg has no speed-limited coast. The two burns take **6.058972 yr** and **6.058021 yr**. Their difference comes from matching the endpoint velocities.
@@ -575,8 +566,7 @@ Parameterize a burn with a constant vector $`\mathbf b=d\mathbf q/dt`$. Then $`\
 
 $`\displaystyle
 \begin{aligned}
-a^2&=\gamma^2\lVert\mathbf b\rVert^2-
-(\mathbf q\cdot\mathbf b)^2/c^2 \\[2pt]
+a^2&=\gamma^2\lVert\mathbf b\rVert^2-(\mathbf q\cdot\mathbf b)^2/c^2 \\[2pt]
 &=\lVert\mathbf b\rVert^2+\lVert\mathbf q\times\mathbf b\rVert^2/c^2 .
 \end{aligned}`$
 
@@ -718,8 +708,7 @@ $`\displaystyle
 \begin{aligned}
 \dot r^2&=c^2E^2-F(c^2+H^2/r^2) \\[2pt]
 K&=c^2(E^2-1) \\[2pt]
-\dot r^2&=K+\frac{2\mu}{r}-\frac{H^2}{r^2}
-+\frac{2mH^2}{r^3}.
+\dot r^2&=K+\frac{2\mu}{r}-\frac{H^2}{r^2}+\frac{2mH^2}{r^3}.
 \end{aligned}`$
 
 </div>
@@ -742,9 +731,7 @@ Finally, use $`\gamma=E/\alpha`$ in $`v^2/c^2=1-\gamma^{-2}`$. Rearranging gives
 In free fall the engine integrates
 
 ```math
-\frac{d\mathbf w}{d\tau}
-=-\frac{\mu\mathbf n}{r^2}
-\left(1+\frac{3H^2}{c^2 r^2}\right).
+\frac{d\mathbf w}{d\tau}=-\frac{\mu\mathbf n}{r^2}\left(1+\frac{3H^2}{c^2 r^2}\right).
 ```
 
 This equation is for the **proper-time derivative** of $`\mathbf w`$. Applying its factor directly to an ordinary coordinate acceleration would give the wrong orbit. In the weak-field, low-speed limit the clock rate approaches one, $`H/(rc)`$ becomes small and inverse-square acceleration remains.
@@ -773,8 +760,7 @@ Let $`\mathbf a_0`$ be the non-gravitational acceleration in the instantaneous r
 <div align="center">
 
 $`\displaystyle
-\mathbf A=\mathbf a_0+
-\frac{\mathbf q(\mathbf q\cdot\mathbf a_0)}{c^2(\gamma+1)}.`$
+\mathbf A=\mathbf a_0+\frac{\mathbf q(\mathbf q\cdot\mathbf a_0)}{c^2(\gamma+1)}.`$
 
 </div>
 
@@ -783,8 +769,7 @@ A static radial basis vector converts to the coordinate radial basis with factor
 <div align="center">
 
 $`\displaystyle
-\mathbf A_{\rm chart}=\mathbf A+
-(\alpha-1)(\mathbf n\cdot\mathbf A)\mathbf n .`$
+\mathbf A_{\rm chart}=\mathbf A+(\alpha-1)(\mathbf n\cdot\mathbf A)\mathbf n .`$
 
 </div>
 
@@ -816,11 +801,7 @@ Write $`z=1/r`$ and use $`dz/d\phi=-\dot r/H`$. The radial equation becomes
 <div align="center">
 
 $`\displaystyle
-\begin{aligned}
-\left(\frac{dz}{d\phi}\right)^2
-&=2mz^3-z^2 \\[2pt]
-&\quad+\frac{2\mu z+K}{H^2}.
-\end{aligned}`$
+\left(\frac{dz}{d\phi}\right)^2=2mz^3-z^2+\frac{2\mu z+K}{H^2}.`$
 
 </div>
 
@@ -843,8 +824,7 @@ Substitute $`z=(1+e\cos\chi)/P`$. The first two factors give $`-e^2\sin^2\chi/P^
 <div align="center">
 
 $`\displaystyle
-\left(\frac{d\chi}{d\phi}\right)^2
-=1-Bm/P .`$
+\left(\frac{d\chi}{d\phi}\right)^2=1-Bm/P .`$
 
 </div>
 
@@ -887,8 +867,7 @@ For a requested time $`t_*`$, binary search locates a panel. Interpolation seeds
 <div align="center">
 
 $`\displaystyle
-\mathbf x=r\mathbf n,\qquad
-\mathbf w=\dot r\,\mathbf n+(H/r)\mathbf t .`$
+\mathbf x=r\mathbf n,\qquad\mathbf w=\dot r\,\mathbf n+(H/r)\mathbf t .`$
 
 </div>
 
@@ -1013,8 +992,7 @@ Frequency follows from contracting the photon four-momentum with the emitter's a
 <div align="center">
 
 $`\displaystyle
-g_{\rm ray}=\frac{D}{\alpha_{\rm eye}}\,
-\frac{\sqrt{1-3u}}{1+b_z u^{3/2}} .`$
+g_{\rm ray}=\frac{D}{\alpha_{\rm eye}}\,\frac{\sqrt{1-3u}}{1+b_z u^{3/2}} .`$
 
 </div>
 
@@ -1050,10 +1028,7 @@ Use the low-speed, nonrelativistic exhaust approximation appropriate to a chemic
 <div align="center">
 
 $`\displaystyle
-\begin{aligned}
-mv={}&(m-\Delta m)(v+\Delta v) \\[2pt]
-&+\Delta m(v-v_e) .
-\end{aligned}`$
+\small mv=(m-\Delta m)(v+\Delta v)+\Delta m(v-v_e) .`$
 
 </div>
 
@@ -1062,8 +1037,7 @@ Cancel $`mv`$ and discard the second-order product $`\Delta m\,\Delta v`$. Then 
 <div align="center">
 
 $`\displaystyle
-\Delta v=\int_{m_f}^{m_i}\frac{v_e}{m}\,dm
-=v_e\ln\frac{m_i}{m_f}.`$
+\Delta v=\int_{m_f}^{m_i}\frac{v_e}{m}\,dm=v_e\ln\frac{m_i}{m_f}.`$
 
 </div>
 
@@ -1120,8 +1094,8 @@ $`\displaystyle
 h'&=\min(h,12) \\[2pt]
 a_s&=\max(292,340-4h') \\[2pt]
 x&=(M-1.08)/\sqrt{0.105} \\[2pt]
-C_D&=0.26+0.29e^{-x^2} \\[2pt]
-&\quad +0.105S(1.1,2.2,M).
+S_M&=S(1.1,2.2,M) \\[2pt]
+C_D&=0.26+0.29e^{-x^2}+0.105S_M.
 \end{aligned}`$
 
 </div>
@@ -1165,14 +1139,10 @@ The [four-acceleration transform](#free-fall-and-commanded-thrust) injects $`\ma
 
 On the pad, the window looks toward the horizon while the **ATT** sphere reports a vertical thrust axis. The simulator controls the view and the direction of engine force separately.
 
-During the first stage it commands a pitch $`\gamma`$ above the local horizontal. With $`t`$ here denoting accumulated engine proper seconds since liftoff and the [smooth transition](#three-clocks) defined above, the command in degrees is
+First-stage guidance measures pitch $`\gamma`$ above the local horizontal. Let $`t`$ be the elapsed engine proper time in seconds since liftoff. Write $`S_{a,b}=S(a,b,t)`$ for each [smooth transition](#three-clocks) from second $`a`$ to second $`b`$. The commanded pitch in degrees is
 
 ```math
-\begin{aligned}
-\gamma_1(t)={}&90-3S(6,16,t) \\[2pt]
-&-39S(12,99,t) \\[2pt]
-&-37S(62,165,t).
-\end{aligned}
+\small \gamma_1(t)=90-3S_{6,16}-39S_{12,99}-37S_{62,165}.
 ```
 
 The upper stage targets $`h_*=195`$ km and zero radial speed. Define $`\lambda=\alpha/\gamma_{\rm Lorentz}`$ and use coordinate radial speed $`v_r=\lambda w_r`$. In the following guidance calculation $`T`$ denotes a remaining guidance horizon in seconds and $`\gamma`$ denotes pitch. The controller asks for a radial acceleration
@@ -1251,11 +1221,7 @@ The controller rotates the local horizontal direction around the radial axis for
 The reference axes for cabin heading and pitch remain the launch site's initial $`E,N,U`$ directions. Heading $`\psi`$ turns from north toward east. Pitch $`\beta`$ raises the forward direction above that plane.
 
 ```math
-\begin{aligned}
-\mathbf f={}&\cos\beta\cos\psi\,\hat{\mathbf N} \\[2pt]
-&+\cos\beta\sin\psi\,\hat{\mathbf E} \\[2pt]
-&+\sin\beta\,\hat{\mathbf U}
-\end{aligned}
+\small \mathbf f=\cos\beta\cos\psi\,\hat{\mathbf N}+\cos\beta\sin\psi\,\hat{\mathbf E}+\sin\beta\,\hat{\mathbf U}
 ```
 
 **DELTA YAW** and **DELTA PITCH** show the signed changes in the two angles. **LOCK ERROR** is the angle between the two directions in space. During alignment the target is the planned entry point. On final approach the controller progressively shifts its aim toward the aberrated center direction. The view stays on that center during free fall. For the unit direction $`\hat{\mathbf d}`$,
@@ -1276,10 +1242,9 @@ Take the dot product of two forward vectors in the same orthonormal basis. All m
 <div align="center">
 
 $`\displaystyle
-\begin{aligned}
+\small \begin{aligned}
 \Delta\psi&=\psi_2-\psi_1 \\[2pt]
-\cos\epsilon&=\sin\beta_1\sin\beta_2 \\[2pt]
-&\quad +\cos\beta_1\cos\beta_2\cos\Delta\psi .
+\cos\epsilon&=\sin\beta_1\sin\beta_2+\cos\beta_1\cos\beta_2\cos\Delta\psi
 \end{aligned}`$
 
 </div>
@@ -1621,7 +1586,7 @@ The [JPL B-plane](https://cneos.jpl.nasa.gov/glossary/b_plane.html) is perpendic
 \begin{aligned}
 r_p&=k\lVert\mathbf o\rVert \\[2pt]
 \hat{\mathbf B}&=\mathrm{unit}\bigl(\mathbf o-\hat{\mathbf S}(\mathbf o\cdot\hat{\mathbf S})\bigr) \\[2pt]
-B&=H/\sqrt K,\qquad v_\infty=\sqrt K/E .
+B&=H/\sqrt K,\quad v_\infty=\sqrt K/E .
 \end{aligned}
 ```
 
@@ -1774,8 +1739,7 @@ The scalar curvature of the spatial slice is zero. The Hamiltonian constraint fo
 
 $`\displaystyle
 \begin{aligned}
-\frac{16\pi G}{c^4}\epsilon
-&=(\mathrm{tr}\,K)^2-K_{ij}K^{ij} \\[2pt]
+\frac{16\pi G}{c^4}\epsilon&=(\mathrm{tr}\,K)^2-K_{ij}K^{ij} \\[2pt]
 &=-\frac{V^2}{2c^2}(f_y^2+f_z^2).
 \end{aligned}`$
 
@@ -1823,8 +1787,7 @@ Take the positive root for the forward direction.
 <div align="center">
 
 $`\displaystyle
-\rho_+=\frac1\sigma\,\mathrm{asinh}
-\left(\frac{A}{\sqrt{\beta_w-1}}\right).`$
+\rho_+=\frac1\sigma\,\mathrm{asinh}\left(\frac{A}{\sqrt{\beta_w-1}}\right).`$
 
 </div>
 
@@ -1927,8 +1890,7 @@ Differentiate on either side of zero using $`s\,du/ds=u`$. This gives $`\mathbf 
 $`\displaystyle
 \begin{aligned}
 \mathbf x_{\rm early}&=\mathbf x_0+\mathbf J_0(t)+l\hat{\mathbf n} \\[2pt]
-\mathbf x_{\rm late}&=\mathbf x_1+\mathbf J_1(t-T) \\[2pt]
-&\quad -(L-l)\hat{\mathbf n}.
+\mathbf x_{\rm late}&=\mathbf x_1+\mathbf J_1(t-T)-(L-l)\hat{\mathbf n}.
 \end{aligned}`$
 
 </div>
@@ -1940,8 +1902,7 @@ For a static exterior, $`\lambda=d\tau/dt=\alpha^2/E`$ and $`\mathbf v=\lambda\m
 <div align="center">
 
 $`\displaystyle
-\mathbf a=\lambda^2\frac{d\mathbf w}{d\tau}+
-\frac{2\mu(\mathbf v\cdot\hat{\mathbf r})}{r^2c^2\alpha^2}\mathbf v .`$
+\mathbf a=\lambda^2\frac{d\mathbf w}{d\tau}+\frac{2\mu(\mathbf v\cdot\hat{\mathbf r})}{r^2c^2\alpha^2}\mathbf v .`$
 
 </div>
 
@@ -1954,14 +1915,11 @@ The first term uses the [Schwarzschild geodesic acceleration](#free-fall-and-com
 A linear distance axis gives little time to see a planet arrive. A purely logarithmic axis can crowd almost the entire crossing into a brief peak. The planner uses a linear fraction $`w=0.54`$ and a logarithmic fraction $`1-w`$. The positive scales $`A,B`$ set the resolution near each endpoint. At full throttle $`u=t/T`$ for the scheduled duration $`T`$.
 
 ```math
-\begin{aligned}
-H&=\ln(1+L/A) \\[2pt]
-&\quad +\ln(1+L/B) \\[2pt]
-g(l)&=\ln(1+l/A) \\[2pt]
-&\quad +\ln\frac{L+B}{L-l+B} \\[2pt]
+\small \begin{aligned}
+H&=\ln(1+L/A)+\ln(1+L/B) \\[2pt]
+g(l)&=\ln(1+l/A)+\ln\frac{L+B}{L-l+B} \\[2pt]
 Y(l)&=w\frac lL+(1-w)\frac{g(l)}{H} \\[2pt]
-Y(l(t))&=35u^4-84u^5 \\[2pt]
-&\quad +70u^6-20u^7 .
+Y(l(t))&=35u^4-84u^5+70u^6-20u^7 .
 \end{aligned}
 ```
 
@@ -2008,10 +1966,9 @@ For a warp capture take $`\Theta=\arctan(L/r_a)`$ and $`\eta=0.285`$. The new pr
 <div align="center">
 
 $`\displaystyle
-\begin{aligned}
+\small \begin{aligned}
 Z(l)&=1-\frac{\arctan((L-l)/r_a)}{\Theta}\\[2pt]
-Y_{\rm cap}(l)&=w\,l/L+\eta Z(l)\\[2pt]
-&\quad +(1-w-\eta)g(l)/H .
+Y_{\rm cap}(l)&=w\tfrac lL+\eta Z(l)+(1-w-\eta)\tfrac{g(l)}{H}
 \end{aligned}`$
 
 </div>
