@@ -1,5 +1,5 @@
 import { Vector3 } from 'three'
-import { clamp, DEG, NORTH_POLE, sgrA, UP, type Body } from './universe.ts'
+import { clamp, DEG, NORTH_POLE, sgrA, type Body } from './universe.ts'
 import { C2, gravityOf, observer, type State } from './spacetime.ts'
 
 // Darwin's relativistic anomaly χ has regular derivatives at both turning points.
@@ -37,7 +37,7 @@ export class Geodesic {
     return {phi:integral('phi'),time:integral('time'),grav:integral('grav'),kinetic:integral('kinetic')}
   }
   angle(a:number,b:number) {
-    const count=Math.max(1,Math.ceil(Math.abs(b-a)*12)),step=(b-a)/count
+    const count=Math.max(1,Math.ceil(Math.abs(b-a)*60)),step=(b-a)/count
     let sum=0
     for(let i=0;i<count;i++){
       const x=a+i*step
@@ -56,64 +56,81 @@ export class Geodesic {
 type Integral = ReturnType<Geodesic['integrate']>
 const add=(a:Integral,b:Integral)=>({phi:a.phi+b.phi,time:a.time+b.time,grav:a.grav+b.grav,kinetic:a.kinetic+b.kinetic})
 
-// A computed encounter only fixes the injection boundary. Position, direction and clock rates then follow a timelike geodesic.
+// A B-plane normal S points along the incoming asymptote. B sets the side of the pass.
+// For bound insertion the same two directions specify the velocity and radius at apoapsis.
 export class Encounter {
   body:Body
   orbit:Geodesic
   radial:Vector3
   tangent:Vector3
+  incoming:Vector3
+  side:Vector3
   periapsis:number
+  apoapsis:number
   duration:number
   closestTime:number
   rate:number
+  bound:boolean
+  vInfinity:number
+  impact:number
+  turn:number
+  advance:number
   private table:Integral[]=[{time:0,phi:0,grav:0,kinetic:0}]
-  private start:number
+  private span:number
   private step:number
-  constructor(body:Body,entryOffset:Vector3,aimOffset:Vector3) {
+  private phi0:number
+  constructor(body:Body,approach:Vector3,aimOffset:Vector3,bound=false) {
     this.body=body
-    const d=entryOffset.length(),e=body===sgrA?1.4:3.8
-    const rp=this.periapsis=Math.min(aimOffset.length(),d*.985)
+    this.bound=bound
+    const s=this.incoming=approach.clone().normalize()
+    if(!s.lengthSq())throw new RangeError('An approach direction is required')
+    const b=this.side=aimOffset.clone().addScaledVector(s,-aimOffset.dot(s))
+    if(b.length()<1e-8*aimOffset.length())b.crossVectors(s,Math.abs(s.z)>.9?new Vector3(1,0,0):NORTH_POLE)
+    b.normalize()
+    const e=bound?1/3:body===sgrA?1.4:3.8
+    const rp=this.periapsis=aimOffset.length()
     if(rp<=body.radius)throw new RangeError('Periapsis below the surface')
     const curve=this.orbit=new Geodesic(gravityOf(body),rp*(1+e),e)
-    this.start=-Math.acos(clamp((curve.P/d-1)/e,-1,1))
-    const end=Math.acos((curve.P/(1.65*rp)-1)/e)
+    const {P,m,mu,h}=curve
+    const excess=mu*(e*e-1)*(P-4*m)/(P*(P-(3+e*e)*m))
+    this.apoapsis=bound?P/(1-e):Infinity
+    this.vInfinity=bound?0:Math.sqrt(excess)/curve.energy
+    this.impact=bound?0:h/Math.sqrt(excess)
+    this.span=bound?Math.PI:Math.acos((P/(2.8*rp)-1)/e)
     const count=1024
-    this.step=(end-this.start)/count
+    this.step=2*this.span/count
     for(let i=0;i<count;i++){
-      const a=this.start+i*this.step
+      const a=i*this.step-this.span
       this.table.push(add(this.table[i],curve.integrate(a,a+this.step)))
     }
-    const k=Math.floor(-this.start/this.step)
-    const peri=add(this.table[k],curve.integrate(this.start+k*this.step,0))
-    this.closestTime=peri.time
+    this.phi0=this.table[count/2].phi
+    this.closestTime=this.table[count/2].time
     this.duration=this.table[count].time
-    this.rate=this.duration/(body===sgrA?26:12.5)
-    const n=entryOffset.clone().normalize()
-    const t=aimOffset.clone().addScaledVector(n,-aimOffset.dot(n))
-    if(t.lengthSq()<1e-12)t.crossVectors(n,Math.abs(n.z)>.9?UP:NORTH_POLE)
-    t.normalize()
-    this.radial=n.clone().multiplyScalar(Math.cos(peri.phi)).addScaledVector(t,Math.sin(peri.phi))
-    this.tangent=t.multiplyScalar(Math.cos(peri.phi)).addScaledVector(n,-Math.sin(peri.phi))
+    this.rate=this.duration/(bound?body===sgrA?64:42:body===sgrA?28:16)
+    this.advance=this.table[count].phi-2*Math.PI
+    const phi=bound?this.phi0:curve.angle(0,Math.acos(-1/e))
+    this.turn=bound?0:2*phi-Math.PI
+    const n=bound?b:s.clone().negate(),t=bound?s:b
+    this.radial=n.clone().multiplyScalar(Math.cos(phi)).addScaledVector(t,Math.sin(phi))
+    this.tangent=t.clone().multiplyScalar(Math.cos(phi)).addScaledVector(n,-Math.sin(phi))
   }
   state(seconds:number) {
-    const time=clamp(seconds,0,this.duration)
+    const cycles=this.bound?Math.floor(Math.max(0,seconds)/this.duration):0
+    const time=clamp(seconds-cycles*this.duration,0,this.duration)
     let lo=0,hi=this.table.length-1
     while(hi-lo>1) {
       const mid=(lo+hi)>>1
       if(this.table[mid].time>time)hi=mid
       else lo=mid
     }
-    const a=this.start+this.step*lo,base=this.table[lo],dt=time-base.time
+    const a=this.step*lo-this.span,base=this.table[lo],dt=time-base.time
     let chi=a+this.step*dt/(this.table[hi].time-base.time)
     for(let k=0;k<2;k++)chi+=(dt-this.orbit.integrate(a,chi).time)/this.orbit.rates(chi).time
-    const integral=add(base,this.orbit.integrate(a,chi))
-    const phi=integral.phi-this.angleAtPeriapsis
+    const integral=add(base,this.orbit.integrate(a,chi)),period=this.table.at(-1)!
+    // A radial period is generally longer than one revolution in a Schwarzschild field.
+    const phi=integral.phi-this.phi0+cycles*this.advance
     const {x,w}=this.orbit.point(chi,phi,this.radial,this.tangent)
-    return {x,w,phi,chi,grav:integral.grav,kinetic:integral.kinetic,velocity:observer(x,w,this.orbit.mu).velocity}
-  }
-  private get angleAtPeriapsis(){
-    const i=Math.floor(-this.start/this.step)
-    return this.table[i].phi+this.orbit.integrate(this.start+i*this.step,0).phi
+    return {x,w,phi,chi,grav:integral.grav+cycles*period.grav,kinetic:integral.kinetic+cycles*period.kinetic,velocity:observer(x,w,this.orbit.mu).velocity}
   }
 }
 

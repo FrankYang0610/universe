@@ -90,7 +90,7 @@ test('A full flight can be conducted using the physical ignition and mode switch
   panel.lever(1);panel.lever(1);panel.dial('mode',1)
   advance(36)
   assert.ok(f.inSpace&&f.navigating);assert.equal(panel.mode,2)
-  advance(250)
+  advance(265)
   assert.equal(f.phase,'complete');assert.equal(panel.mode,1)
   assert.equal(panel.switches[1],false)
 })

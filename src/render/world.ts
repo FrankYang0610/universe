@@ -53,7 +53,7 @@ export class World {
     const { camera, renderer, time:t } = this
     const aspect = this.width / this.height, cockpit = this.view === 'cockpit'
     const kick = this.reduceMotion ? 0 : f.thrust * (1 - .67 * smooth(.08, 8, f.altitude)) + .15 * smooth(8, 30, f.q)
-    const warp = f.warp ? smooth(.72, 5, f.speed / C) * (.49 + .51 * smooth(0, 9, Math.log10(f.speed/C + 1))) : 0
+    const warp = f.warp ? smooth(.72, 5, f.warp.speed / C) * (.49 + .51 * smooth(0, 9, Math.log10(f.warp.speed/C + 1))) : 0
     this.power = damp(this.power, warp, 2.4, dt)
     if (!this.looking) {
       this.yaw = damp(this.yaw, 0, 7.8, dt)

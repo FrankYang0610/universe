@@ -4,12 +4,15 @@ import { readFileSync } from 'node:fs'
 import { Vector3 } from 'three'
 import { boundaryDistance, C, clockStamp, earth, GROUP_CENTER, GROUP_RADIUS, LY, nearby, route, sgrA, YEAR } from '../src/flight/universe.ts'
 import { boostRay, C2, Clocks, EARTH_GM, fromLocalVelocity, gammaFromBeta, gravityOf, observer, propagate, relativeVelocity, Worldline } from '../src/flight/spacetime.ts'
-import { Encounter, Geodesic, elements, invariants } from '../src/flight/geodesic.ts'
+import { Geodesic, elements, invariants } from '../src/flight/geodesic.ts'
 import { shadowAngle, traceRay, traceSky, RAY_COLUMNS, RAY_ROWS } from '../src/flight/light.ts'
-import { axialLightSpeed, bubbleGeometry, bubbleGradient, bubbleShape, BUBBLE_RADIUS, TORCH_G, Torch, TorchPlan, Track, Warp } from '../src/flight/transit.ts'
+import { axialLightSpeed, bubbleGeometry, bubbleGradient, bubbleShape, BUBBLE_RADIUS, Warp } from '../src/flight/transit.ts'
+import { TORCH_G, Torch, TorchPlan } from '../src/flight/burn.ts'
+import { Track } from '../src/flight/trajectory.ts'
 import { ANGLES, SPEEDS, projectWarpAngle, projectWarpSource, unpackWarpTable, warpRay } from '../src/flight/warpLight.ts'
 import { Mission, neutral, STEP } from '../src/flight/mission.ts'
 
+const linear=(distance,time,throttle=1)=>new Torch(new Vector3(distance,0,0),new Vector3(),new Vector3(),time,throttle)
 const close=(a,b,tolerance=1e-10)=>assert.ok(Math.abs(a-b)<tolerance,`Expected ${b} ± ${tolerance}, got ${a}`)
 const advanceTo=(f,condition,budget=360)=>{
   const axes=neutral()
@@ -100,12 +103,13 @@ test('Apsidal advance has the analytic weak-field limit and the exact circular r
 
 test('Independent RK4 propagation and the anomaly integral agree on all four gravitational encounters',()=>{
   for(let i=0;i<4;i++){
-    const leg=route[i],body=leg.target,track=new Track(i?route[i-1].fix:new Worldline().position,leg)
-    const arc=new Encounter(body,track.entry,leg.fix.clone().sub(body.position))
+    const leg=route[i],body=leg.target,ship=new Worldline()
+    if(i)ship.set(null,route[i-1].fix,new Vector3())
+    const arc=new Track(ship,leg).encounter
     const initial=arc.state(0),end=arc.state(arc.duration),clock=new Clocks()
     const mu=gravityOf(body)
     const initialEnergy=invariants(initial,mu).excess
-    for(let k=0;k<1024;k++)propagate(initial,arc.duration/1024,mu,clock)
+    for(let k=0;k<4096;k++)propagate(initial,arc.duration/4096,mu,clock)
     close(initial.x.distanceTo(end.x)/end.x.length(),0,4e-11)
     close(initial.w.distanceTo(end.w)/end.w.length(),0,4e-11)
     close(clock.gravity,end.grav,3e-9)
@@ -135,11 +139,11 @@ test('Null propagation resolves both sides of the photon sphere and the weak-fie
 
 test('A 1 g profile has continuous momentum, causal speed, symmetric braking and a 0.99 c coasting limit',()=>{
   for(const distance of [400000,10.33*LY,50*LY]){
-    const leg=new TorchPlan(distance,0,1),end=leg.sample(leg.duration)
-    close(end.left,0)
-    close(end.q,0)
-    close(leg.sample(leg.duration*.5).traveled/distance,.5)
-    close(leg.sample(leg.burnTime).q,leg.peak,1e-8)
+    const leg=new TorchPlan(new Vector3(distance,0,0),new Vector3(),new Vector3(),1),end=leg.sample(leg.duration)
+    close(end.toGo.length(),0)
+    close(end.q.length(),0)
+    close(leg.sample(leg.duration*.5).offset.x/distance,.5)
+    close(leg.sample(leg.burnTime).q.x,leg.peak,1e-8)
     assert.ok(end.proper<leg.duration&&leg.duration>distance/C)
     if(distance>30*LY){
       assert.ok(leg.coastTime>0)
@@ -149,15 +153,16 @@ test('A 1 g profile has continuous momentum, causal speed, symmetric braking and
       close(end.proper/expected,1,1e-8)
     }
   }
-  const torch=new Torch(10.33*LY,30,1)
-  const t=torch.advance(2*YEAR,1)
-  const coast=torch.advance(YEAR,0)
-  close(coast.q,t.q)
-  assert.ok(coast.traveled>t.traveled)
-  const braking=torch.advance(torch.remaining-.001*YEAR,0)
+  const torch=linear(10.33*LY,30)
+  const t=torch.advance(2*YEAR),position=t.offset.clone()
+  assert.ok(torch.setThrottle(0))
+  const coast=torch.advance(YEAR)
+  close(coast.q.distanceTo(t.q),0)
+  assert.ok(coast.offset.x>position.x)
+  const braking=torch.advance(torch.remaining-.001*YEAR)
   assert.equal(braking.acceleration,-TORCH_G)
-  assert.equal(torch.advance(YEAR,1).finished,true)
-  close(torch.q,0)
+  assert.equal(torch.advance(YEAR).finished,true)
+  close(torch.q.length(),0)
 })
 
 test('A warp centre is timelike at every shift. Front null points come from the metric, including at extreme factors',()=>{
@@ -229,7 +234,7 @@ test('Flight clocks integrate exactly once per step and separate local velocity 
   let peak=0,arcCount=0
   const phases=new Set()
   advanceTo(f,state=>{
-    if(state.warp){
+    if(state.warp&&Math.min(state.warp.time,state.warp.seconds-state.warp.time)>=state.warp.window){
       close(state.motion.local.rate,1)
       close(state.motion.velocity.length(),0)
       if(state.speed>C)phases.add('warp')
@@ -247,9 +252,9 @@ test('Flight clocks integrate exactly once per step and separate local velocity 
   assert.equal(f.phase,'complete')
   assert.deepEqual([...phases],['warp','torch','compact'])
   assert.equal(arcCount,4)
-  close(peak,.9874591,2e-6)
-  close(f.met/YEAR,12.12113,.00002)
-  close(f.motion.clocks.proper/YEAR,4.91024,.00002)
+  close(peak,.98745715,2e-6)
+  close(f.met/YEAR,12.12118,.00002)
+  close(f.motion.clocks.proper/YEAR,4.91029,.00002)
   close(f.motion.clocks.lag,f.met-f.motion.clocks.proper,2e-7)
   const snapshot=f.met
   f.step(STEP,neutral())
@@ -289,13 +294,13 @@ test('Profile selection affects one leg, an interrupted torch coasts freely, and
 
 
 test('Clock increments survive the switch to real time late in a multi-million-year flight',()=>{
-  const leg=new Torch(6e6*LY,18,1)
-  leg.advance(leg.rate*17,1)
-  const start=leg.time,left=leg.plan.sample(leg.time).left
+  const leg=linear(6e6*LY,18)
+  leg.advance(leg.plan.duration*17/18)
+  const start=leg.time,left=leg.plan.sample(leg.time).toGo.x
   const rate=Math.sqrt(1-.99**2)
   let proper=0,last
   for(let i=0;i<1200;i++){
-    last=leg.advance(STEP,1)
+    last=leg.advance(STEP)
     assert.equal(last.acceleration,0)
     close(last.proper,STEP*rate,1e-16)
     close(last.elapsed,last.proper+last.lag,1e-16)
@@ -305,19 +310,19 @@ test('Clock increments survive the switch to real time late in a multi-million-y
   close(proper,10*rate,1e-12)
   // The remaining distance is still about 330,000 ly. One binary64 spacing here is 512 km.
   const spacing=2**(Math.floor(Math.log2(left))-52)
-  close(left-last.left,9.9*C,spacing)
-  const first=new Torch(400000,16,1).advance(STEP,1)
+  close(left-last.toGo.x,9.9*C,spacing)
+  const first=linear(400000,16).advance(STEP)
   const leading=TORCH_G**2*STEP**3/(6*C2)
   close(first.lag/leading,1,1e-12)
 })
 
 test('The sum of piecewise clock delays matches the analytic end of a burn, coast and brake',()=>{
   for(const length of [4e5,10.33*LY,60*LY,6.25e6*LY]){
-    const leg=new Torch(length,30,.63)
+    const leg=linear(length,30,.63)
     const plan=leg.plan,truth=plan.sample(plan.duration)
     const clocks=new Clocks()
     for(const part of [.17,.27,.39,.28]){
-      const a=leg.advance(plan.duration*part,.63)
+      const a=leg.advance(plan.duration*part)
       assert.ok(a.proper>0&&a.proper<=a.elapsed)
       clocks.advance(a.elapsed,0,a.lag)
     }
@@ -349,9 +354,11 @@ test('A relativistic drive cut preserves local velocity and free motion accumula
   close(f.position.sub(point).distanceTo(velocity)/C,0,3e-6)
   f.selectDrive('warp')
   f.drive()
-  advanceTo(f,f=>!!f.warp&&f.warp.speed>C)
+  advanceTo(f,f=>!!f.warp&&f.warp.speed>C&&f.warp.time>f.warp.window)
   close(f.motion.local.gamma,1)
   f.drive()
+  assert.equal(f.phase,'release')
+  advanceTo(f,f=>f.phase==='hold')
   close(f.speed,0)
   assert.equal(f.focus,null)
 })
@@ -360,7 +367,8 @@ test('Disabling encounter playback scaling preserves the same Schwarzschild path
   const f=launch(3)
   advanceTo(f,f=>f.focus===sgrA&&f.phase==='pass')
   const t=f.met,proper=f.motion.clocks.proper,arc=f.encounter
-  assert.ok(arc&&f.clockRate>200)
+  assert.ok(arc&&arc.rate>200)
+  close(f.clockRate,1)
   f.autoTime=false
   for(let i=0;i<120;i++)f.step(STEP,neutral())
   const reference=arc.state(1)
@@ -420,7 +428,7 @@ test('Warp and 1 g guidance both reach rest on the mission sphere, including for
     close(f.position.distanceTo(track.destination),0)
     close(f.motion.velocity.length(),0)
     if(warp){close(warp.time,warp.seconds);close(warp.speed,0)}
-    else {close(torch.remaining,0);close(torch.q,0)}
+    else {close(torch.remaining,0);close(torch.q.length(),0)}
   }
 })
 

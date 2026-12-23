@@ -1,10 +1,10 @@
 import { orientation } from '../flight/rotation.ts'
-import { boostRay, OMEGA } from '../flight/spacetime.ts'
+import { OMEGA } from '../flight/spacetime.ts'
 import * as T from 'three'
 import { C, clamp, GALACTIC_POLE, GMST, LAUNCH_FORWARD, LAUNCH_RIGHT, LY, m31, m33, milkyWay, moon, nearby, NORTH, NORTH_POLE, PC, RAD, ross, saturn, sgrA, smooth, solarBodies, sun, UP, EAST, type Body } from '../flight/universe.ts'
 import type { Mission } from '../flight/mission.ts'
 import type { Art } from './assets.ts'
-import { LOG_STEPS, projectWarpSource } from '../flight/warpLight.ts'
+import { LOG_STEPS, observedSource } from '../flight/warpLight.ts'
 import { ANGLE_STEP, RAY_COLUMNS, RAY_ROWS, RAY_SAMPLES, traceSky } from '../flight/light.ts'
 import optics from './shaders/observer.glsl?raw'
 import lens from './shaders/lens.glsl?raw'
@@ -64,7 +64,7 @@ export function skyFrame(f: Mission,warpTable:T.DataTexture) {
   const holeRadius=hole.length()*2/sgrA.radius
   const holeBlend=1-smooth(320,940,holeRadius)
   return {
-    warpTable,warpRatio:(f.warp?.speed??0)/C,warpAxis:f.warp?f.flightVelocity.normalize():v3(),local:f.motion.local,holeRadius,holeBlend,holeDirection:hole.normalize(),
+    warpTable,warpRatio:(f.warp?.speed??0)/C,warpAxis:f.warpAxis,local:f.motion.local,holeRadius,holeBlend,holeDirection:hole.normalize(),
     earthSize: 6371 / distance, earthDir: f.position.clone().normalize().negate(), h: distance - 6371,
     starLight: smooth(11, 48, distance - 6371), galacticLight: 1 - smooth(80, 15500, distance / LY)
   }
@@ -221,7 +221,7 @@ class Globe {
     const red = this.body.kind==='star'&&this.body!==sun
     this.halo.visible = visible && this.body!==sun && (red ? apparent > 1e-8 : apparent > .000001)
     if(!this.halo.visible)return
-    const apparentRay=sky.warpRatio>.001?projectWarpSource(dir,sky.warpAxis,sky.warpRatio,sky.warpTable.image.data as Float32Array):boostRay(dir,sky.local.beta)
+    const apparentRay=observedSource(dir,sky.warpAxis,sky.warpRatio,sky.local.beta,sky.warpTable.image.data as Float32Array)
     if(!apparentRay){this.halo.visible=false;return}
     this.halo.position.copy(apparentRay.ray).multiplyScalar(300)
     this.halo.scale.setScalar(red ? Math.max(6.2 * radius, 3700 / pixels) : 1820 / pixels).divideScalar(Math.max(.1,apparentRay.frequency))

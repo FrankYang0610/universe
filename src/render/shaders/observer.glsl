@@ -40,13 +40,16 @@ vec3 bend(vec3 direction,bool backward,out float ratio) {
   return warpAxis*cos(outAngle)+transverse*(sin(outAngle)/max(s,.0000001));
 }
 vec3 projectSource(vec3 n,out float frequency){
-  if(warpRatio>.001)return bend(n,false,frequency);
-  return aberrate(n,eyeBeta,frequency);
+  float shift=1.;
+  if(warpRatio>.001)n=bend(n,false,shift);
+  vec3 direction=aberrate(n,eyeBeta,frequency);
+  frequency*=shift;
+  return direction;
 }
 vec3 traceSource(vec3 rayDirection,out float receiver){
-  if(warpRatio>.001)return bend(rayDirection,true,receiver);
-  float inverse;
+  float inverse,shift=1.;
   vec3 d=aberrate(rayDirection,-eyeBeta,inverse);
-  receiver=1./(eyeLapse*inverse);
+  if(warpRatio>.001)d=bend(d,true,shift);
+  receiver=shift/(eyeLapse*inverse);
   return d;
 }

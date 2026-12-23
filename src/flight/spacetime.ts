@@ -75,6 +75,13 @@ export function fromLocalVelocity(x:Vector3, velocity:Vector3, mu:number) {
   return velocity.clone().addScaledVector(n,(lapse-1)*n.dot(velocity)).multiplyScalar(gammaFromBeta(velocity.length()/C))
 }
 
+// Convert a spatial coordinate derivative with the shift removed to dx/dτ in the static chart.
+export function fromCoordinateVelocity(x:Vector3,v:Vector3,mu:number) {
+  const n=x.clone().normalize(),lapse=lapseAt(x.length(),mu)
+  const local=v.clone().addScaledVector(n,v.dot(n)*(1/lapse-1)).divideScalar(lapse)
+  return v.clone().multiplyScalar(gammaFromBeta(local.length()/C)/lapse)
+}
+
 // For a geodesic, dx/dτ = w and dw/dτ is a central acceleration with the exact angular momentum term.
 // A commanded proper acceleration is specified in an instantaneously comoving, rotation-free boost of the static basis.
 function derivative(x:Vector3,w:Vector3,mu:number,force?:Vector3) {
@@ -107,27 +114,40 @@ export class Worldline implements State {
   x=PAD.clone()
   w=fromLocalVelocity(PAD,new Vector3(-PAD.y,PAD.x,0).multiplyScalar(OMEGA/lapseAt(PAD.length(),EARTH_GM)),EARTH_GM)
   clocks=new Clocks()
-  get mu(){return gravityOf(this.anchor)}
+  field=1
+  private carry=new Vector3()
+  get mu(){return gravityOf(this.anchor)*this.field}
   get position(){return this.anchor?this.x.clone().add(this.anchor.position):this.x.clone()}
   get local(){return observer(this.x,this.w,this.mu)}
   get velocity(){return this.local.velocity}
   get coordinateVelocity(){return this.w.clone().multiplyScalar(this.local.rate)}
-  set(anchor:Body|null,x:Vector3,w:Vector3) {
+  set(anchor:Body|null,x:Vector3,w:Vector3,field=1) {
+    this.field=field
+    this.carry.set(0,0,0)
     this.anchor=anchor
     this.x.copy(x)
     this.w.copy(w)
   }
   clone() {
     const copy=new Worldline()
-    copy.set(this.anchor,this.x,this.w)
+    copy.set(this.anchor,this.x,this.w,this.field)
     copy.clocks=this.clocks.clone()
+    copy.carry.copy(this.carry)
     return copy
+  }
+  // Keep sub-ULP translations between ticks. In the Local Group an absolute coordinate
+  // can have a spacing of thousands of kilometres while a pilot tick moves only metres.
+  translate(delta:Vector3) {
+    const step=delta.clone().sub(this.carry)
+    const next=this.x.clone().add(step)
+    this.carry.copy(next).sub(this.x).sub(step)
+    this.x.copy(next)
   }
   advance(dt:number,force?:Vector3) {
     if(this.anchor||force)propagate(this,dt,this.mu,this.clocks,force)
     else {
       const local=this.local
-      this.x.addScaledVector(local.velocity,dt)
+      this.translate(local.velocity.multiplyScalar(dt))
       this.clocks.advance(dt,0,dt*local.motion)
     }
   }

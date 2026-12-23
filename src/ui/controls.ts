@@ -194,6 +194,17 @@ export class Controls {
     line(2,['2b1','2b2','2l0'],()=>p.pages[2]===0||p.pages[2]===3)
     line(2,['2l1','2l2','2l3'],()=>p.pages[2]===1)
     line(2,['2b1','2l4','2l5'],()=>p.pages[2]===2,'target-')
+    const arrival=(id:string,hint:string,u:number,y:number,w:number,action:()=>void,active?:()=>boolean)=>{
+      const b=screen(2,id,hint,u,y,w,40,()=>{action();p.clickTone('down')})
+      this.changes.push(()=>{
+        b.hidden=!p.powered||p.pages[2]!==2||!f.canCapture||f.navigating||f.ended
+        if(active)b.setAttribute('aria-pressed',String(active()))
+      })
+    }
+    arrival('arrival-flyby','Fly past the target and continue',.25,82,.48,()=>f.setArrival(false),()=>!f.capture)
+    arrival('arrival-orbit','Match a bound orbit at apoapsis',.75,82,.48,()=>f.setArrival(true),()=>f.capture)
+    arrival('peri-minus','Lower periapsis',.12,126,.20,()=>f.setArrival(f.capture,f.periapsisFactor-.25))
+    arrival('peri-plus','Raise periapsis',.88,126,.20,()=>f.setArrival(f.capture,f.periapsisFactor+.25))
     route.forEach((leg,i)=>{
       const b=screen(2,'route-'+i,'Select '+leg.target.name,.5,52+i*40,1,39,()=>{p.pick(i);p.clickTone('down')})
       this.changes.push(()=>{b.hidden=p.pages[2]!==1||!p.powered;b.setAttribute('aria-pressed',String(i===p.selected))})
@@ -311,7 +322,7 @@ export class Controls {
       this.throttle.setAttribute('aria-valuenow',throttle)
       this.throttle.setAttribute('aria-valuetext',throttle+' percent')
     }
-    const signature=[f.phase,...p.pages,...p.covers,...p.battery,...p.switches,p.bus,p.mode,p.powered,p.selected,p.optics,f.driveChoice,f.armed,...Object.values(f.trim),this.station].join()
+    const signature=[f.phase,...p.pages,...p.covers,...p.battery,...p.switches,p.bus,p.mode,p.powered,p.selected,p.optics,f.driveChoice,f.armed,f.capture,f.periapsisFactor,f.canCapture,...Object.values(f.trim),this.station].join()
     if(this.root.dataset.state!==signature) {
       this.root.dataset.state=signature
       for(const change of this.changes)change()
@@ -330,14 +341,16 @@ export class Controls {
       return covers[1]?'Flip the ignition switch to launch':'Lift the red ignition guard on the right'
     }
     if(f.phase==='countdown')return 'Ignition sequence   T−'+Math.ceil(f.countdown)+'   ·   Flip to cancel'
-    if(f.waiting)return 'Drive armed  ·  Waiting for Earth clearance'
+    if(f.waiting)return 'Drive armed  ·  Waiting for clearance'
     if(f.phase==='ascent'&&!f.armed)return 'Turn MODE to ON or select ARM'
-    if(f.phase==='hold')return f.masked?'Earth blocks course  ·  Select another fix':'Select ARM to engage'
+    if(f.phase==='hold')return f.masked?f.blockedBy!.name+' blocks course  ·  Select GO to wait':'Select ARM to engage'
     if(f.phase==='align')return f.assisted?'Aligning  ·  '+f.target.target.name:'Manual  ·  Steer to the cyan diamond'
     if(f.phase==='ascent')return 'Drive armed   ·   Clearance at 100 km'
-    if(f.phase==='pass')return f.target.target.name+'   ·   '+(f.encounter?'Geodesic pass':'Survey')
+    if(f.inOrbit)return f.segment+'  ·  GO releases to coast'
+    if(f.phase==='release')return 'Releasing field  ·  Coasting next'
+    if(f.phase==='pass'||f.approach)return f.target.target.name+'   ·   '+f.segment
     if(f.torch)return 'Sublight   ·   '+(f.torch.acceleration<0?'Braking':f.torch.acceleration>0?'Accelerating':'Coasting')+'   ·   '+f.target.target.name
-    if(f.warp)return 'Warp   ·   '+f.target.target.name+'   ·   '+range(f.remaining)
+    if(f.warp)return f.segment+'   ·   '+f.target.target.name+'   ·   '+range(f.remaining)
     return f.target.target.name+'   ·   '+range(f.remaining)+' to fix'
   }
 }

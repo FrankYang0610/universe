@@ -1,13 +1,14 @@
-import { projectWarpSource } from '../flight/warpLight.ts'
+import { observedSource } from '../flight/warpLight.ts'
 import { boostRay } from '../flight/spacetime.ts'
 import { elements, orbitPath } from '../flight/geodesic.ts'
-import { BUBBLE_RADIUS, bubbleShape, bubbleGeometry, TORCH_G, TorchPlan, Track } from '../flight/transit.ts'
+import { BUBBLE_RADIUS, bubbleShape, bubbleGeometry } from '../flight/transit.ts'
+import { TORCH_G, TorchPlan, momentum } from '../flight/burn.ts'
 import { predict, subpoint as geo } from '../flight/prediction.ts'
 import { Vector3 } from 'three'
 import type { Console } from '../flight/console.ts'
 import { BOOST, TANK } from '../flight/booster.ts'
 import type { Mission } from '../flight/mission.ts'
-import { AU, GROUP_CENTER, GROUP_RADIUS, GALACTIC_POLE, NORTH_POLE, nearby, solarBodies, attitude, bearing, C, clamp, clockText, coordinates, EARTH_R, elapsed, forward, LY, magnitude, namedStars, RAD, range, route, signed } from '../flight/universe.ts'
+import { AU, GROUP_CENTER, GROUP_RADIUS, GALACTIC_POLE, NORTH_POLE, nearby, solarBodies, attitude, bearing, C, clamp, clockText, coordinates, EARTH_R, forward, LY, magnitude, namedStars, RAD, range, route, signed } from '../flight/universe.ts'
 import { displays, type Cockpit } from './cockpit.ts'
 import type { Art } from './assets.ts'
 
@@ -48,7 +49,7 @@ function foot(c:Ctx,w:number,actions:string[]) {
 const speedText=(v:number):string=>v<0?'−'+speedText(-v):v>C*.02?magnitude(v/C,2)+' c':v>=1?v.toFixed(v>=100?0:2)+' km/s':Math.round(v*1000)+' m/s'
 const small=(v:number)=>Math.abs(v)>1e5?v.toExponential(2):v.toFixed(2)
 const mark=(n:number)=>Math.abs(n)<.05?'0.0°':(n>0?'+':'')+n.toFixed(1)+'°'
-const driveMode=(f:Mission)=>f.navigating ? (f.phase==='align'?'CHARGING':f.phase==='pass'?f.encounter?'FLYBY':'SURVEY':'ENGAGED') : f.armed?'ARMED':f.inSpace?'READY':'STBY'
+const driveMode=(f:Mission)=>f.navigating ? (f.phase==='align'?'CHARGING':f.phase==='pass'?f.encounter?'FLYBY':'SURVEY':f.inOrbit?'CAPTURED':f.phase==='release'?'RELEASE':f.approach?'APPROACH':'ENGAGED') : f.armed?'ARMED':f.inSpace?'READY':'STBY'
 const thrustText=(f:Mission)=>f.phase==='complete'||f.phase==='lost'?'RESTART':f.phase==='pad'?'IGNITION':f.phase==='countdown'?'HOLD':f.phase==='ascent'?(f.powerLimit?'CUTOFF':'RELIGHT'):f.navigating?'STOP':f.altitude<1500?'RELIGHT':'HOLD'
 function arcs(c:Ctx,x:number,y:number,name:string,value:number,unit:string,readout:string) {
   const start=.731*Math.PI,span=1.538*Math.PI
@@ -113,8 +114,8 @@ function relativity(c:Ctx,a:Console) {
     txt(c,lagText(clocks.motion),211,253,17,green,'left',true)
   }else if(f.warp){
     const {horizon,expansion,density}=bubbleGeometry(f.warp.speed)
-    row(c,54,'CENTER SPEED','0.000 c',400,green)
-    row(c,93,'COORDINATE RATE',speedText(f.speed),400,cyan)
+    row(c,54,'LOCAL DRIFT',speedText(local.velocity.length()),400,green)
+    row(c,93,'SHIFT RATE',speedText(f.warp.speed),400,cyan)
     row(c,132,'FRONT NULL POINT',isFinite(horizon)?(1000*horizon).toFixed(1)+' m':'NONE',400,amber)
     row(c,171,'FRONT EXPANSION',expansion.toExponential(2)+' /s',400)
     row(c,210,'WALL ENERGY',density.toExponential(2)+' J/m³',400)
@@ -162,8 +163,8 @@ function drivePanel(c:Ctx,a:Console){
   txt(c,label,13,52,17,ivory,'left')
   txt(c,f.driveChoice==='auto'?'PLAN':'ONE LEG',307,52,15,cyan,'right')
   if(!f.navigating||f.phase==='align'){
-    const estimate=new Track(f.position,f.target)
-    const plan=torch?new TorchPlan(estimate.length,0,f.throttle):null
+    const estimate=f.previewTrack()
+    const plan=torch?new TorchPlan(estimate.destination.sub(estimate.from),momentum(estimate.start.v),momentum(estimate.end.v),f.throttle):null
     const time=plan?plan.duration:f.target.seconds/f.throttle
     const proper=plan&&isFinite(time)?plan.sample(time).proper:time
     row(c,91,'COORD. TIME',isFinite(time)?clockText(time):'IDLE')
@@ -172,7 +173,7 @@ function drivePanel(c:Ctx,a:Console){
     row(c,208,'LOCK ERROR',mark(f.error))
     strip(c,250,'CHG',f.charge,cyan)
   }else if(warping){
-    const {horizon}=bubbleGeometry(f.speed)
+    const {horizon}=bubbleGeometry(f.warp!.speed)
     const x=(u:number)=>160+u*105
     const profile=Array.from({length:211},(_,i)=>{const u=(i-105)/80;return [x(u),143-51*bubbleShape(u*BUBBLE_RADIUS)]})
     path(c,[14,143,306,143],border)
@@ -180,9 +181,9 @@ function drivePanel(c:Ctx,a:Console){
     path(c,[149,124,156,118,156,113,171,121,156,128,156,123],green,1.5,true)
     txt(c,'AFT',14,81,13,muted,'left');txt(c,'FWD',306,81,13,muted,'right')
     if(isFinite(horizon)){const s=x(clamp(horizon/BUBBLE_RADIUS,0,1.35));path(c,[s,79,s,149],amber,2.6)}
-    row(c,172,'SHIFT',speedText(f.speed),320,cyan)
+    row(c,172,'SHIFT',speedText(f.warp!.speed),320,cyan)
     row(c,210,'NULL POINT',isFinite(horizon)?(horizon*1000).toFixed(1)+' m':'NONE',320,amber)
-    row(c,249,'LOCAL v/c','0.00000',320,green)
+    row(c,249,'LOCAL DRIFT',speedText(f.motion.velocity.length()),320,green)
   }else if(f.torch){
     const accel=f.torch.acceleration/TORCH_G
     row(c,91,'MODE',accel<0?'BRAKING':accel>0?'ACCELERATING':'COAST')
@@ -195,9 +196,9 @@ function drivePanel(c:Ctx,a:Console){
     row(c,130,'SHIP',clockText(f.motion.clocks.proper))
     row(c,169,'LOCAL SPEED',speedText(f.speed))
     row(c,208,'LAPSE',f.motion.local.lapse.toFixed(6))
-    strip(c,249,'PASS',f.passTime,cyan)
+    strip(c,249,f.inOrbit?'ORBIT':'PASS',f.passTime,cyan)
   }
-  choices(c,320,['PLAN','1 G','WARP',f.navigating?'STOP':f.armed?'DISARM':'ARM'],['auto','torch','warp'].indexOf(f.driveChoice))
+  choices(c,320,['PLAN','1 G','WARP',f.inOrbit?'RELEASE':f.navigating?'STOP':f.armed?'DISARM':'ARM'],['auto','torch','warp'].indexOf(f.driveChoice))
 }
 
 
@@ -207,15 +208,15 @@ function propulsion(c:Ctx,a:Console) {
   const stage=b.attached?'S1':'S2'
   const deep=f.navigating||f.phase==='complete'||f.phase==='hold'&&f.altitude>1500
   if(page===0&&deep){
-    const arc=f.phase==='pass'?f.encounter:null
-    const complete=f.phase==='complete',coasting=f.phase==='hold',passing=f.phase==='pass'
+    const arc=f.encounter
+    const complete=f.phase==='complete',coasting=f.phase==='hold',passing=f.phase==='pass'||f.inOrbit
     const inC=complete||f.speed>=.01*C
     const speed=inC?f.speed/C:f.speed
     const amount=f.phase==='align'?f.charge:passing?f.passTime:coasting?f.throttle:complete?1:clamp(f.driveProgress)
     const level=arc?f.speed/arc.state(arc.closestTime).velocity.length():f.torch?f.speed/C:Math.log10(1+f.speed)/19
-    header(c,320,arc?'GEODESIC PASS':coasting?'FREE FLIGHT':complete?'FLIGHT RECORD':passing?'STATION KEEPING':f.driveType==='torch'?'SUBLIGHT    /    1 G':'ALCUBIERRE WARP',complete?'SAFE':coasting?'COAST':driveMode(f))
-    arcs(c,79,109,f.warp?'SHIFT':'LOCAL',clamp(level),inC?'× c':'km/s',magnitude(speed,2))
-    arcs(c,241,109,f.phase==='align'?'CHARGE':passing?'PASS':coasting?'DEMAND':'LEG',amount,'%',(amount*100).toFixed(1))
+    header(c,320,f.inOrbit?'BOUND ORBIT':arc?'GEODESIC PASS':coasting?'FREE FLIGHT':complete?'FLIGHT RECORD':passing?'SURVEY DRIFT':f.driveType==='torch'?'SUBLIGHT    /    1 G':'WARP DRIVE',complete?'SAFE':coasting?'COAST':f.phase==='align'?'CHARGING':f.survey?'INERTIAL':f.segment.toUpperCase())
+    arcs(c,79,109,f.warp?'TRACK':'LOCAL',clamp(level),inC?'× c':'km/s',magnitude(speed,2))
+    arcs(c,241,109,f.phase==='align'?'CHARGE':f.inOrbit?'CYCLE':passing?'PASS':coasting?'DEMAND':'LEG',amount,'%',(amount*100).toFixed(1))
     path(c,[11,174,309,174],border)
     if(complete){
       row(c,195,'PEAK SPEED',speedText(f.peakSpeed))
@@ -224,12 +225,12 @@ function propulsion(c:Ctx,a:Console) {
       strip(c,194,'THR',f.throttle,cyan)
       const frame=arc||coasting&&f.localOrbit
       txt(c,f.torch?'LORENTZ':f.warp?'LOCAL':frame?'FRAME':'LOCK',12,222,15,muted,'left')
-      txt(c,f.torch?f.motion.local.gamma.toFixed(5):f.warp?'0 c':frame?f.focus!.name.toUpperCase():f.error.toFixed(2)+'°',308,222,16,frame||f.error<5?green:amber,'right',true)
+      txt(c,f.torch?f.motion.local.gamma.toFixed(5):f.warp?speedText(f.motion.velocity.length()):frame?f.focus!.name.toUpperCase():f.error.toFixed(2)+'°',308,222,16,frame||f.error<5?green:amber,'right',true)
       txt(c,passing?'NEXT':'TARGET',12,252,15,muted,'left')
       const next=passing?(f.courseOverride?'INERTIAL COAST':route[f.leg+1].target.name):f.target.target.name
       txt(c,next.toUpperCase(),308,252,17,ivory,'right')
     }
-    foot(c,320,complete?['RESTART','AFT VIEW','EVENTS','MAP']:[f.navigating?'PROFILE':'DRIVE','THR −','THR +',f.navigating?'STOP':'ENGAGE'])
+    foot(c,320,complete?['RESTART','AFT VIEW','EVENTS','MAP']:[f.navigating?'PROFILE':'DRIVE','THR −','THR +',f.inOrbit?'RELEASE':f.navigating?'STOP':'ENGAGE'])
     return
   }
   header(c,320,['PROPULSION','PROPELLANT','POWER DISTRIBUTION','','SYSTEM CHECK'][page],stage+'  /  '+(f.thrust>.01?'BURN':f.onPad?'READY':'COAST'))
@@ -264,7 +265,7 @@ function propulsion(c:Ctx,a:Console) {
     row(c,210,'PEAK Q',f.maxQ.toFixed(1)+' kPa')
     row(c,249,'CAUTION',a.warn?'CHECK LOG':'CLEAR',320,a.warn?amber:green)
   }
-  foot(c,320,f.ended?['RESTART','AFT VIEW','EVENTS','MAP']:[f.navigating?'PROFILE':thrustText(f),'THR −','THR +',f.navigating?'STOP':f.armed?'DISARM':f.inSpace?'ENGAGE':'ARM'])
+  foot(c,320,f.ended?['RESTART','AFT VIEW','EVENTS','MAP']:[f.navigating?'PROFILE':thrustText(f),'THR −','THR +',f.inOrbit?'RELEASE':f.navigating?'STOP':f.armed?'DISARM':f.inSpace?'ENGAGE':'ARM'])
 }
 
 function attitudeBall(c:Ctx,f:Mission) {
@@ -333,12 +334,12 @@ function guidance(c:Ctx,a:Console) {
   if(page===4){relativity(c,a);return}
   const origin=f.focus?.name.toUpperCase()??'ICRF'
   const centre=f.localOrbit?origin:'EARTH'
-  header(c,400,['GNC    /    ATTITUDE',f.localOrbit?origin+'    /    GEODESIC':'INTERSTELLAR TRACK','ASCENT PROFILE',centre+'    /    ICRF AXES','','MISSION EVENTS'][page],f.assisted?'AUTO':'MANUAL',f.assisted?green:amber)
+  header(c,400,['GNC    /    ATTITUDE',f.localOrbit?origin+'    /    GEODESIC':f.planned?'ARRIVAL SOLUTION':'INTERSTELLAR TRACK','ASCENT PROFILE',centre+'    /    ICRF AXES','','MISSION EVENTS'][page],f.assisted?'AUTO':'MANUAL',f.assisted?green:amber)
   if(page===0){
     attitudeBall(c,f)
     const local=f.phase==='ascent'||f.onPad
     const speed=a.inertial&&!f.ended?f.motion.velocity.length():f.speed
-    const rows=[f.localOrbit&&origin!=='EARTH'?['RANGE',range(f.motion.x.length())]:f.altitude>1e5?['EARTH',range(f.position.length())]:['ALTITUDE',range(f.altitude)], [a.inertial?('LOCAL VEL'):f.warp?'SHIFT':'SPEED',speedText(speed)],['THROTTLE',Math.round(f.throttle*100)+' %']]
+    const rows=[f.localOrbit&&origin!=='EARTH'?['RANGE',range(f.motion.x.length())]:f.altitude>1e5?['EARTH',range(f.position.length())]:['ALTITUDE',range(f.altitude)], [a.inertial?('LOCAL VEL'):f.warp?'TRACK':'SPEED',speedText(speed)],['THROTTLE',Math.round(f.throttle*100)+' %']]
     for(let i=0;i<3;i++) {
       const y=62+69*i
       txt(c,rows[i][0],12,y,16,muted,'left')
@@ -357,13 +358,23 @@ function guidance(c:Ctx,a:Console) {
     txt(c,'× THR',131,264,13,amber);txt(c,'○ VEL',198,264,13,green);txt(c,'◇ TGT',268,264,13,cyan)
   }else if(page===1) {
     if(f.localOrbit)orbitView(c,f)
-    else {
+    else if(f.planned&&!f.warp?.manual&&f.phase==='cruise') {
+      const arc=f.planned
+      row(c,54,arc.bound?'ORBIT INSERTION':'FLYBY',arc.body.name.toUpperCase(),400,cyan)
+      row(c,93,'PERIAPSIS ALT',range(arc.periapsis-arc.body.radius),400)
+      row(c,132,arc.bound?'APOAPSIS ALT':'B-PLANE OFFSET',arc.bound?range(arc.apoapsis-arc.body.radius):range(arc.impact),400)
+      row(c,171,arc.bound?'RADIAL PERIOD':'EXCESS SPEED',arc.bound?clockText(arc.duration):speedText(arc.vInfinity),400)
+      row(c,210,'PERIAPSIS SPEED',speedText(arc.state(arc.closestTime).velocity.length()),400)
+      row(c,249,f.segment.toUpperCase(),isFinite(f.timeToApproach)?'T−'+clockText(Math.ceil(f.timeToApproach)):'—',400,green)
+    }else {
       row(c,54,'COURSE',f.target.target.name.toUpperCase(),400,cyan)
       row(c,93,'FROM EARTH',range(f.position.length()),400)
-      row(c,132,'TO FIX',range(f.remaining),400)
+      const survey=f.survey
+      row(c,132,survey?'FROM FIX':'TO FIX',range(survey?.distance??f.remaining),400)
       row(c,171,'TRACK SPEED',speedText(f.speed),400)
       row(c,210,'DRIVE',f.ended?'OFF':driveMode(f),400)
-      row(c,249,'APPROACH',isFinite(f.timeToApproach)?'T−'+clockText(Math.ceil(f.timeToApproach)):'—',400)
+      if(survey||f.releaseLeft)row(c,249,survey?'SURVEY LEFT':'RELEASE LEFT',(survey?.left??f.releaseLeft).toFixed(2)+' s',400,green)
+      else row(c,249,'APPROACH',isFinite(f.timeToApproach)?'T−'+clockText(Math.ceil(f.timeToApproach)):'—',400)
     }
   } else if(page===2){
     for(let i=0;i<=5;i++){path(c,[39,70+i*29,379,70+i*29],border,.85);txt(c,String((5-i)*50),33,70+i*29,13,muted,'right')}
@@ -376,7 +387,7 @@ function guidance(c:Ctx,a:Console) {
     const units=position.length()>1e10?'ly':'km'
     const factor=units==='ly'?LY:1
     position.toArray().forEach((n,i)=>row(c,54+i*39,'XYZ'[i]+'    POSITION',small(n/factor)+' '+units,400,cyan))
-    f.flightVelocity.toArray().forEach((n,i)=>row(c,171+i*39,'XYZ'[i]+(f.warp?'    SHIFT':'    LOCAL VEL'),Math.abs(n)>1e5?speedText(n):n.toFixed(4)+' km/s',400))
+    f.flightVelocity.toArray().forEach((n,i)=>row(c,171+i*39,'XYZ'[i]+(f.warp?'    TRACK VEL':'    LOCAL VEL'),Math.abs(n)>1e5?speedText(n):n.toFixed(4)+' km/s',400))
   }else{
     if(!a.events.length)txt(c,'Awaiting ignition',200,136,20,muted)
     a.events.slice(0,7).forEach((entry,i)=>{
@@ -437,37 +448,127 @@ function arrow(c:Ctx,x:number,y:number,angle:number) {
   path(c,[10,0,-6,6,-4,0,-6,-6],green,1,true)
   c.restore()
 }
+// Orthographic view in the encounter plane. Keep the axes fixed at first periapsis
+// so the spacecraft moves and relativistic apsidal advance remains visible.
 function passage(c:Ctx,f:Mission) {
-  const arc=f.encounter!
-  const t=f.passTime*arc.duration,rad=arc.periapsis,scale=56/rad
-  const centre=[179,155]
-  const project=(p:Vector3)=>[centre[0]+p.dot(arc.tangent)*scale,centre[1]-p.dot(arc.radial)*scale]
-  const bodyR=scale*arc.body.radius
+  const arc=f.planned!,t=f.encounter?f.arcTime:0
+  const start=arc.bound?Math.floor(t/arc.duration)*arc.duration:0
+  const end=start+arc.duration,pe=start+arc.closestTime
+  const inbound=f.approach?f.arrivalPath():[]
+  const at=(time:number)=>arc.state(time).x
+  const sample=(a:number,b:number)=>Array.from({length:85},(_,i)=>at(a+(b-a)*i/84))
+  const past=t>start?sample(start,t):[],future=sample(t,end)
+  const plane=(p:Vector3)=>[p.dot(arc.tangent)/arc.periapsis,-p.dot(arc.radial)/arc.periapsis]
+  const bounds=[...inbound,...past,...future].map(plane)
+  const extent=arc.bound?2:arc.body.radius/arc.periapsis
+  const minX=Math.min(-extent,...bounds.map(p=>p[0])),maxX=Math.max(extent,...bounds.map(p=>p[0]))
+  const minY=Math.min(-extent,...bounds.map(p=>p[1])),maxY=Math.max(extent,...bounds.map(p=>p[1]))
+  const scale=Math.min(278/(maxX-minX),114/(maxY-minY))
+  const cx=160-scale*(minX+maxX)/2,cy=126-scale*(minY+maxY)/2
+  const project=(p:Vector3)=>{const [x,y]=plane(p);return [cx+x*scale,cy+y*scale]}
+  const r=scale*arc.body.radius/arc.periapsis
   trajectoryGrid(c)
-  const draw=(from:number,to:number,color:string)=>{
-    const pts=Array.from({length:70},(_,i)=>project(arc.state(from+(to-from)*i/69).x))
-    path(c,pts.flat(),color,2.5)
+  c.fillStyle='#123452';c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.fill()
+  circle(c,cx,cy,r,cyan,1.7)
+  circle(c,cx,cy,r+3,'#396281',1)
+  const [px,py]=project(at(pe))
+  path(c,[cx,cy,px,py],muted,1)
+  c.setLineDash([5,3])
+  path(c,future.flatMap(project),amber,2)
+  if(inbound.length)path(c,inbound.flatMap(project),cyan,2)
+  c.setLineDash([])
+  if(past.length)path(c,past.flatMap(project),green,2.4)
+  const mark=(time:number,label:string)=>{
+    const [x,y]=project(at(time))
+    circle(c,x,y,3.4,ivory,1.6)
+    txt(c,label,x+(x<40?16:x>280?-16:0),y+(y<cy?-11:11),13,ivory)
   }
-  c.setLineDash([6,4]);draw(t,arc.duration,amber);c.setLineDash([])
-  draw(0,t,green)
-  circle(c,centre[0],centre[1],bodyR,cyan,2.2)
-  circle(c,centre[0],centre[1],bodyR+4,'#367092',1)
-  path(c,[centre[0],centre[1]-bodyR-6,centre[0],centre[1]-56],muted,1)
-  circle(c,centre[0],centre[1]-56,3,ivory)
-  txt(c,'PE',centre[0],centre[1]-72,14,ivory)
-  const {x:offset,w:v}=arc.state(t),[x,y]=project(offset)
-  arrow(c,x,y,Math.atan2(-v.dot(arc.radial),v.dot(arc.tangent)))
-  txt(c,arc.body.name.toUpperCase(),12,50,17,cyan,'left')
-  txt(c,'SCHWARZSCHILD',308,50,14,muted,'right')
-  txt(c,'PE  '+range(rad-arc.body.radius),12,186,15,cyan,'left')
-  txt(c,'e  '+arc.orbit.e.toFixed(2),307,186,14,muted,'right',true)
-  txt(c,'ALTITUDE',12,222,15,muted,'left');txt(c,range(offset.length()-arc.body.radius),307,222,18,ivory,'right',true)
-  txt(c,'PERIAPSIS',12,252,15,muted,'left')
-  txt(c,(t<arc.closestTime?'T−':'T+')+elapsed(Math.abs(arc.closestTime-t)),307,252,16,green,'right',true)
+  mark(pe,'PE')
+  if(arc.bound)mark(end,'AP')
+  else if(inbound.length)mark(0,'IN')
+  const point=inbound[0]??f.motion.x,velocity=f.coordinateVelocity
+  const [x,y]=project(point)
+  arrow(c,x,y,Math.atan2(-velocity.dot(arc.radial),velocity.dot(arc.tangent)))
+  txt(c,arc.body.name.toUpperCase(),12,47,17,cyan,'left')
+  txt(c,f.segment.toUpperCase(),308,47,16,green,'right')
+  const approaching=inbound.length>0
+  const eta=approaching?f.timeToApproach:pe-t
+  const alt=point.length()-arc.body.radius
+  txt(c,approaching?'TO ENTRY':'ALTITUDE',12,222,15,muted,'left')
+  txt(c,range(approaching?f.remaining:alt),307,222,18,ivory,'right',true)
+  txt(c,approaching?(arc.bound?'INSERTION':'ENTRY'):'PERIAPSIS',12,252,15,muted,'left')
+  txt(c,isFinite(eta)?(eta<0?'T+':'T−')+clockText(Math.abs(eta)):'IDLE',307,252,16,green,'right',true)
+}
+
+function targetSolution(c:Ctx,f:Mission) {
+  const goal=f.target.target,delta=f.destination
+  const arc=f.canCapture&&!f.ended&&!f.warp?.manual&&f.phase!=='release'?(f.planned??f.previewTrack().encounter):null
+  if(arc){
+    const locked=f.navigating,selected=arc.bound?1:0
+    txt(c,goal.name.toUpperCase(),14,49,17,cyan,'left')
+    txt(c,locked?'LOCKED':'ARRIVAL',306,49,15,locked?muted:ivory,'right')
+    const key=(x:number,y:number,w:number,label:string,active:boolean,disabled=false)=>{
+      box(c,x,y-17,w,34,active?'#10413f':locked?'#0b1826':'#162c42')
+      path(c,[x,y+17,x+w,y+17],active?green:locked?border:'#617d93',active?2:1)
+      txt(c,label,x+w/2,y,17,active?green:disabled||locked?muted:cyan)
+    }
+    key(9,82,148,'FLYBY',selected===0)
+    key(163,82,148,'ORBIT',selected===1)
+    if(!locked){
+      key(9,126,56,'−',false,f.periapsisFactor===1)
+      key(255,126,56,'+',false,f.periapsisFactor===3)
+    }
+    txt(c,'PE',75,126,16,muted,'left')
+    txt(c,range(arc.periapsis-goal.radius),244,126,16,ivory,'right',true)
+    path(c,[14,149,306,149],border,1)
+    if(!f.assisted||f.alignOnly||f.phase==='align'){
+      row(c,167,'DELTA YAW',mark(signed(delta.heading-f.heading)))
+      row(c,207,'DELTA PITCH',mark(delta.pitch-f.pitch))
+    }else{
+      row(c,167,arc.bound?'APOAPSIS ALT':'TURN ANGLE',arc.bound?range(arc.apoapsis-goal.radius):(arc.turn/RAD).toFixed(2)+'°')
+      row(c,207,'ENTRY SPEED',speedText(arc.state(0).velocity.length()))
+    }
+  }else{
+    const eq=coordinates(goal.position.clone().sub(f.position))
+    row(c,54,'TARGET',goal.name.toUpperCase(),320,cyan)
+    row(c,93,'RIGHT ASC.',eq.ra);row(c,132,'DECLINATION',eq.dec)
+    row(c,171,'DELTA YAW',mark(signed(delta.heading-f.heading)))
+    row(c,210,'DELTA PITCH',mark(delta.pitch-f.pitch))
+  }
+  if(f.waiting)row(c,249,'INHIBIT',(f.blockedBy?.name.toUpperCase()??'PATH')+' IN WAY',320,amber)
+  else row(c,249,'LOCK ERROR',mark(f.error),320,f.error<5?green:amber)
+  foot(c,320,['ROUTE','ALIGN',f.inOrbit?'RELEASE':f.navigating?'STOP':f.armed?'DISARM':'GO'])
+}
+
+// At a galactic survey fix the pilot needs a local distance scale. Subtracting
+// geocentric positions here would quantize the drift into jumps of thousands of kilometres.
+function surveyTrack(c:Ctx,f:Mission,survey:NonNullable<Mission['survey']>) {
+  trajectoryGrid(c)
+  txt(c,f.target.target.name.toUpperCase(),12,48,17,cyan,'left')
+  txt(c,'SURVEY DRIFT',308,48,16,green,'right')
+  const x=35+250*f.passTime
+  for(let i=0;i<=10;i++){
+    const tick=35+25*i
+    path(c,[tick,119,tick,i%5===0?136:129],muted,1)
+  }
+  c.setLineDash([5,4]);path(c,[x,124,285,124],amber,2);c.setLineDash([])
+  path(c,[35,124,x,124],green,2.5)
+  circle(c,35,124,4,ivory,1.5);circle(c,285,124,4,amber,1.5)
+  arrow(c,x,124,0)
+  txt(c,'FIX',35,101,14,ivory);txt(c,'END',285,101,14,amber)
+  txt(c,speedText(f.speed),160,92,17,green,'center',true)
+  txt(c,'0 km',35,153,14,muted)
+  txt(c,range(survey.length),305,153,14,muted,'right')
+  txt(c,'FROM FIX',12,222,15,muted,'left')
+  txt(c,range(survey.distance),307,222,18,ivory,'right',true)
+  txt(c,'SURVEY LEFT',12,252,15,muted,'left')
+  txt(c,survey.left.toFixed(2)+' s',307,252,16,green,'right',true)
 }
 
 function encounter(c:Ctx,f:Mission) {
-  if(f.phase==='pass'&&f.encounter){passage(c,f);return}
+  if(f.encounter||f.approach){passage(c,f);return}
+  const survey=f.survey
+  if(survey){surveyTrack(c,f,survey);return}
   const {target}=f.target,fix=f.aimPoint,boundary=f.track?.exitsGroup
   const total=f.phase==='complete',span=Math.max(1,f.remaining)
   // Looking along the pole, with the horizontal axis close to the course. Both ship and target stay at their true projected separation.
@@ -517,16 +618,21 @@ function encounter(c:Ctx,f:Mission) {
     c.setLineDash([5,5]);path(c,[x,y,fx,fy],amber,2);c.setLineDash([])
     circle(c,fx,fy,7,amber,1.8)
     path(c,[fx-12,fy,fx-5,fy],amber);path(c,[fx+5,fy,fx+12,fy],amber)
-    txt(c,boundary?'LIMIT':'FIX',fx,fy-17,15,amber)
+    txt(c,boundary?'LIMIT':f.planned?'ENTRY':'FIX',fx,fy-17,15,amber)
   }
   arrow(c,x,y,-.318)
   txt(c,'SHIP',x,y+18,14,green)
   txt(c,total?'LOCAL GROUP':target.name.toUpperCase(),12,50,17,ivory,'left')
-  txt(c,total?'5 Mly LIMIT':galactic?'GALACTIC':stellar?'STELLAR':'TRANSFER',308,50,14,cyan,'right')
+  txt(c,total?'5 Mly LIMIT':f.phase==='cruise'?f.segment.toUpperCase():galactic?'GALACTIC':stellar?'STELLAR':'TRANSFER',308,50,14,cyan,'right')
   c.restore()
-  txt(c,total?'FROM EARTH':boundary?'TO LIMIT':'TO FIX',12,222,15,muted,'left')
+  txt(c,total?'FROM EARTH':boundary?'TO LIMIT':f.planned?'TO ENTRY':'TO FIX',12,222,15,muted,'left')
   txt(c,range(total?f.position.length():f.remaining),307,222,18,ivory,'right',true)
   if(total){txt(c,'MISSION COMPLETE',160,253,18,green);return}
+  if(f.releaseLeft){
+    txt(c,'RELEASE LEFT',12,251,15,muted,'left')
+    txt(c,f.releaseLeft.toFixed(2)+' s',307,251,16,green,'right',true)
+    return
+  }
   const eta=f.timeToApproach
   txt(c,isFinite(eta)?'APPROACH':'LOCK ERROR',12,251,15,muted,'left')
   txt(c,isFinite(eta)?'T−'+clockText(Math.ceil(eta)):f.error.toFixed(2)+'°',307,251,16,green,'right',true)
@@ -550,24 +656,17 @@ function navigation(c:Ctx,a:Console,art:Art,track:ReturnType<typeof predict>) {
     })
     foot(c,320,['PREV','NEXT','LOAD'])
   } else if(page===2){
-    const goal=f.target.target, eq=coordinates(goal.position.clone().sub(f.position)),delta=f.destination
-    row(c,54,'TARGET',goal.name.toUpperCase(),320,cyan)
-    row(c,93,'RIGHT ASC.',eq.ra);row(c,132,'DECLINATION',eq.dec)
-    row(c,171,'DELTA YAW',mark(signed(delta.heading-f.heading)))
-    row(c,210,'DELTA PITCH',mark(delta.pitch-f.pitch))
-    if(f.waiting)row(c,249,'INHIBIT','EARTH OCCULTATION',320,amber)
-    else row(c,249,'LOCK ERROR',mark(f.error),320,f.error<5?green:amber)
-    foot(c,320,['ROUTE','ALIGN',f.navigating?'STOP':f.armed?'DISARM':'GO'])
+    targetSolution(c,f)
   } else {
     const inverse=attitude(f.heading,f.pitch,f.bank).invert()
     circle(c,158,150,107,border);circle(c,158,150,54,border)
     path(c,[52,150,264,150],border,1);path(c,[158,43,158,257],border,1)
     const labelled:number[][]=[]
     const beta=f.motion.local.beta,origin=f.position,warp=(f.warp?.speed??0)/C
-    const axis=warp>.001?f.flightVelocity.normalize():null
+    const axis=f.warpAxis
     for(const body of trackerStars) {
       const source=body.position.clone().sub(origin).normalize()
-      const image=axis?projectWarpSource(source,axis,warp,art.warp.image.data as Float32Array):boostRay(source,beta)
+      const image=observedSource(source,axis,warp,beta,art.warp.image.data as Float32Array)
       if(!image)continue
       const d=image.ray.applyQuaternion(inverse)
       if(d.z>-.30)continue
@@ -594,7 +693,7 @@ export class Avionics {
   }
   update(t:number,force=false) {
     const a=this.a,f=a.f
-    const state=[...a.pages,...a.brightness,a.powered,f.phase,a.selected,a.inertial,a.optics,f.driveChoice,f.assisted,f.armed,f.throttle,a.lastMessage,a.covers.join(),a.held.size,a.mode,a.bus].join()
+    const state=[...a.pages,...a.brightness,a.powered,f.phase,a.selected,a.inertial,a.optics,f.driveChoice,f.capture,f.periapsisFactor,f.assisted,f.armed,f.throttle,a.lastMessage,a.covers.join(),a.held.size,a.mode,a.bus].join()
     if(!force&&this.signature===state&&t-this.last<(f.phase==='pad'?.33:.042))return
     this.signature=state;this.last=t
     if(f.altitude<2200&&!f.navigating&&!f.ended&&a.pages[2]===0&&(t-this.lastTrack>.72 || !this.predicted.length||force)){this.predicted=predict(f);this.lastTrack=t}
@@ -653,7 +752,7 @@ function orbitView(c:Ctx,f:Mission) {
   arrow(c,x,y,Math.atan2(-v.dot(axis),v.dot(tangent)))
   c.restore()
   const metres=(n:number)=>Math.abs(n)>1e5?range(n):n.toFixed(1)+' km'
-  const rows=[['APOAPSIS',bound?metres(o.apoapsis):'ESCAPE'],['PERIAPSIS',metres(o.periapsis)],['INCLINATION',o.inclination.toFixed(2)+'°'],['ECCENTRICITY',o.curve?.e.toFixed(5)??'RADIAL'],['PERIOD',!bound?'UNBOUND':o.periapsis<0?'SUBORBITAL':elapsed(o.period)]]
+  const rows=[['APOAPSIS',bound?metres(o.apoapsis):'ESCAPE'],['PERIAPSIS',metres(o.periapsis)],['INCLINATION',o.inclination.toFixed(2)+'°'],['ECCENTRICITY',o.curve?.e.toFixed(5)??'RADIAL'],['PERIOD',!bound?'UNBOUND':o.periapsis<0?'SUBORBITAL':clockText(o.period)]]
   rows.forEach(([key,value],i)=>{
     txt(c,key,226,51+46*i,14,muted,'left')
     txt(c,value,226,70+46*i,16,i===1&&o.periapsis<0?amber:i<2?green:ivory,'left',true)

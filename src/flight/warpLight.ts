@@ -1,4 +1,5 @@
 import type { Vector3 } from 'three'
+import { boostRay } from './spacetime.ts'
 import { BUBBLE_RADIUS, WALL } from './transit.ts'
 import { clamp } from './universe.ts'
 
@@ -92,4 +93,13 @@ export function projectWarpSource(source:Vector3,axis:Vector3,beta:number,table:
   const angle=projectWarpAngle(table,Math.acos(mu),beta)
   const ray=source.clone().addScaledVector(axis,-mu).setLength(Math.sin(angle)).addScaledVector(axis,Math.cos(angle))
   return {ray,frequency}
+}
+
+// Warp refraction and local aberration coexist while the drive engages or hands off to a geodesic.
+export function observedSource(source:Vector3,axis:Vector3,warp:number,beta:Vector3,table:Float32Array) {
+  if(warp<=.001)return boostRay(source,beta)
+  const field=projectWarpSource(source,axis,warp,table)
+  if(!field)return null
+  const local=boostRay(field.ray,beta)
+  return {ray:local.ray,frequency:local.frequency*field.frequency}
 }

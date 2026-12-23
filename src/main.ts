@@ -32,7 +32,7 @@ async function start() {
     audio.cue(type)
     if(type==='caution'||type==='fail')panel.warn=true
     panel.notify(message)
-  })
+  },art.warp.image.data as Float32Array)
   const panel=new Console(flight,action,kind=>audio.mechanical(kind))
   const instruments=new Avionics(world.cockpit,art,panel)
   const manual=el<HTMLDialogElement>('manual'),reset=el<HTMLDialogElement>('reset'),map=new Atlas(panel,art)
@@ -71,7 +71,7 @@ async function start() {
     const factor=flight.clockRate*rates[rate]
     const multiplier=el('rate')
     readout(multiplier.querySelector('span')!,(factor<10000?Number(factor.toFixed(factor<10?1:0)):magnitude(factor,1))+'×')
-    const description='Change simulation rate · '+rates[rate]+'×'+(flight.torch&&flight.autoTime?' with sublight acceleration':flight.phase==='pass'&&flight.encounter&&flight.autoTime?' with flyby acceleration':flight.burnRate>1?' with ascent acceleration':flight.clockRate>1?' with parking orbit acceleration':'')
+    const description='Change simulation rate · '+rates[rate]+'×'+(flight.torch&&flight.autoTime?' with sublight acceleration':flight.inOrbit&&flight.autoTime?' with orbit acceleration':flight.phase==='pass'&&flight.encounter&&flight.autoTime?' with flyby acceleration':flight.burnRate>1?' with ascent acceleration':flight.clockRate>1?' with parking orbit acceleration':'')
     if(multiplier.title!==description)multiplier.title=description
     sync('pause',paused,paused?'Resume flight':'Pause flight')
     sync('audio',audio.muted,audio.muted?'Enable audio':'Mute audio')

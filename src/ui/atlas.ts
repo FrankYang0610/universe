@@ -253,10 +253,18 @@ export class Atlas {
       const center=f.focus.position,arc=orbitPath(f.motion,f.focus,256)
       line(arc.map(p=>project(p.add(center))),'#7ad7ffa3',true)
     }
-    const passing=f.phase==='pass'&&f.encounter
-    const departure=passing?passing.state(passing.duration).x.add(passing.body.position):f.position
-    const destinations=f.ended?[]:f.courseOverride?(passing?[]:[f.target.fix]):route.slice(f.leg+(passing?1:0)).map(t=>t.fix)
-    const plan=[departure,...destinations].map(project)
+    const arc=f.warp?.manual||f.phase==='release'?null:f.planned
+    const plan=[project(f.position)]
+    if(arc){
+      const offset=arc.body.position
+      if(!f.encounter)for(const p of f.arrivalPath())plan.push(project(p.add(offset)))
+      const t=f.encounter?f.arcTime:0
+      for(let i=0;i<=96;i++)plan.push(project(arc.state(t+(arc.bound?arc.duration:arc.duration-t)*i/96).x.add(offset)))
+    }
+    if(!f.ended&&!arc?.bound){
+      if(!arc&&f.phase!=='pass')plan.push(project(f.aimPoint))
+      if(!f.courseOverride)for(const leg of route.slice(f.leg+1))plan.push(project(leg.fix))
+    }
     const clip=(p:Projected)=>{
       const t=Math.max(1,Math.hypot(p.x-cx,p.y-cy)/(width+height))
       return {x:cx+(p.x-cx)/t,y:cy+(p.y-cy)/t}

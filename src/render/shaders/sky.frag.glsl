@@ -157,7 +157,7 @@ void main() {
     // During a geodesic pass the received ratio already includes the observer's local boost and lapse.
     // Compress extreme frequencies only in the approximate transition from a warp chart.
     float ratio=receiver;
-    if(warpRatio>.001)ratio=pow(receiver,1./(1.+.3*max(0.,log2(receiver))))/sqrt(1.-2./holeRadius);
+    if(warpRatio>.001)ratio=mix(receiver,pow(receiver,1./(1.+.3*max(0.,log2(receiver)))),smoothstep(.001,1.,warpRatio));
     color=mix(color,blackHole(d,ratio),holeBlend);
   }
   gl_FragColor = vec4(color, 1.);

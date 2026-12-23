@@ -115,10 +115,11 @@ test('Changing simulation rate does not change the integrated launch within step
 test('Relativistic passages preserve entry, Killing energy and angular momentum in the weak and strong fields',()=>{
   for(const leg of route.slice(0,4)){
     const body=leg.target,mu=gravityOf(body),aim=leg.fix.clone().sub(body.position),rp=aim.length()
-    const entry=aim.clone().addScaledVector(body.position.clone().normalize(),-rp*2.6)
-    const arc=new Encounter(body,entry,aim)
+    const arc=new Encounter(body,body.position,aim)
     const p=arc.state(0)
-    close(p.x.distanceTo(entry)/entry.length(),0,1e-12)
+    close(p.x.length()/rp,2.8,1e-12)
+    assert.ok(p.x.dot(p.w)<0)
+    close(arc.side.dot(arc.incoming),0,1e-12)
     const {excess,h}=invariants(p,mu)
     assert.ok(excess>0)
     for(let i=0;i<=100;i++){
@@ -150,16 +151,19 @@ test('Armed flight visits each target, coasts through gravity assists and crosse
   assert.ok(f.position.distanceTo(f.trail.at(-1))<.1)
   f.reset();assert.equal(f.phase,'pad');assert.equal(f.trail.length,0);close(f.position.distanceTo(PAD),0)
 })
-test('Warp cut removes the shift and a later geodesic cutoff preserves local momentum',()=>{
+test('Warp cut ramps down the shift and a later geodesic cutoff preserves local momentum',()=>{
   const f=new Mission()
   f.launch();f.drive()
   run(f,f=>f.phase==='cruise'&&f.altitude>15000)
-  const r=f.position.clone(),v=f.motion.velocity.clone()
+  const r=f.position.clone(),shift=f.warp.shift.clone()
   f.drive()
-  assert.equal(f.phase,'hold')
-  close(f.position.distanceTo(r),0);close(f.speed,v.length())
+  assert.equal(f.phase,'release')
+  close(f.position.distanceTo(r),0);close(f.speed,shift.length())
+  run(f,f=>f.phase==='hold')
+  close(f.position.sub(r).distanceTo(shift.multiplyScalar(.625)),0,1e-7)
+  const before=f.position
   advance(f,1)
-  assert.ok(f.position.distanceTo(r)>0&&f.position.distanceTo(r)<.001)
+  assert.ok(f.position.distanceTo(before)>0&&f.position.distanceTo(before)<.001)
   f.selectLeg(1);assert.equal(f.target.target,saturn)
   f.drive();run(f,f=>f.phase==='pass')
   const prev=f.position.clone()
@@ -180,7 +184,8 @@ test('Manual stick input uncouples guidance. Excessive course deviation cuts the
   const f=new Mission();f.launch();f.drive()
   run(f,f=>f.phase==='cruise')
   advance(f,1.5,{...neutral(),yaw:1})
-  assert.equal(f.assisted,false);assert.equal(f.phase,'hold');assert.equal(f.armed,false)
+  assert.equal(f.assisted,false);assert.equal(f.phase,'release');assert.equal(f.armed,false)
+  run(f,f=>f.phase==='hold',2)
 })
 
 test('A masked departure remains armed until orbital motion exposes the destination, with a cancellable wait',()=>{
@@ -209,7 +214,7 @@ test('Flight controls, osculating elements and map agree on body-centred positio
   for(const leg of route.slice(0,4)){
     run(f,f=>f.phase==='cruise')
     assert.ok(!f.localOrbit&&f.track)
-    advance(f,1)
+    run(f,f=>f.driveProgress>.2)
     close(f.flightVelocity.length()/f.speed,1)
     assert.ok(f.flightVelocity.clone().normalize().dot(f.aim.normalize())>.999)
     run(f,f=>f.phase==='pass')

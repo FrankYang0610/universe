@@ -15,9 +15,9 @@ const groups = [
     right: ['R−:Roll left','R+:Roll right','VEL:Switch velocity reference','LOG:Open flight log','B+:Increase display brightness','B−:Decrease display brightness'],
     pages:['ATT:Inertial attitude','ORB:Orbital elements','ASC:Ascent history','VEC:State vectors','REL:Proper time and relativity instruments']
   },{
-    left: ['MAP:Open the 3D star map','PRV:Select previous course','NXT:Select next course','SET:Load selected course','DIR:Align to the loaded course','GO:Engage or stop the selected drive'],
+    left: ['MAP:Open the 3D star map','PRV:Select previous course','NXT:Select next course','SET:Load selected course','DIR:Align to the loaded course','GO:Engage, cut drive or release orbit'],
     right: ['CAM:Cycle camera','AFT:Toggle aft view','SIM:Cycle time rate','II:Pause flight','B+:Increase display brightness','B−:Decrease display brightness'],
-    pages:['NAV:Live trajectory','RTE:Select destination','TGT:Target solution','SKY:Star tracker','MAP:Full star map']
+    pages:['NAV:Live trajectory','RTE:Select destination','TGT:Target solution and arrival orbit','SKY:Star tracker','MAP:Full star map']
   }
 ]
 const keyLayout = [
@@ -107,7 +107,9 @@ export class Console {
     if(this.prevPhase!==f.phase) {
       if(f.phase==='hold'||f.phase==='complete'||f.phase==='lost')this.mode=f.waiting?2:1
       if(f.navigating)this.mode=2
-      if(f.phase==='align'||f.phase==='pass')this.selected=f.leg
+      if(f.phase==='align'||f.phase==='pass'||f.inOrbit||this.prevPhase==='orbit')this.selected=f.leg
+      if(f.phase==='align'&&this.pages[2]===2)this.pages[2]=0
+      if(f.inOrbit&&this.pages[1]===0)this.pages[1]=1
       if((f.torch||f.focus?.kind==='black hole'&&f.phase==='pass'||f.phase==='complete')&&this.pages[1]===0){
         this.optics=false
         this.pages[1]=4
