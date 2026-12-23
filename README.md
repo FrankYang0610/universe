@@ -79,6 +79,8 @@ npm run preview
 
 The browser test runs the production build at a nested URL, checks local asset requests, flies the standard route and a custom course, and saves captures to the ignored `test-results/` directory. It uses installed Chrome on macOS when available. Otherwise install the Playwright browser with `npx playwright install chromium` or set `BROWSER_CHANNEL=chrome` to use an installed Chrome.
 
+The offline tests check the formula syntax in [MATHS.md](MATHS.md). After publishing to `main`, run `node tests/maths.test.mjs --github` to open the public GitHub preview in Chromium, expand the derivations and compare each rendered expression with the local source.
+
 Serve the contents of `dist/` over HTTP for a production deployment. The build uses relative asset paths and supports a URL prefix. Vite preview normally uses [port 4173](http://127.0.0.1:4173/).
 
 ## GitHub Pages
