@@ -1,5 +1,7 @@
 # Universe by Frank
 
+**[Play Universe by Frank in your browser](https://frankyang0610.github.io/universe/)**
+
 Fly a two-stage rocket from Kennedy Space Center to intergalactic space. The simulator runs in a WebGL 2 browser. Each instrument is live, and the full flight can be flown with a mouse or touchscreen.
 
 **[Illustrated pilot's guide](GUIDES.md)** · [Quick start](GUIDES.md#quick-start) · [Full tutorial](GUIDES.md#full-tutorial) · [Feature list](GUIDES.md#feature-list) · [Troubleshooting](GUIDES.md#troubleshooting) · **[Flight mathematics](MATHS.md)**
@@ -75,3 +77,7 @@ npm run preview
 The browser test runs the production build at a nested URL, checks local asset requests, flies the standard route and a custom course, and saves captures to the ignored `test-results/` directory. It uses installed Chrome on macOS when available. Otherwise install the Playwright browser with `npx playwright install chromium` or set `BROWSER_CHANNEL=chrome` to use an installed Chrome.
 
 Serve the contents of `dist/` over HTTP for a production deployment. The build uses relative asset paths and supports a URL prefix. Vite preview normally uses [port 4173](http://127.0.0.1:4173/).
+
+## GitHub Pages
+
+Each push to `main` runs the [Pages workflow](.github/workflows/pages.yml). It installs the locked dependencies, tests the flight model, builds the site and publishes only `dist/`. The flight simulation and WebGL rendering run in the browser. You can check the [deployment history](https://github.com/FrankYang0610/universe/actions/workflows/pages.yml) or run the workflow manually on `main` to publish again.

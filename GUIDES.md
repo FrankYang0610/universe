@@ -6,10 +6,10 @@ Launch from Kennedy Space Center, fly past the Moon, Saturn, Ross 248, Sagittari
 
 ## Quick start
 
-Open [the flight deck](http://127.0.0.1:5173/) if the local server is running. Start at **Prelaunch**. Check **THR 100%** on the left, **AUTO** in the center and **NEXT MOON** on the right.
+Open [the flight deck](https://frankyang0610.github.io/universe/) in a browser with WebGL 2. Start at **Prelaunch**. Check **THR 100%** on the left, **AUTO** in the center and **NEXT MOON** on the right.
 
 <details>
-<summary><strong>First time here? Start the game on your computer</strong></summary>
+<summary><strong>Optional local setup</strong></summary>
 
 Install Node.js 22.18 or newer. From the [repository](https://github.com/FrankYang0610/universe), choose **Code → Download ZIP**, extract it and open a terminal in the folder containing **package.json**. If you already have the project, open that folder directly.
 
