@@ -197,11 +197,7 @@ export class Mission {
   get clockRate(){
     if(!this.autoTime)return 1
     if(this.playback)return this.playback.rate
-    if(this.waiting&&this.phase==='hold'){
-      if(!this.focus||this.nearEarth)return 120
-      // Keep a blocked departure in free fall. Limit angular travel per pilot second.
-      return clamp(this.motion.x.length()/(6*Math.max(.001,this.motion.coordinateVelocity.length())),1,1e6)
-    }
+    if(this.waiting&&this.phase==='hold'&&this.nearEarth)return 120
     return this.phase==='align'||this.phase==='hold'?this.taper.rate:this.burnRate
   }
   get timeToApproach(){
@@ -272,21 +268,35 @@ export class Mission {
     if(this.navigating){this.hold('Drive disengaged');return}
     if(this.ended)return
     if(!this.inSpace||this.armed){
-      if(this.waiting)this.taper.start(1)
+      if(this.waiting)this.taper.start(this.nearEarth?1:this.clockRate)
       this.armed=!this.armed
       this.send('switch',this.armed?'Drive armed for 100 km':'Drive disarmed')
       return
     }
     this.engage()
   }
+  private waitForClearance(blocker:Body) {
+    const rate=this.clockRate
+    // A line of sight can close during the slew. Keep free fall and the pilot's armed
+    // departure, but restart the charge once the new direction clears the limb.
+    if(this.phase==='align'){this.phase='hold';this.charge=0}
+    const parking=this.focus===blocker&&(blocker!==earth||this.altitude<1500&&elements(this.motion,earth).periapsis>100)
+    this.armed=this.phase==='ascent'||parking
+    if(this.phase==='hold'){
+      let target=1
+      if(parking&&!this.nearEarth){
+        // dφ/dt ≤ H/r². Scale to at most 1/6 rad per pilot second even at periapsis.
+        const {periapsis,h}=elements(this.motion,blocker)
+        const nearest=blocker.radius+Math.max(0,periapsis)
+        target=clamp(nearest**2/(6*Math.max(.001,h.length())),1,1e6)
+      }
+      this.taper.start(rate,target)
+    }
+    this.send(this.armed?'ready':'caution',this.armed?'Armed · Waiting for clear track':blocker.name+' blocks path')
+  }
   private engage() {
     const blocker=this.blockedBy
-    if(blocker) {
-      const parking=this.focus===blocker&&(blocker!==earth||this.altitude<1500&&elements(this.motion,earth).periapsis>100)
-      this.armed=this.phase==='ascent'||parking
-      this.send(this.armed?'ready':'caution',this.armed?'Armed · Waiting for clear track':blocker.name+' blocks path')
-      return
-    }
+    if(blocker){this.waitForClearance(blocker);return}
     if(this.remaining<1){this.armed=false;this.send('caution','Select a new target');return}
     this.taper.start(this.clockRate)
     this.rocket.lit=false;this.rocket.thrustN=this.rocket.throttle=0;this.armed=true
@@ -338,7 +348,7 @@ export class Mission {
     if(phase==='ascent'){
       const slices=Math.ceil(delta/.0333)
       for(let i=0;i<slices&&this.phase==='ascent';i++)this.boost(delta/slices)
-    }else if(phase==='hold'||phase==='align')this.coast(this.waiting?delta:this.taper.step(dt,this.autoTime),dt)
+    }else if(phase==='hold'||phase==='align')this.coast(this.waiting&&this.nearEarth?delta:this.taper.step(dt,this.autoTime),dt)
     else if(phase==='cruise')this.transit(dt)
     else if(phase==='release')this.release(dt)
     else if(phase==='pass'||phase==='orbit')this.pass(dt)
@@ -401,7 +411,9 @@ export class Mission {
     if(this.focus&&this.motion.x.length()<=this.focus.radius||this.altitude<=0){this.fail('Surface impact');return}
     if(this.phase==='hold'&&this.armed&&!this.masked){this.engage();return}
     if(this.phase==='align'){
-      if(this.altitude<99||this.masked){this.hold('Unsafe transfer path');return}
+      if(this.altitude<99){this.hold('Unsafe transfer path');return}
+      const blocker=this.blockedBy
+      if(blocker){this.waitForClearance(blocker);return}
       this.charge=clamp(this.charge+dt*(this.error<5?.55:-.35))
       if(this.charge>=1)this.startTransit()
     }

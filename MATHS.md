@@ -1368,7 +1368,22 @@ $$
 
 For a direct Jupiter departure, [DRV shows OCCULTED](docs/guide/occulted.jpg) even with the vehicle safely in orbit. At the start of the wait the line passes about 650 km beneath the surface. After 329 mission seconds it is **59.72 km**. At 330 s it reaches **61.01 km** and the drive can start aligning. At the 120× waiting rate these 330 s take **2.75 flight seconds**.
 
-On departure from another gravitating body the same segment test allows a 4% radial margin. When the local body blocks the route, the ship waits in free fall for an opening. This is a local line-of-sight screen. It gives no guarantee of clearance from intervening third bodies along an entire curved transfer.
+On departure from another gravitating body the same segment test allows a 4% radial margin. When the local body blocks the route, the ship waits in free fall for an opening. Guidance checks the line again at each alignment step. If the local body moves across the line of sight during the turn, the drive stays armed, charge resets and alignment resumes when the path opens. This local test cannot guarantee clearance from intervening third bodies along an entire curved transfer.
+
+#### How fast can the orbit advance while waiting?
+
+Let $H$ be the magnitude of specific angular momentum, $r_p$ the periapsis radius and $s$ pilot time. A local free-fall orbit has $d\phi/d\tau=H/r^2$. Since $d\tau/dt\le1$ and $r\ge r_p$, the coordinate angular rate obeys
+
+$$
+\begin{aligned}
+\frac{d\phi}{dt}&=\frac{H}{r^2}\frac{d\tau}{dt}\le\frac{H}{r_p^2}\\
+\frac{d\phi}{ds}&\le\frac{H}{r_p^2}\frac{dt}{ds}.
+\end{aligned}
+$$
+
+Outside Earth's parking sequence we choose a waiting rate of $r_p^2/(6H)$ mission seconds per pilot second when lengths are in kilometers and time in seconds. This targets at most one sixth of a radian per pilot second after the transition. The rate is limited to the range 1× through $10^6$× and reached over 1.35 pilot seconds using the [same quintic](#smooth-automatic-time-scaling) as the flyby clock. Clearing the obstruction or canceling the departure starts the return to 1× from the current rate.
+
+For the standard lunar orbit, pressing **GO** twice three quarters of the way through the first radial period sets up a useful check. The Saturn track is clear on the first command, closes during alignment, then reopens about 5.6 pilot seconds after the wait begins. Energy and angular momentum stay constant during the wait.
 
 <details>
 <summary><strong>Minimize the distance on the segment and explain the clamp</strong></summary>

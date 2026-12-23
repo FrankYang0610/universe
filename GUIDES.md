@@ -125,7 +125,13 @@ Use the following times to catch each pass. They are minutes and seconds since t
 
 **Check the result.** With the default lunar radius, **PE** is 4,863 km above the surface and **AP** is 11,463 km. The radial period is 24 h 33 min of mission time. With automatic scaling on, successive cycles take 42 pilot seconds at 1×. At Sagittarius A* they take 64 seconds. The two charts use different orientations. **NAV** keeps a fixed direction in the orbital plane. **ORB** rotates with the current radius.
 
-**To leave orbit**, tap **GO** once or use **RELEASE**. Guidance releases the spacecraft into a coast. The toolbar changes to **Inertial** and gravity keeps acting. A standard arrival loads the next leg with **FLYBY** restored. Review **TGT**, then tap **GO** again to leave. If the local body blocks the course, keep the drive armed while the orbit carries you into view. For a custom destination, choose a new course before reengaging.
+**To leave orbit**, tap **GO** once or use **RELEASE**. Guidance releases the spacecraft into a coast. The toolbar changes to **Inertial** and gravity keeps acting. A standard arrival loads the next leg with **FLYBY** restored. Review **TGT**, then tap **GO** again to leave. If the local body blocks the course, you may see **Orbit wait** even after alignment starts. Leave the drive armed to resume automatically when the target clears the limb, or tap **GO** again to cancel and coast. For a custom destination, choose a new course before reengaging.
+
+| During the wait | Once clear |
+| --- | --- |
+| ![The target is Saturn. INHIBIT shows MOON IN WAY and the drive remains armed.](docs/guide/lunar-wait.jpg) | ![The target is still Saturn. The arrival plan is locked and the alignment error is down to 0.1 degrees.](docs/guide/lunar-clear.jpg) |
+
+**Try a blocked departure.** In a default lunar orbit, watch the left **CYCLE** gauge. At about 75%, tap **GO** twice in quick succession. If the Moon crosses the route to Saturn during the turn, open **TGT** to see **MOON IN WAY**. Wait a few seconds and reopen **TGT** after the display switches to **NAV**. The drive is aligning again. [See the calculation behind the wait](MATHS.md#how-fast-can-the-orbit-advance-while-waiting).
 
 **Availability.** The Moon, planets, Sun, Ross 248 and Sagittarius A* have modeled gravitational fields. For a target without a modeled mass, the ship drifts through a survey. On [the survey display](docs/guide/survey.jpg), **FROM FIX** counts up from the start of the drift and **SURVEY LEFT** counts down to the next leg. The Local Group boundary has a dedicated braking target. [Explore the arrival geometry and derivations](MATHS.md#handoff-between-a-track-and-an-encounter).
 

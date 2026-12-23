@@ -11,15 +11,17 @@ function area(time:number,width:number) {
 // Keep the existing coordinate clock derivative when the pilot leaves a compressed orbit
 // or the booster hands over to alignment. Only scheduling changes, never the orbit itself.
 export class RateTaper {
+  private target=1
   private excess=0
   private elapsed=0
   private width=1.35
-  get rate(){return 1+this.excess*(1-rise(clamp(this.elapsed/this.width)))}
-  start(rate:number){this.excess=Math.max(0,rate-1);this.elapsed=0}
+  get rate(){return this.target+this.excess*(1-rise(clamp(this.elapsed/this.width)))}
+  start(rate:number,target=1){this.target=target;this.excess=rate-target;this.elapsed=0}
   step(dt:number,automatic:boolean) {
     const a=this.elapsed,b=this.elapsed+=dt
-    if(!automatic||a>=this.width)return dt
-    return dt+this.excess*(dt-area(b,this.width)+area(a,this.width))
+    if(!automatic)return dt
+    if(a>=this.width)return this.target*dt
+    return this.target*dt+this.excess*(dt-area(b,this.width)+area(a,this.width))
   }
 }
 

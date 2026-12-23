@@ -98,8 +98,8 @@ export class Console {
       this.wasPowered=this.powered
       if(!this.powered) {
         if(f.phase==='countdown')f.launch()
-        if(f.navigating)f.drive()
-        f.armed=false;this.mode=0
+        if(f.navigating||f.armed)f.drive()
+        this.mode=0
         if(f.phase==='ascent')f.rocket.lit=false
         this.notify('Bus offline')
       }else this.notify('Avionics online')
